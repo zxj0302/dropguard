@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_appName__",
-  "version": "1.0.5",
+  "version": "1.0.6",
+  "homepage_url": "https://dropguard.pages.dev",
   "description": "__MSG_appDesc__",
   "permissions": [
     "storage"

@@ -133,6 +133,72 @@ function buildFlexibleBoundaryRegex(target: string): RegExp {
 }
 
 /**
+ * Extract anti-evasion / de-obfuscated tokens:
+ * 1. Hyphen-collapsed compound words ('Stan-ley' -> 'stanley', 'Pop-Sockets' -> 'popsockets')
+ * 2. Leetspeak substitutions ('P0kemon' -> 'pokemon', '$upreme' -> 'supreme', 'Gucc1' -> 'gucci')
+ * 3. Spaced-out single letter evasion ('L U L U L E M O N' -> 'lululemon', 'c.h.r.o.m.e' -> 'chrome')
+ */
+export function extractDeobfuscatedTokens(text: string): string[] {
+  const result = new Set<string>();
+
+  // 1. Hyphen-collapsed compound words
+  const hyphenCollapsed = text.replace(/([a-zA-Z]{2,})-([a-zA-Z]{2,})/g, '$1$2');
+  if (hyphenCollapsed !== text) {
+    const words = hyphenCollapsed.toLowerCase().split(/[^a-z0-9]+/);
+    for (const w of words) {
+      if (w.length >= 3) result.add(w);
+    }
+  }
+
+  // 2. Leetspeak normalization:
+  // Use lookaround supporting line-start (^), line-end ($), and digits (0-9) to catch
+  // variants like 0akley, Gucc1, and repeated evasion digits like G00cci.
+  const normalizeLeetspeak = (input: string, collapseRepeatedDigits = false) => {
+    const q = collapseRepeatedDigits ? '+' : '';
+    return input
+      .replace(/@+/g, 'a')
+      .replace(/\$+/g, 's')
+      .replace(/!+/g, 'i')
+      .replace(new RegExp(`(?<=^|[a-zA-Z0-9\\s\\-_])0${q}(?=$|[a-zA-Z0-9\\s\\-_])`, 'g'), 'o')
+      .replace(new RegExp(`(?<=^|[a-zA-Z0-9\\s\\-_])1${q}(?=$|[a-zA-Z0-9\\s\\-_])`, 'g'), 'i')
+      .replace(new RegExp(`(?<=^|[a-zA-Z0-9\\s\\-_])3${q}(?=$|[a-zA-Z0-9\\s\\-_])`, 'g'), 'e')
+      .replace(new RegExp(`(?<=^|[a-zA-Z0-9\\s\\-_])4${q}(?=$|[a-zA-Z0-9\\s\\-_])`, 'g'), 'a')
+      .replace(new RegExp(`(?<=^|[a-zA-Z0-9\\s\\-_])5${q}(?=$|[a-zA-Z0-9\\s\\-_])`, 'g'), 's');
+  };
+
+  const deobText = normalizeLeetspeak(text, false);
+  const deobCollapsed = normalizeLeetspeak(text, true);
+
+  for (const t of [deobText, deobCollapsed]) {
+    for (const w of t.split(/[\s\-_,]+/)) {
+      const clean = w.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (clean.length >= 3 && /^[a-z]+$/.test(clean)) {
+        result.add(clean);
+        // Anti-evasion: strip common single-letter noise prefixes (e.g., "xgucci" -> "gucci", "vdisney" -> "disney")
+        if (clean.length >= 5 && (clean.startsWith('x') || clean.startsWith('v') || clean.startsWith('z') || clean.startsWith('e'))) {
+          result.add(clean.slice(1));
+        }
+      }
+    }
+  }
+
+  // 3. Spaced-out single letter sequences
+  for (const t of [text, deobText, deobCollapsed]) {
+    const spaced = t.match(/\b([A-Za-z0-9][\s\-_.]){2,}[A-Za-z0-9]\b/g);
+    if (spaced) {
+      for (const m of spaced) {
+        const collapsed = m.replace(/[\s\-_.]/g, '').toLowerCase();
+        if (collapsed.length >= 3 && /^[a-z]+$/.test(collapsed)) {
+          result.add(collapsed);
+        }
+      }
+    }
+  }
+
+  return Array.from(result);
+}
+
+/**
  * Tokenize a title string into words, 2-grams and 3-grams.
  * Preserves multilingual characters (Unicode letters) and normalizes accents and hyphenated variants.
  */
@@ -151,13 +217,22 @@ export function generateNGrams(text: string): string[] {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Create word lists: both hyphen-split and original tokens
+  // Also build an apostrophe-stripped stream (e.g. "victoria's secret" -> "victorias secret")
+  const strippedApostrophes = separated
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Create word lists: both hyphen-split, original tokens, and apostrophe-stripped tokens
   const words = sanitized.split(' ').filter(Boolean);
   const unhyphenatedWords = sanitized.replace(/-/g, ' ').split(' ').filter(Boolean);
+  const strippedWords = strippedApostrophes.replace(/-/g, ' ').split(' ').filter(Boolean);
   const ngrams = new Set<string>();
 
-  // 1-grams (individual tokens) - add both original and accent-stripped tokens
-  for (const word of [...words, ...unhyphenatedWords]) {
+  // 1-grams (individual tokens) - add original, accent-stripped, and apostrophe-stripped tokens
+  for (const word of [...words, ...unhyphenatedWords, ...strippedWords]) {
     if (word.length > 1) {
       ngrams.add(word);
       const unaccented = stripAccents(word);
@@ -167,18 +242,36 @@ export function generateNGrams(text: string): string[] {
     }
   }
 
-  // 2-grams (two-word phrases) from unhyphenated stream
-  for (let i = 0; i < unhyphenatedWords.length - 1; i++) {
-    ngrams.add(`${unhyphenatedWords[i]} ${unhyphenatedWords[i + 1]}`);
-    const unaccented = `${stripAccents(unhyphenatedWords[i])} ${stripAccents(unhyphenatedWords[i + 1])}`;
-    ngrams.add(unaccented);
+  // 2-grams (two-word phrases) from both unhyphenated and stripped streams
+  for (const stream of [unhyphenatedWords, strippedWords]) {
+    for (let i = 0; i < stream.length - 1; i++) {
+      ngrams.add(`${stream[i]} ${stream[i + 1]}`);
+      const unaccented = `${stripAccents(stream[i])} ${stripAccents(stream[i + 1])}`;
+      ngrams.add(unaccented);
+    }
   }
 
-  // 3-grams (three-word phrases) from unhyphenated stream
-  for (let i = 0; i < unhyphenatedWords.length - 2; i++) {
-    ngrams.add(`${unhyphenatedWords[i]} ${unhyphenatedWords[i + 1]} ${unhyphenatedWords[i + 2]}`);
-    const unaccented = `${stripAccents(unhyphenatedWords[i])} ${stripAccents(unhyphenatedWords[i + 1])} ${stripAccents(unhyphenatedWords[i + 2])}`;
-    ngrams.add(unaccented);
+  // 3-grams (three-word phrases) from both streams
+  for (const stream of [unhyphenatedWords, strippedWords]) {
+    for (let i = 0; i < stream.length - 2; i++) {
+      ngrams.add(`${stream[i]} ${stream[i + 1]} ${stream[i + 2]}`);
+      const unaccented = `${stripAccents(stream[i])} ${stripAccents(stream[i + 1])} ${stripAccents(stream[i + 2])}`;
+      ngrams.add(unaccented);
+    }
+  }
+
+  // 4-grams (four-word phrases) from both streams
+  for (const stream of [unhyphenatedWords, strippedWords]) {
+    for (let i = 0; i < stream.length - 3; i++) {
+      ngrams.add(`${stream[i]} ${stream[i + 1]} ${stream[i + 2]} ${stream[i + 3]}`);
+      const unaccented = `${stripAccents(stream[i])} ${stripAccents(stream[i + 1])} ${stripAccents(stream[i + 2])} ${stripAccents(stream[i + 3])}`;
+      ngrams.add(unaccented);
+    }
+  }
+
+  // Anti-evasion: add de-obfuscated and hyphen-collapsed tokens
+  for (const deobToken of extractDeobfuscatedTokens(text)) {
+    ngrams.add(deobToken);
   }
 
   // Extract CJK 2-4 character segments for Chinese/Japanese brand alias matching without spaces
@@ -200,6 +293,165 @@ export function generateNGrams(text: string): string[] {
 }
 
 /**
+ * High-performance pre-indexed data structures for instant O(1) trademark evaluation.
+ * Eliminates dynamic regular expression compilation and unbounded O(N*M) nested loops,
+ * keeping execution under 1ms to strictly comply with Cloudflare Workers 10ms CPU limits.
+ */
+interface IndexedTarget {
+  entry: TrademarkEntry;
+  target: string;
+  normalizedTarget: string;
+}
+
+const EXACT_TARGETS_MAP = new Map<string, IndexedTarget[]>();
+const LONG_TARGET_REGEXES: { regex: RegExp; entry: TrademarkEntry; target: string; normalizedTarget: string }[] = [];
+const FUZZY_TARGET_BUCKETS = new Map<string, { target: string; entry: TrademarkEntry }[]>();
+
+// Initialize lookup tables once at module initialization
+for (const entry of TRADEMARK_BLACKLIST) {
+  for (const target of [entry.term, ...entry.aliases]) {
+    const norm = target.toLowerCase().trim();
+    const unaccented = stripAccents(norm);
+    const rec: IndexedTarget = {
+      entry,
+      target,
+      normalizedTarget: norm,
+    };
+
+    // Index all normalized variations (original, unaccented, apostrophe variants)
+    const variants = new Set<string>([norm]);
+    if (unaccented !== norm) variants.add(unaccented);
+
+    if (/['’]/.test(norm)) {
+      variants.add(norm.replace(/['’]/g, ''));
+      variants.add(norm.replace(/['’]/g, ' ').replace(/\s+/g, ' '));
+      variants.add(norm.replace(/['’]s\b/g, ''));
+    }
+
+    for (const v of variants) {
+      const words = v.split(/\s+/);
+      if (words.length <= 4) {
+        if (!EXACT_TARGETS_MAP.has(v)) EXACT_TARGETS_MAP.set(v, []);
+        EXACT_TARGETS_MAP.get(v)!.push(rec);
+
+        // Handle joined variants for hyphenated or spaced brands (e.g., 'pop-sockets' -> 'popsockets')
+        const joined = v.replace(/[\s-]+/g, '');
+        if (joined !== v && joined.length >= 3) {
+          if (!EXACT_TARGETS_MAP.has(joined)) EXACT_TARGETS_MAP.set(joined, []);
+          EXACT_TARGETS_MAP.get(joined)!.push(rec);
+        }
+      } else {
+        const escaped = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?');
+        LONG_TARGET_REGEXES.push({
+          regex: new RegExp(`(^|[^a-zA-Z0-9])${escaped}([^a-zA-Z0-9]|$)`, 'i'),
+          entry,
+          target,
+          normalizedTarget: norm,
+        });
+      }
+
+      // Fuzzy single-word targets length >= 4
+      if (v.length >= 4 && !v.includes(' ') && !v.includes('-')) {
+        const key = `${v.length}:${v[0]}`;
+        if (!FUZZY_TARGET_BUCKETS.has(key)) FUZZY_TARGET_BUCKETS.set(key, []);
+        FUZZY_TARGET_BUCKETS.get(key)!.push({ target: v, entry });
+      }
+    }
+  }
+}
+
+/**
+ * Validates whether a potential trademark match satisfies business context requirements,
+ * eliminating false positives on common words (e.g. apple, stanley, beats, shark, ninja).
+ */
+function checkDisambiguation(
+  entry: TrademarkEntry,
+  target: string,
+  normalizedTarget: string,
+  normalizedTitle: string
+): boolean {
+  if (entry.term === 'Apple' && normalizedTarget === 'apple') {
+    const isAppleTechContext =
+      /\b(iphone|ipad|macbook|watch|airpods|airpod|magsafe|charger|charging|cable|case|cover|pro|max|phone|lightning|adapter|screen[\s-]protector|stylus|pencil|keyboard|battery|usb|type[\s-]c|earphone|earphones|earbud|earbuds|gadget|electronic|smart|device|ios|computer|laptop|desktop|mac|monitor|display|mouse|band|bands|strap|straps)\b/i.test(normalizedTitle);
+    const isAppleFruitOrNonTechContext =
+      /\b(fruit|fruits|produce|juice|cider|orchard|pie|salad|peeler|slicer|corer|kitchen|knife|grocery|snack|snacks|food|fresh|sweet|organic|tree|storage|closet|organizer|shelf|shelves|drawer|wardrobe|clothes|clothing|gardening|garden|rose|glove|gloves|plant|pruning|thorn|thorns|outdoor|furniture|home|decor|apparel)\b/i.test(normalizedTitle);
+    if (!isAppleTechContext || isAppleFruitOrNonTechContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Beats' && normalizedTarget === 'beats') {
+    const isBeatsAudioContext =
+      /\b(headphone|headphones|earbud|earbuds|audio|wireless|earphone|earphones|sound|bluetooth|speaker|speakers|noise[\s-]cancelling|headset)\b/i.test(normalizedTitle);
+    if (!isBeatsAudioContext) {
+      return false;
+    }
+  }
+
+  if ((entry.term === 'Stanley Cup' || entry.term === 'Stanley') && normalizedTarget === 'stanley') {
+    const isStanleyDrinkwareContext =
+      /\b(cup|cups|tumbler|tumblers|bottle|bottles|mug|mugs|quencher|quenchers|thermos|drinkware|iceflow|straw|straws|flask|flasks|insulated|vacuum|hydration|water[\s-]bottle|40oz|30oz|20oz)\b/i.test(normalizedTitle);
+    if (!isStanleyDrinkwareContext) {
+      return false;
+    }
+  }
+
+  if (normalizedTarget === 'pink') {
+    const isVsPinkContext =
+      /\b(victoria'?s?[\s-]?secret|vs)\b/i.test(normalizedTitle);
+    if (!isVsPinkContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Crocs') {
+    const isCrocsFootwearContext =
+      /\b(shoe|shoes|sandal|sandals|clog|clogs|footwear|slipper|slippers|slide|slides|eva|foam|hole|holes|jibbitz|strap|charms?)\b/i.test(normalizedTitle);
+    if (!isCrocsFootwearContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Chanel') {
+    const isChanelFashionContext =
+      /\b(bag|bags|perfume|fragrance|luxury|fashion|quilted|handbag|purse|tote|wallet|dress|cosmetic|cosmetics|beauty|jewelry|earring|earrings|brooch)\b/i.test(normalizedTitle);
+    if (!isChanelFashionContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Ninja' && normalizedTarget === 'ninja') {
+    const isNinjaApplianceContext =
+      /\b(air[\s-]?fryer|creami|blender|foodi|pot|cooker|grill|kitchen|toaster|coffee|oven|vacuum|appliance|smoothie|juicer|processor|airfryer)\b/i.test(normalizedTitle);
+    const isNinjaCostumeOrToyContext =
+      /\b(costume|halloween|sword|karate|warrior|toy|plush|cosplay|mask|party|dress[\s-]?up|outfit|martial[\s-]?arts|samurai)\b/i.test(normalizedTitle);
+    if (!isNinjaApplianceContext || isNinjaCostumeOrToyContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Shark' && normalizedTarget === 'shark') {
+    const isSharkApplianceContext =
+      /\b(vacuum|vac|cordless|cleaner|cleaning|mop|steam|flexstyle|styler|hair[\s-]?dryer|robot|robotic|hydrovac|sweeper|filter|pet[\s-]?pro|navigator|rotator|apex|wandvac|stratos|vertex|lift[\s-]?away|appliance|purifier|blower)\b/i.test(normalizedTitle);
+    const isSharkGeneralOrToyContext =
+      /\b(slipper|slippers|slide|slides|shoe|shoes|clog|clogs|footwear|plush|toy|toys|doll|pillow|blanket|costume|pajama|pajamas|clothes|clothing|apparel|shirt|t[\s-]?shirt|hoodie|hat|cap|ocean|sea|fish|animal|marine|party|inflatable|bath[\s-]?toy)\b/i.test(normalizedTitle);
+    if (!isSharkApplianceContext || isSharkGeneralOrToyContext) {
+      return false;
+    }
+  }
+
+  if (entry.term === 'Ray-Ban' && normalizedTarget.includes('aviator')) {
+    const isRaybanAviatorContext =
+      /\b(ray[\s-]?ban|rb\s?3025|rb3025|luxottica)\b/i.test(normalizedTitle);
+    if (!isRaybanAviatorContext) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
  * Core IP Radar evaluation engine.
  */
 export function analyzeProductTitleForIP(productTitle: string): IpCheckResponse {
@@ -217,144 +469,96 @@ export function analyzeProductTitleForIP(productTitle: string): IpCheckResponse 
   // Truncate to 500 chars to prevent CPU exhaustion on malformed inputs
   const safeTitle = productTitle.slice(0, 500);
   const normalizedTitle = safeTitle.toLowerCase().replace(/\s+/g, ' ').trim();
-  const unaccentedTitle = stripAccents(normalizedTitle);
   const ngrams = generateNGrams(safeTitle);
+  const deob = extractDeobfuscatedTokens(safeTitle);
+  const allTokens = [...new Set([...ngrams, ...deob])];
   const matchesMap = new Map<string, DetectedTermMatch>();
 
-  for (const entry of TRADEMARK_BLACKLIST) {
-    const targets = [entry.term, ...entry.aliases];
-
-    for (const target of targets) {
-      const normalizedTarget = target.toLowerCase().trim();
-      const unaccentedTarget = stripAccents(normalizedTarget);
-
-      // Special disambiguation for Apple Inc. (Tech / Gadget):
-      // Require tech accessories / digital context indicators for Apple matching, or exclude when title
-      // describes natural fruit, grocery, produce, home storage, gardening, apparel or non-tech everyday goods.
-      const isAppleTechContext =
-        /\b(iphone|ipad|macbook|watch|airpods|airpod|magsafe|charger|charging|cable|case|cover|pro|max|phone|lightning|adapter|screen[\s-]protector|stylus|pencil|keyboard|battery|usb|type[\s-]c|earphone|earphones|earbud|earbuds|gadget|electronic|smart|device|ios)\b/i.test(normalizedTitle);
-
-      const isAppleFruitOrNonTechContext =
-        /\b(fruit|fruits|produce|juice|cider|orchard|pie|salad|peeler|slicer|corer|kitchen|knife|grocery|snack|snacks|food|fresh|sweet|organic|tree|storage|closet|organizer|shelf|shelves|drawer|wardrobe|clothes|clothing|gardening|garden|rose|glove|gloves|plant|pruning|thorn|thorns|outdoor|furniture|home|decor|apparel|fabric)\b/i.test(normalizedTitle);
-
-      if (entry.term === 'Apple' && normalizedTarget === 'apple') {
-        // Standalone 'apple' brand check: exclude if in fruit/grocery/home/storage context, or if no tech context is present
-        if (!isAppleTechContext || isAppleFruitOrNonTechContext) {
-          continue;
+  // 1. Instant O(1) Hash Map lookup for 1-3 word targets & de-obfuscated terms
+  for (const token of allTokens) {
+    const records = EXACT_TARGETS_MAP.get(token);
+    if (records) {
+      for (const rec of records) {
+        if (checkDisambiguation(rec.entry, rec.target, rec.normalizedTarget, normalizedTitle)) {
+          matchesMap.set(rec.entry.term, {
+            term: rec.entry.term,
+            matched_text: rec.target,
+            similarity: 1.0,
+            match_type: rec.target === rec.entry.term ? 'EXACT' : 'PHONETIC_OR_ALIAS',
+            owner: rec.entry.owner,
+            category: rec.entry.category,
+            lawsuit_risk: rec.entry.lawsuitRisk,
+            description: rec.entry.description,
+          });
         }
       }
+    }
+  }
 
-      // Special disambiguation for Beats (Tech / Gadget):
-      // If target is standalone 'beats', require audio/earphone context words
-      // (headphone, earbud, audio, wireless, earphone, sound, etc.) to prevent false positives
-      // on everyday phrases like "Heart Beats Monitor", "Drum Beats", "Beats The Rest".
-      const isBeatsAudioContext =
-        /\b(headphone|headphones|earbud|earbuds|audio|wireless|earphone|earphones|sound|bluetooth|speaker|speakers|noise[\s-]cancelling|headset)\b/i.test(normalizedTitle);
-
-      if (entry.term === 'Beats' && normalizedTarget === 'beats' && !isBeatsAudioContext) {
-        continue;
-      }
-
-      // Special disambiguation for Stanley drinkware:
-      // If target is standalone 'stanley', require drinkware/cup/bottle context words
-      // (cup, tumbler, bottle, mug, quencher, thermos, drinkware, iceflow, straw, insulated, vacuum, 40oz, etc.)
-      // to avoid false positives on Stanley Black & Decker hardware tools (Stanley screwdriver, tape measure, utility knife, etc.)
-      const isStanleyDrinkwareContext =
-        /\b(cup|cups|tumbler|tumblers|bottle|bottles|mug|mugs|quencher|quenchers|thermos|drinkware|iceflow|straw|straws|flask|flasks|insulated|vacuum|hydration|water[\s-]bottle|40oz|30oz|20oz)\b/i.test(normalizedTitle);
-
-      if (entry.term === 'Stanley Cup' && normalizedTarget === 'stanley' && !isStanleyDrinkwareContext) {
-        continue;
-      }
-
-      // Footwear context check for Crocs disambiguation
-      const isCrocsFootwearContext =
-        /\b(shoe|shoes|sandal|sandals|clog|clogs|footwear|slipper|slippers|slide|slides|eva|foam|hole|holes|jibbitz|strap|charms?)\b/i.test(normalizedTitle);
-
-      // Luxury / fashion / beauty context check for Chanel disambiguation
-      const isChanelFashionContext =
-        /\b(bag|bags|perfume|fragrance|luxury|fashion|quilted|handbag|purse|tote|wallet|dress|cosmetic|cosmetics|beauty|jewelry|earring|earrings|brooch)\b/i.test(normalizedTitle);
-
-      // 1. Flexible boundary regex match (handles spaces, hyphens, and joined names like 'Ray-Ban', 'Ray Ban', 'Rayban')
-      const boundaryRegex = buildFlexibleBoundaryRegex(normalizedTarget);
-      const unaccentedRegex = buildFlexibleBoundaryRegex(unaccentedTarget);
-
-      if (boundaryRegex.test(normalizedTitle) || unaccentedRegex.test(unaccentedTitle)) {
-        matchesMap.set(entry.term, {
-          term: entry.term,
-          matched_text: target,
+  // 2. Precompiled regex match for long brand phrases (> 3 words)
+  for (const lr of LONG_TARGET_REGEXES) {
+    if (lr.regex.test(normalizedTitle)) {
+      if (checkDisambiguation(lr.entry, lr.target, lr.normalizedTarget, normalizedTitle)) {
+        matchesMap.set(lr.entry.term, {
+          term: lr.entry.term,
+          matched_text: lr.target,
           similarity: 1.0,
-          match_type: target === entry.term ? 'EXACT' : 'PHONETIC_OR_ALIAS',
-          owner: entry.owner,
-          category: entry.category,
-          lawsuit_risk: entry.lawsuitRisk,
-          description: entry.description,
+          match_type: lr.target === lr.entry.term ? 'EXACT' : 'PHONETIC_OR_ALIAS',
+          owner: lr.entry.owner,
+          category: lr.entry.category,
+          lawsuit_risk: lr.entry.lawsuitRisk,
+          description: lr.entry.description,
         });
-        break; // Matched this blacklist entry, continue to next
       }
+    }
+  }
 
-      // 2. Fuzzy Levenshtein match across n-grams (catches intentional typos, e.g., 'Disnny', 'Pokemom')
-      // Only fuzzy match brands with length >= 4 to avoid high false-positive rates on short acronyms
-      if (normalizedTarget.length >= 4) {
-        for (const token of ngrams) {
-          // Skip common generic words from fuzzy matching brand names
-          if (GENERIC_COMMERCE_WORDS.has(token.toLowerCase())) {
-            continue;
-          }
+  // 3. Fast indexed fuzzy match (only on single-word non-generic tokens >= 4 chars)
+  for (const token of allTokens) {
+    if (token.length >= 4 && !token.includes(' ') && !GENERIC_COMMERCE_WORDS.has(token)) {
+      const len = token.length;
+      const ch = token[0];
+      const candidates = [
+        ...(FUZZY_TARGET_BUCKETS.get(`${len}:${ch}`) || []),
+        ...(FUZZY_TARGET_BUCKETS.get(`${len - 1}:${ch}`) || []),
+        ...(FUZZY_TARGET_BUCKETS.get(`${len + 1}:${ch}`) || []),
+      ];
 
-          // Avoid fuzzy matching against Apple Inc. if title lacks tech context or is in non-tech/fruit context
-          if (entry.term === 'Apple' && (!isAppleTechContext || isAppleFruitOrNonTechContext)) {
-            continue;
-          }
+      for (const cand of candidates) {
+        if (matchesMap.has(cand.entry.term)) continue;
 
-          // Avoid fuzzy matching against Beats if title is not audio context
-          if (entry.term === 'Beats' && !isBeatsAudioContext) {
-            continue;
-          }
+        const isLen4Plural = cand.target.length === 4 && token === cand.target + 's';
+        let isHit = false;
+        let sim = 1.0;
 
-          // Avoid fuzzy matching against Crocs if title is not footwear context (prevents 'cross' -> 'crocs' false positive)
-          if (entry.term === 'Crocs' && !isCrocsFootwearContext) {
-            continue;
-          }
-
-          // Avoid fuzzy matching against Chanel if title is not luxury/fashion/beauty context (prevents 'channel' -> 'chanel' false positive)
-          if (entry.term === 'Chanel' && !isChanelFashionContext) {
-            continue;
-          }
-
-          // Avoid fuzzy matching against Stanley Cup if title is not drinkware context
-          if (entry.term === 'Stanley Cup' && !isStanleyDrinkwareContext) {
-            continue;
-          }
-
-          // Only compare tokens with close character lengths
-          if (Math.abs(token.length - normalizedTarget.length) <= 2) {
-            const dist = calculateLevenshteinDistance(token, normalizedTarget);
-            const sim = calculateSimilarity(token, normalizedTarget);
-
-            // Precision fuzzy filter:
-            // - Words with length >= 5: accept 1 edit distance or >= 0.80 similarity (e.g. 'guci' for 'gucci', 'aplle' for 'apple', 'disny' for 'disney')
-            // - Words with length 4: strictly restrict to plural/suffix 's' variation (token === normalizedTarget + 's', e.g. 'nikes' for 'nike', 'legos' for 'lego', 'thors' for 'thor'),
-            //   preventing arbitrary 5-letter words with edit distance 1 (such as 'thorn' matching 'thor') from false positive triggers.
-            const isFuzzyHit =
-              (normalizedTarget.length >= 5 && (dist === 1 || sim >= 0.80)) ||
-              (normalizedTarget.length === 4 && token === normalizedTarget + 's');
-
-            if (isFuzzyHit && sim < 1.0) {
-              const existing = matchesMap.get(entry.term);
-              if (!existing || existing.similarity < sim) {
-                matchesMap.set(entry.term, {
-                  term: entry.term,
-                  matched_text: `${token} (fuzzy match for ${target})`,
-                  similarity: sim,
-                  match_type: 'FUZZY_VARIATION',
-                  owner: entry.owner,
-                  category: entry.category,
-                  lawsuit_risk: entry.lawsuitRisk,
-                  description: entry.description,
-                });
-              }
+        if (isLen4Plural) {
+          isHit = true;
+          sim = 0.9;
+        } else if (cand.target.length >= 5) {
+          const dist = calculateLevenshteinDistance(token, cand.target);
+          if (dist === 1) {
+            isHit = true;
+            sim = calculateSimilarity(token, cand.target);
+          } else {
+            const s = calculateSimilarity(token, cand.target);
+            if (s >= 0.80) {
+              isHit = true;
+              sim = s;
             }
           }
+        }
+
+        if (isHit && checkDisambiguation(cand.entry, cand.target, cand.target, normalizedTitle)) {
+          matchesMap.set(cand.entry.term, {
+            term: cand.entry.term,
+            matched_text: `${token} (fuzzy match for ${cand.target})`,
+            similarity: sim,
+            match_type: 'FUZZY_VARIATION',
+            owner: cand.entry.owner,
+            category: cand.entry.category,
+            lawsuit_risk: cand.entry.lawsuitRisk,
+            description: cand.entry.description,
+          });
         }
       }
     }

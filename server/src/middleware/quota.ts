@@ -435,6 +435,22 @@ const DEFAULT_UPGRADE_HOST = 'localhost:8787';
  * Safely constructs the Pro upgrade URL without trusting unvalidated client headers (prevents Host injection & phishing redirects).
  */
 export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
+  // Determine client language preference
+  let lang = 'en';
+  try {
+    const queryLang = typeof c?.req?.query === 'function' ? c.req.query('lang') : undefined;
+    if (queryLang) {
+      lang = queryLang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    } else {
+      const acceptLang = (typeof c?.req?.header === 'function' ? c.req.header('accept-language') : '') || '';
+      if (acceptLang.toLowerCase().includes('zh')) {
+        lang = 'zh';
+      }
+    }
+  } catch {
+    // fallback to 'en'
+  }
+
   // 1. Explicit environment configuration takes highest precedence
   const configuredBaseUrl =
     (c?.env as any)?.APP_BASE_URL ||
@@ -445,24 +461,38 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
   if (configuredBaseUrl) {
     try {
       const parsed = new URL(configuredBaseUrl);
-      return `${parsed.origin}/pricing?deviceId=${encodeURIComponent(deviceId)}`;
+      return `${parsed.origin}/pricing?deviceId=${encodeURIComponent(deviceId)}&lang=${lang}`;
     } catch {
       // Ignore invalid URL format in env and fallback to whitelist check
     }
   }
 
   // 2. Strict Host Whitelist validation
-  const envHosts =
-    (typeof process !== 'undefined' && process.env?.ALLOWED_HOSTS ? process.env.ALLOWED_HOSTS.split(',') : []) ||
-    ((c?.env as any)?.ALLOWED_HOSTS ? String((c.env as any).ALLOWED_HOSTS).split(',') : []);
+  const rawAllowedHosts =
+    ((c?.env as any)?.ALLOWED_HOSTS ? String((c.env as any).ALLOWED_HOSTS) : '') ||
+    (typeof process !== 'undefined' && process.env?.ALLOWED_HOSTS ? process.env.ALLOWED_HOSTS : '');
+  const envHosts = rawAllowedHosts ? rawAllowedHosts.split(',') : [];
 
   const allowedHosts = new Set<string>([
     'localhost:8787',
     '127.0.0.1:8787',
     'localhost',
     '127.0.0.1',
+    'dropguard-api.dropguard.workers.dev',
+    'api.dropguard.io',
+    'dropguard.io',
     ...envHosts.map((h: string) => h.trim().toLowerCase()),
   ]);
+
+  const appBaseUrl = (c?.env as any)?.APP_BASE_URL || (typeof process !== 'undefined' && process.env?.APP_BASE_URL ? process.env.APP_BASE_URL : '');
+  if (appBaseUrl) {
+    try {
+      const parsedUrl = new URL(appBaseUrl);
+      if (parsedUrl.host) allowedHosts.add(parsedUrl.host.toLowerCase());
+    } catch {
+      // ignore
+    }
+  }
 
   // When behind multiple reverse proxies or CDNs (e.g. Cloudflare + Nginx), X-Forwarded-Host may contain a comma-separated list.
   // Take the first client host, then strip any trailing path or slash.
@@ -470,7 +500,17 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
   const firstHostSegment = rawHeader.split(',')[0].trim();
   const candidateHost = firstHostSegment.split('/')[0].trim().toLowerCase();
 
-  const host = allowedHosts.has(candidateHost) ? candidateHost : DEFAULT_UPGRADE_HOST;
+  let fallbackHost = DEFAULT_UPGRADE_HOST;
+  if (appBaseUrl) {
+    try {
+      const parsedUrl = new URL(appBaseUrl);
+      if (parsedUrl.host) fallbackHost = parsedUrl.host;
+    } catch {
+      // ignore
+    }
+  }
+
+  const host = allowedHosts.has(candidateHost) ? candidateHost : fallbackHost;
 
   const rawProtoHeader = c.req.header('x-forwarded-proto') || '';
   const firstProto = rawProtoHeader.split(',')[0].trim().toLowerCase();
@@ -481,7 +521,7 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
       ? 'http'
       : 'https';
 
-  return `${proto}://${host}/pricing?deviceId=${encodeURIComponent(deviceId)}`;
+  return `${proto}://${host}/pricing?deviceId=${encodeURIComponent(deviceId)}&lang=${lang}`;
 }
 
 /**
@@ -609,12 +649,18 @@ export async function quotaMiddleware(c: Context, next: Next) {
 
   // With KV the shared counter is authoritative so quota holds across isolates/regions.
   if (kv && typeof kv.get === 'function') {
+    let kvVal: string | null | undefined = undefined;
     try {
-      const kvVal = await kv.get(`quota:${today}:${deviceId}`);
-      currentRecord = { date: today, count: kvVal === null ? 0 : parseInt(kvVal, 10) || 0 };
-      deviceQuotas.set(deviceId, currentRecord);
+      kvVal = await kv.get(`quota:${today}:${deviceId}`);
     } catch {
       // KV read failed: fall back to this isolate's in-memory counter
+    }
+    if (kvVal !== undefined) {
+      if (!deviceQuotas.has(deviceId) && !enforceMemoryMapCap()) {
+        return c.json({ error: 'SERVICE_BUSY', message: 'Quota tracking capacity reached. Please try again later.' }, 503);
+      }
+      currentRecord = { date: today, count: kvVal === null ? 0 : parseInt(kvVal, 10) || 0 };
+      deviceQuotas.set(deviceId, currentRecord);
     }
   }
 
@@ -630,27 +676,32 @@ export async function quotaMiddleware(c: Context, next: Next) {
   const record = currentRecord;
 
   // Per-IP dimension: cap total free scans from one address regardless of device id rotation
+  // When clientIp is 'unknown', skip IP-level rate limiting and accumulation to avoid false positives in shared pools.
   const clientIp = getClientIp(c);
-  let ipRecord = ipQuotas.get(clientIp);
-  if (!ipRecord || ipRecord.date !== today) {
-    if (!ipRecord && ipQuotas.size >= MAX_IP_ENTRIES) pruneExpiredQuotas();
-    ipRecord = { date: today, count: 0 };
-    ipQuotas.set(clientIp, ipRecord);
-  }
-  if (ipRecord.count >= IP_DAILY_FREE_LIMIT && record.count < DAILY_FREE_LIMIT) {
-    c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
-    c.header('X-Quota-Remaining', '0');
-    c.header('X-Quota-Reset', getNextResetIsoString());
-    return c.json(
-      {
-        error: 'RATE_LIMITED',
-        message: 'Too many free scans from this network today. Upgrade to Pro or try again tomorrow.',
-        remaining_quota: 0,
-        reset_at: getNextResetIsoString(),
-        upgrade_url: generateSafeUpgradeUrl(c, deviceId),
-      },
-      429
-    );
+  let ipRecord: QuotaRecord | null = null;
+  if (clientIp !== 'unknown') {
+    let existingIpRecord = ipQuotas.get(clientIp);
+    if (!existingIpRecord || existingIpRecord.date !== today) {
+      if (!existingIpRecord && ipQuotas.size >= MAX_IP_ENTRIES) pruneExpiredQuotas();
+      existingIpRecord = { date: today, count: 0 };
+      ipQuotas.set(clientIp, existingIpRecord);
+    }
+    if (existingIpRecord.count >= IP_DAILY_FREE_LIMIT && record.count < DAILY_FREE_LIMIT) {
+      c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
+      c.header('X-Quota-Remaining', '0');
+      c.header('X-Quota-Reset', getNextResetIsoString());
+      return c.json(
+        {
+          error: 'RATE_LIMITED',
+          message: 'Too many free scans from this network today. Upgrade to Pro or try again tomorrow.',
+          remaining_quota: 0,
+          reset_at: getNextResetIsoString(),
+          upgrade_url: generateSafeUpgradeUrl(c, deviceId),
+        },
+        429
+      );
+    }
+    ipRecord = existingIpRecord;
   }
 
   if (record.count >= DAILY_FREE_LIMIT) {
@@ -676,7 +727,9 @@ export async function quotaMiddleware(c: Context, next: Next) {
 
   // Pre-increment quota atomically to prevent TOCTOU race conditions from concurrent calls
   record.count += 1;
-  ipRecord.count += 1;
+  if (ipRecord) {
+    ipRecord.count += 1;
+  }
   const countedIpRecord = ipRecord;
   if (kv && typeof kv.put === 'function') {
     try {
@@ -693,7 +746,9 @@ export async function quotaMiddleware(c: Context, next: Next) {
     // Ensures client bad requests (400) or server errors (500) do not consume quota
     if (!c.res || c.res.status < 200 || c.res.status >= 400) {
       record.count = Math.max(0, record.count - 1);
-      countedIpRecord.count = Math.max(0, countedIpRecord.count - 1);
+      if (countedIpRecord) {
+        countedIpRecord.count = Math.max(0, countedIpRecord.count - 1);
+      }
       if (kv && typeof kv.put === 'function') {
         try {
           await kv.put(`quota:${today}:${deviceId}`, String(record.count), { expirationTtl: 86400 * 2 });
@@ -744,8 +799,13 @@ export async function getDeviceQuotaStatusAsync(deviceId: string, kv?: any) {
   if (kv && typeof kv.get === 'function') {
     try {
       const kvVal = await kv.get(`quota:${today}:${safeId}`);
+      if (!deviceQuotas.has(safeId)) {
+        enforceMemoryMapCap();
+      }
       record = { date: today, count: kvVal === null ? 0 : parseInt(kvVal, 10) || 0 };
-      deviceQuotas.set(safeId, record);
+      if (deviceQuotas.size < MAX_MAP_ENTRIES || deviceQuotas.has(safeId)) {
+        deviceQuotas.set(safeId, record);
+      }
     } catch {
       // ignore
     }
@@ -807,5 +867,22 @@ export function resetDeviceQuota(deviceId: string, revokePro = false) {
   deviceQuotas.delete(safeId);
   if (revokePro) {
     revokeProDevice(safeId);
+  }
+}
+
+export async function resetDeviceQuotaAsync(deviceId: string, revokePro = false, kv?: any): Promise<void> {
+  const safeId = sanitizeAndValidateDeviceId(deviceId);
+  if (!safeId) return;
+  deviceQuotas.delete(safeId);
+  const today = getTodayDateString();
+  if (kv && typeof kv.delete === 'function') {
+    try {
+      await kv.delete(`quota:${today}:${safeId}`);
+    } catch {
+      // ignore
+    }
+  }
+  if (revokePro) {
+    await revokeProDeviceAsync(safeId, kv);
   }
 }

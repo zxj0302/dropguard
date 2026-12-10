@@ -15,3 +15,8 @@ APP_BASE_URL = "https://dropguard-api.dropguard.workers.dev"
 binding = "DROP_GUARD_KV"
 id = "d470a7d2fecc4d0e9f4118eaeb18607f"
 preview_id = "dropguard_kv_preview_placeholder"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dropguard_trademark_db"
+database_id = "65815cb4-0ef6-465f-9a73-734831f9da0e"

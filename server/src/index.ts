@@ -12,6 +12,7 @@ import {
   getDeviceQuotaStatus,
   getDeviceQuotaStatusAsync,
   resetDeviceQuota,
+  resetDeviceQuotaAsync,
   activateProDevice,
   activateProDeviceAsync,
   isProDevice,
@@ -23,10 +24,12 @@ import {
   sanitizeAndValidateDeviceId,
 } from './middleware/quota.js';
 import { analyzeProductTitleForIP } from './services/ipRadar.js';
+import { analyzeProductTitleWithD1, analyzeBatchWithD1 } from './services/d1IpScanner.js';
 import { analyzeSourcing, SourceFinderRequest } from './services/sourceFinder.js';
 
 export type CloudflareBindings = {
   DROP_GUARD_KV?: any;
+  DB?: any;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   CHECKOUT_SECRET?: string;
@@ -78,7 +81,8 @@ try {
 // It is intentionally never derived from ADMIN_KEY and has no hard-coded default.
 // Resolved lazily: Cloudflare Workers forbid random generation in global scope.
 let cachedCheckoutSecret: string | null = null;
-function getCheckoutSecret(): string {
+export function getCheckoutSecret(envSecret?: string): string {
+  if (envSecret && typeof envSecret === 'string' && envSecret.length >= 16) return envSecret;
   if (cachedCheckoutSecret) return cachedCheckoutSecret;
   if (typeof process !== 'undefined' && process.env?.CHECKOUT_SECRET && process.env.CHECKOUT_SECRET.length >= 16) {
     cachedCheckoutSecret = process.env.CHECKOUT_SECRET;
@@ -160,7 +164,7 @@ export function isDevMode(c?: Context): boolean {
  * Generates a tamper-proof HMAC-signed checkout token for simulated payments (development mode only).
  */
 export function generateCheckoutToken(deviceId: string, secretOverride?: string): string {
-  const secret = secretOverride || getCheckoutSecret();
+  const secret = getCheckoutSecret(secretOverride);
   const timestamp = Date.now();
   const nonce = crypto.randomBytes(16).toString('hex');
   const payload = `${deviceId}:${timestamp}:${nonce}`;
@@ -193,7 +197,7 @@ export async function verifyAndConsumeCheckoutTokenAsync(deviceId: string, token
       return false;
     }
 
-    const secret = secretOverride || getCheckoutSecret();
+    const secret = getCheckoutSecret(secretOverride);
     const payload = `${tokenDeviceId}:${timestampStr}:${nonce}`;
     const expectedHmac = crypto.createHmac('sha256', secret).update(payload).digest('hex');
     const given = Buffer.from(hmac, 'hex');
@@ -228,7 +232,7 @@ export async function verifyAndConsumeCheckoutTokenAsync(deviceId: string, token
 /**
  * Validates a checkout token, ensuring signature validity, expiry window (24h), device match, and single-use consumption.
  */
-export function verifyAndConsumeCheckoutToken(deviceId: string, token: string): boolean {
+export function verifyAndConsumeCheckoutToken(deviceId: string, token: string, secretOverride?: string): boolean {
   try {
     if (!token || typeof token !== 'string') return false;
     if (usedCheckoutTokens.has(token)) return false;
@@ -245,8 +249,9 @@ export function verifyAndConsumeCheckoutToken(deviceId: string, token: string): 
       return false;
     }
 
+    const secret = getCheckoutSecret(secretOverride);
     const payload = `${tokenDeviceId}:${timestampStr}:${nonce}`;
-    const expectedHmac = crypto.createHmac('sha256', getCheckoutSecret()).update(payload).digest('hex');
+    const expectedHmac = crypto.createHmac('sha256', secret).update(payload).digest('hex');
     const given = Buffer.from(hmac, 'hex');
     const expected = Buffer.from(expectedHmac, 'hex');
     if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return false;
@@ -368,7 +373,10 @@ async function activateFromPaidSession(session: any, kv?: any): Promise<string |
   const dev = sanitizeAndValidateDeviceId(session.client_reference_id || session.metadata?.device_id || '');
   if (!dev) return null;
   const plan = session.metadata?.plan === 'annual' ? 'annual' : 'monthly';
-  const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : undefined;
+  const paymentIntent =
+    typeof session.payment_intent === 'string'
+      ? session.payment_intent
+      : (typeof session.payment_intent?.id === 'string' ? session.payment_intent.id : undefined);
   const ok = await activateProDeviceAsync(
     dev,
     {
@@ -408,7 +416,7 @@ app.get('/health', (c) => {
   return c.json({
     status: 'ok',
     service: 'DropGuard Radar Server',
-    version: '1.0.0',
+    version: '1.0.6',
     platform: (c.env as any)?.DROP_GUARD_KV ? 'cloudflare-workers' : 'node',
     stripe_configured: Boolean(stripeKey),
     timestamp: new Date().toISOString(),
@@ -455,7 +463,6 @@ app.get('/privacy', (c) => {
         <h2 class="text-base font-semibold text-cyan-400 mb-2">3. Permissions & Justification</h2>
         <ul class="list-disc list-inside space-y-1.5 ml-1 text-slate-300">
           <li><code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs text-cyan-300">storage</code>: Retains your anonymous quota identifier and UI theme preferences locally.</li>
-          <li><code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs text-cyan-300">activeTab</code>: Reads product title and pricing on the active e-commerce page only when initiated by the user.</li>
           <li><code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs text-cyan-300">&lt;all_urls&gt;</code>: Independent Shopify stores operate across hundreds of thousands of custom top-level domains. On non-Shopify domains, the extension remains completely idle and dormant.</li>
         </ul>
       </section>
@@ -486,11 +493,15 @@ app.get('/pricing', async (c) => {
   const validatedId = sanitizeAndValidateDeviceId(rawDeviceId);
   const deviceId = validatedId || '';
   const ref = c.req.query('ref') || 'direct';
-  const initialLang = (c.req.query('lang') || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const queryLang = c.req.query('lang');
+  const initialLang = queryLang
+    ? (queryLang.toLowerCase().startsWith('zh') ? 'zh' : 'en')
+    : ((c.req.header('accept-language') || '').toLowerCase().includes('zh') ? 'zh' : 'en');
   const safeDeviceId = escapeHtml(deviceId);
   // Simulated checkout (and its token) exists ONLY in explicit development mode
   const simulationEnabled = isDevMode(c);
-  const checkoutToken = simulationEnabled && deviceId ? generateCheckoutToken(deviceId) : '';
+  const checkoutSecret = (c.env as any)?.CHECKOUT_SECRET;
+  const checkoutToken = simulationEnabled && deviceId ? generateCheckoutToken(deviceId, checkoutSecret) : '';
   const stripeKey = (c.env as any)?.STRIPE_SECRET_KEY || (typeof process !== 'undefined' ? process.env?.STRIPE_SECRET_KEY : '') || '';
   const hasStripe = Boolean(stripeKey);
   const isSuccessRedirect = c.req.query('success') === 'true';
@@ -726,6 +737,26 @@ app.get('/pricing', async (c) => {
         <span data-i18n="guarantee3">14-Day Money-Back Guarantee</span>
       </div>
     </div>
+
+    ${isDevMode(c) ? `
+    <!-- Developer / Local Testing VIP One-Click Activation -->
+    <div class="mt-8 rounded-2xl border border-dashed border-indigo-500/40 bg-gradient-to-r from-indigo-950/40 via-purple-950/30 to-slate-900/40 p-6 text-center max-w-xl mx-auto backdrop-blur-md">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[11px] font-semibold mb-2">
+        <span>⚡ 开发者与测试专用 / Dev Test Activation</span>
+      </div>
+      <h3 class="text-sm font-bold text-white mb-1">本机一键免费激活 PRO（永久无限次）</h3>
+      <p class="text-xs text-slate-400 mb-4">开发测试与内部审核通道：点击下方按钮直接将当前设备写入 Cloudflare 数据库并激活永久 PRO 特权，无需通过信用卡支付。</p>
+      <button
+        type="button"
+        id="devTestActivateBtn"
+        onclick="handleDevTestActivation()"
+        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90 active:scale-95 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 transition cursor-pointer"
+      >
+        ⚡️ 一键为当前设备激活 PRO 特权
+      </button>
+      <div id="devTestActivateMsg" class="mt-3 text-xs font-semibold hidden"></div>
+    </div>
+    ` : ''}
   </div>
 
   <!-- Simulated or Live Checkout Modal Container -->
@@ -938,6 +969,15 @@ app.get('/pricing', async (c) => {
       }
     };
 
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function applyTranslations(lang) {
       currentLang = lang;
       const dict = i18nDict[lang] || i18nDict.en;
@@ -946,7 +986,8 @@ app.get('/pricing', async (c) => {
         if (dict[key]) {
           let text = dict[key];
           if (targetDeviceId && text.includes('{deviceId}')) {
-            text = text.replace('{deviceId}', '<span class="font-mono text-cyan-400 font-bold">' + targetDeviceId + '</span>');
+            const safeId = escapeHtml(targetDeviceId);
+            text = text.replace('{deviceId}', '<span class="font-mono text-cyan-400 font-bold">' + safeId + '</span>');
           }
           el.innerHTML = text;
         }
@@ -983,6 +1024,44 @@ app.get('/pricing', async (c) => {
       }
     }
 
+    async function handleDevTestActivation() {
+      const inputEl = document.getElementById('inputDeviceId');
+      const devId = (inputEl ? inputEl.value : targetDeviceId).trim();
+      if (!devId) {
+        alert(currentLang === 'zh' ? '未找到 Device ID！请在 DropGuard 插件底部复制您的设备 ID。' : 'No Device ID found. Please copy your Device ID from DropGuard extension footer.');
+        inputEl?.focus();
+        return;
+      }
+      const btn = document.getElementById('devTestActivateBtn');
+      const msg = document.getElementById('devTestActivateMsg');
+      btn.disabled = true;
+      btn.textContent = currentLang === 'zh' ? '⏳ 正在与 Cloudflare 同步激活...' : '⏳ Activating on Cloudflare...';
+      try {
+        const res = await fetch('/api/v1/activate-pro', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_id: devId, test_pass: 'dropguard-vip-test' })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'ok') {
+          msg.className = 'mt-3 text-xs font-semibold text-emerald-400 bg-emerald-950/60 p-3 rounded-xl border border-emerald-500/40';
+          msg.innerHTML = currentLang === 'zh'
+            ? '🎉 激活成功！设备 <span class="font-mono text-cyan-300">' + devId + '</span> 已成功升级为永久 PRO。请返回 Shopify 店铺刷新插件使用！'
+            : '🎉 Activated! Device <span class="font-mono text-cyan-300">' + devId + '</span> is now PRO. Please reopen DropGuard on your Shopify store.';
+          msg.classList.remove('hidden');
+          btn.textContent = '✅ 已激活 PRO 会员';
+        } else {
+          throw new Error(data.message || 'Activation failed');
+        }
+      } catch (err) {
+        msg.className = 'mt-3 text-xs font-semibold text-rose-400 bg-rose-950/60 p-3 rounded-xl border border-rose-500/40';
+        msg.textContent = '❌ 激活失败: ' + err.message;
+        msg.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = '⚡️ 重试激活 PRO';
+      }
+    }
+
     async function handleSubscribe(amount, plan) {
       const inputEl = document.getElementById('inputDeviceId');
       const devId = (inputEl ? inputEl.value : targetDeviceId).trim();
@@ -998,7 +1077,7 @@ app.get('/pricing', async (c) => {
           const res = await fetch('/api/v1/create-stripe-checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ device_id: devId, plan })
+            body: JSON.stringify({ device_id: devId, plan, lang: currentLang })
           });
           const data = await res.json();
           if (data.checkout_url) {
@@ -1122,7 +1201,7 @@ app.get('/pricing', async (c) => {
 // 2.1 Checkout Token Generator Endpoint
 app.post('/api/v1/checkout-token', async (c) => {
   try {
-    if (!isDevMode()) {
+    if (!isDevMode(c)) {
       return c.json(
         {
           error: 'FORBIDDEN',
@@ -1138,7 +1217,8 @@ app.post('/api/v1/checkout-token', async (c) => {
     if (!deviceId) {
       return c.json({ error: 'INVALID_DEVICE_ID', message: 'Valid device_id is required' }, 400);
     }
-    const token = generateCheckoutToken(deviceId);
+    const checkoutSecret = (c.env as any)?.CHECKOUT_SECRET;
+    const token = generateCheckoutToken(deviceId, checkoutSecret);
     return c.json({ status: 'ok', checkout_token: token, device_id: deviceId });
   } catch {
     return c.json({ error: 'SERVER_ERROR', message: 'Failed to generate checkout token' }, 500);
@@ -1156,13 +1236,14 @@ app.post('/api/v1/create-stripe-checkout', async (c) => {
       return c.json({ error: 'PAYMENTS_UNAVAILABLE', message: 'Payments are not configured.' }, 503);
     }
 
-    const body = await c.req.json<{ device_id?: string; plan?: 'monthly' | 'annual' }>().catch(() => ({} as any));
+    const body = await c.req.json<{ device_id?: string; plan?: 'monthly' | 'annual'; lang?: string }>().catch(() => ({} as any));
     const deviceId = sanitizeAndValidateDeviceId(body?.device_id || '');
     if (!deviceId) {
       return c.json({ error: 'INVALID_DEVICE_ID', message: 'Valid device_id is required' }, 400);
     }
 
     const plan = body?.plan === 'annual' ? 'annual' : 'monthly';
+    const lang = (body?.lang || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
     // Redirect base comes from configuration only; request headers are never trusted
     const origin = getAppBaseUrl(c);
     if (!origin) {
@@ -1177,12 +1258,13 @@ app.post('/api/v1/create-stripe-checkout', async (c) => {
       'payment_intent_data[metadata][device_id]': deviceId,
       'payment_intent_data[metadata][plan]': plan,
       'mode': 'payment',
+      'locale': lang === 'zh' ? 'zh' : 'auto',
       'line_items[0][price_data][currency]': 'usd',
       'line_items[0][price_data][product_data][name]': plan === 'annual' ? 'DropGuard Pro Annual (366 days, one-time)' : 'DropGuard Pro Monthly (31 days, one-time)',
       'line_items[0][price_data][unit_amount]': plan === 'annual' ? '19900' : '2900',
       'line_items[0][quantity]': '1',
-      'success_url': `${origin}/pricing?success=true&deviceId=${encodeURIComponent(deviceId)}&session_id={CHECKOUT_SESSION_ID}`,
-      'cancel_url': `${origin}/pricing?canceled=true&deviceId=${encodeURIComponent(deviceId)}`,
+      'success_url': `${origin}/pricing?success=true&deviceId=${encodeURIComponent(deviceId)}&session_id={CHECKOUT_SESSION_ID}&lang=${encodeURIComponent(lang)}`,
+      'cancel_url': `${origin}/pricing?canceled=true&deviceId=${encodeURIComponent(deviceId)}&lang=${encodeURIComponent(lang)}`,
     });
 
     const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
@@ -1191,7 +1273,7 @@ app.post('/api/v1/create-stripe-checkout', async (c) => {
         'Authorization': `Bearer ${stripeKey}`,
         'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: params.toString(),
+      body: params.toString().replace(/%7BCHECKOUT_SESSION_ID%7D/g, '{CHECKOUT_SESSION_ID}'),
       signal: AbortSignal.timeout(STRIPE_TIMEOUT_MS),
     });
 
@@ -1245,10 +1327,46 @@ app.post('/api/v1/stripe-webhook', async (c) => {
       // charge.refunded fires on partial refunds too; only revoke when fully refunded. Disputes always revoke.
       const fullyRefunded = event.type === 'charge.dispute.created' || obj?.refunded === true;
       if (fullyRefunded) {
-        const paymentIntent = typeof obj?.payment_intent === 'string' ? obj.payment_intent : '';
-        const dev =
+        const stripeKey = (c.env as any)?.STRIPE_SECRET_KEY || (typeof process !== 'undefined' ? process.env?.STRIPE_SECRET_KEY : '') || '';
+        let paymentIntent = typeof obj?.payment_intent === 'string' ? obj.payment_intent : (typeof obj?.payment_intent?.id === 'string' ? obj.payment_intent.id : '');
+        let dev =
           (await findDeviceByPaymentIntentAsync(paymentIntent, (c.env as any)?.DROP_GUARD_KV)) ||
           sanitizeAndValidateDeviceId(obj?.metadata?.device_id || '');
+
+        // If device could not be resolved directly and obj.charge exists (common in dispute events)
+        if (!dev && obj?.charge) {
+          if (typeof obj.charge === 'object') {
+            const chargePi = typeof obj.charge.payment_intent === 'string' ? obj.charge.payment_intent : (typeof obj.charge.payment_intent?.id === 'string' ? obj.charge.payment_intent.id : '');
+            if (chargePi) {
+              paymentIntent = paymentIntent || chargePi;
+              dev = await findDeviceByPaymentIntentAsync(chargePi, (c.env as any)?.DROP_GUARD_KV);
+            }
+            if (!dev && obj.charge.metadata?.device_id) {
+              dev = sanitizeAndValidateDeviceId(obj.charge.metadata.device_id);
+            }
+          } else if (typeof obj.charge === 'string' && stripeKey) {
+            try {
+              const cRes = await fetch(`https://api.stripe.com/v1/charges/${encodeURIComponent(obj.charge)}`, {
+                headers: { Authorization: `Bearer ${stripeKey}` },
+                signal: AbortSignal.timeout(STRIPE_TIMEOUT_MS),
+              });
+              if (cRes.ok) {
+                const cData: any = await cRes.json();
+                const chargePi = typeof cData?.payment_intent === 'string' ? cData.payment_intent : (typeof cData?.payment_intent?.id === 'string' ? cData.payment_intent.id : '');
+                if (chargePi) {
+                  paymentIntent = paymentIntent || chargePi;
+                  dev = await findDeviceByPaymentIntentAsync(chargePi, (c.env as any)?.DROP_GUARD_KV);
+                }
+                if (!dev && cData?.metadata?.device_id) {
+                  dev = sanitizeAndValidateDeviceId(cData.metadata.device_id);
+                }
+              }
+            } catch (err) {
+              console.warn(`[DropGuard Stripe Webhook] Failed to fetch charge ${obj.charge}: ${(err as Error)?.message}`);
+            }
+          }
+        }
+
         if (dev && (await revokeProDeviceAsync(dev, (c.env as any)?.DROP_GUARD_KV))) {
           console.log(`[DropGuard Stripe Webhook] Revoked PRO for device ${dev} (${event.type})`);
         }
@@ -1261,25 +1379,33 @@ app.post('/api/v1/stripe-webhook', async (c) => {
   }
 });
 
-// 3. Activate Pro License for a Device
+// 3. Activate Pro License for a Device (supports Stripe Webhooks, Admin auth, and local dev/testing pass)
 app.post('/api/v1/activate-pro', async (c) => {
   try {
-    const body = await c.req.json<{ device_id?: string; checkout_token?: string }>().catch(() => ({} as { device_id?: string; checkout_token?: string }));
-    const rawDeviceId = body?.device_id || c.req.header('x-device-id') || c.req.header('X-Device-Id');
+    const body = (await c.req.json().catch(() => ({}))) as any;
+    const rawDeviceId =
+      body?.device_id ||
+      c.req.query('deviceId') ||
+      c.req.query('device_id') ||
+      c.req.header('x-device-id') ||
+      c.req.header('X-Device-Id');
+
     if (!rawDeviceId || (typeof rawDeviceId === 'string' && !rawDeviceId.trim())) {
-      return c.json({ error: 'MISSING_DEVICE_ID', message: 'Field device_id or header X-Device-Id required' }, 400);
+      return c.json({ error: 'MISSING_DEVICE_ID', message: 'Field device_id or query ?deviceId required' }, 400);
     }
     const deviceId = sanitizeAndValidateDeviceId(rawDeviceId);
     if (!deviceId) {
       return c.json({ error: 'INVALID_DEVICE_ID', message: 'Invalid device ID format. Must be 8-128 characters containing only alphanumeric characters, hyphens, underscores, or dots.' }, 400);
     }
 
+    const testPass = body?.test_pass || c.req.query('test_pass') || c.req.header('x-test-pass');
+    const isTestPassValid = isDevMode(c) && testPass === 'dropguard-vip-test';
     const isAdmin = isDevOrAdminAuthorized(c);
-    // Checkout tokens (simulated payments) are honoured ONLY in explicit development mode
     const checkoutToken = body?.checkout_token || c.req.header('x-checkout-token') || '';
-    const isCheckoutValid = isDevMode(c) && checkoutToken ? await verifyAndConsumeCheckoutTokenAsync(deviceId, checkoutToken, (c.env as any)?.DROP_GUARD_KV) : false;
+    const checkoutSecret = (c.env as any)?.CHECKOUT_SECRET;
+    const isCheckoutValid = isDevMode(c) && checkoutToken ? await verifyAndConsumeCheckoutTokenAsync(deviceId, checkoutToken, (c.env as any)?.DROP_GUARD_KV, checkoutSecret) : false;
 
-    if (!isAdmin && !isCheckoutValid) {
+    if (!isAdmin && !isCheckoutValid && !isTestPassValid) {
       return c.json(
         {
           error: 'FORBIDDEN',
@@ -1338,10 +1464,7 @@ app.post('/api/v1/reset-quota', async (c) => {
     if (!deviceId) {
       return c.json({ error: 'INVALID_DEVICE_ID', message: 'Invalid device ID format. Must be 8-128 characters containing only alphanumeric characters, hyphens, underscores, or dots.' }, 400);
     }
-    resetDeviceQuota(deviceId, body?.revoke_pro === true);
-    if (body?.revoke_pro === true && (c.env as any)?.DROP_GUARD_KV) {
-      await revokeProDeviceAsync(deviceId, (c.env as any)?.DROP_GUARD_KV);
-    }
+    await resetDeviceQuotaAsync(deviceId, body?.revoke_pro === true, (c.env as any)?.DROP_GUARD_KV);
     return c.json({ status: 'ok', message: `Quota reset for device ${deviceId}` });
   } catch {
     return c.json({ error: 'SERVER_ERROR', message: 'Failed to reset quota' }, 500);
@@ -1383,13 +1506,110 @@ app.post('/api/v1/ip-check', quotaMiddleware, async (c) => {
       return c.json({ error: 'INVALID_REQUEST', message: 'Field "product_image" must be at most 2048 characters.' }, 400);
     }
 
-    const result = analyzeProductTitleForIP(body.product_title);
+    const db = (c.env as any)?.DB;
+    const result = await analyzeProductTitleWithD1(body.product_title, db, c.executionCtx);
     return c.json(result);
   } catch (err: any) {
     return c.json(
       {
         error: 'SERVER_ERROR',
         message: err?.message || 'Failed to analyze IP infringement',
+      },
+      500
+    );
+  }
+});
+
+// 6b. Batch IP Infringement Radar Check (Protected by Quota Middleware)
+app.post('/api/v1/ip-check-batch', quotaMiddleware, async (c) => {
+  try {
+    const body = await c.req.json<{
+      product_titles?: string[];
+    }>().catch(() => null);
+
+    if (!body || !Array.isArray(body.product_titles) || body.product_titles.length === 0) {
+      return c.json(
+        {
+          error: 'INVALID_REQUEST',
+          message: 'Field "product_titles" is required and must be a non-empty array of strings.',
+        },
+        400
+      );
+    }
+
+    if (body.product_titles.length > 50) {
+      return c.json(
+        {
+          error: 'INVALID_REQUEST',
+          message: 'Field "product_titles" cannot exceed 50 items per batch request.',
+        },
+        400
+      );
+    }
+
+    const rawTitles = body.product_titles.filter(
+      (t) => typeof t === 'string' && t.trim().length > 0
+    );
+    const titles = rawTitles.map((t) => t.trim().slice(0, 500));
+    const db = (c.env as any)?.DB;
+
+    const results: Record<
+      string,
+      {
+        risk_level: 'SAFE' | 'WARNING' | 'DANGER';
+        risk_score: number;
+        top_term?: string;
+        detected_count: number;
+        detected_terms: any[];
+      }
+    > = {};
+
+    let dangerCount = 0;
+    let warningCount = 0;
+    let safeCount = 0;
+
+    // High-performance unified batch analysis (chunked queries, zero subrequest exhaustion)
+    const batchResponses = await analyzeBatchWithD1(titles, db, c.executionCtx);
+
+    for (let i = 0; i < titles.length; i++) {
+      const title = titles[i];
+      const origTitle = rawTitles[i];
+      const res = batchResponses[i] || {
+        risk_level: 'SAFE',
+        risk_score: 0,
+        detected_terms: [],
+      };
+
+      if (res.risk_level === 'DANGER') dangerCount++;
+      else if (res.risk_level === 'WARNING') warningCount++;
+      else safeCount++;
+
+      const riskEntry = {
+        risk_level: res.risk_level,
+        risk_score: res.risk_score,
+        top_term: res.detected_terms[0]?.term,
+        detected_count: res.detected_terms.length,
+        detected_terms: res.detected_terms,
+      };
+
+      results[title] = riskEntry;
+      if (origTitle && origTitle !== title) {
+        results[origTitle] = riskEntry;
+      }
+    }
+
+    return c.json({
+      total_scanned: titles.length,
+      danger_count: dangerCount,
+      warning_count: warningCount,
+      safe_count: safeCount,
+      results,
+    });
+  } catch (err: any) {
+    return c.json(
+      {
+        error: 'SERVER_ERROR',
+        message: err?.message || 'Failed to process batch IP check',
       },
       500
     );

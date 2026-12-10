@@ -84,6 +84,7 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
   const [selectedPrice, setSelectedPrice] = useState<number | undefined>(undefined);
   const [selectedCurrency, setSelectedCurrency] = useState<string | undefined>(undefined);
   const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined);
+  const [selectedIpResult, setSelectedIpResult] = useState<any | null>(null);
   const isProductLockedRef = useRef(false);
   const [autoRunScanTrigger, setAutoRunScanTrigger] = useState(0);
   const [autoRunSourcingTrigger, setAutoRunSourcingTrigger] = useState(0);
@@ -124,10 +125,10 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
   });
 
   useEffect(() => {
-    getPricingUrl(deviceId, 'bottom_bar').then((url) => setBottomUpgradeUrl(url));
-    getPricingUrl(deviceId, 'paywall_radar').then((url) => setRadarUpgradeUrl(url));
-    getPricingUrl(deviceId, 'paywall_sourcing').then((url) => setSourcingUpgradeUrl(url));
-  }, [deviceId]);
+    getPricingUrl(deviceId, 'bottom_bar', lang).then((url) => setBottomUpgradeUrl(url));
+    getPricingUrl(deviceId, 'paywall_radar', lang).then((url) => setRadarUpgradeUrl(url));
+    getPricingUrl(deviceId, 'paywall_sourcing', lang).then((url) => setSourcingUpgradeUrl(url));
+  }, [deviceId, lang]);
 
   // Handle ESC key to close drawer
   useEffect(() => {
@@ -169,26 +170,42 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
     checkProduct();
 
     const handleFocus = () => refreshStatus();
-    const handleLocationChange = () => checkProduct();
+    let locationTimer: any = null;
+    const handleLocationChange = () => {
+      checkProduct();
+      if (locationTimer) clearTimeout(locationTimer);
+      locationTimer = setTimeout(() => {
+        checkProduct();
+      }, 200);
+    };
 
     window.addEventListener('focus', handleFocus);
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('locationchange', handleLocationChange);
 
     return () => {
+      if (locationTimer) clearTimeout(locationTimer);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('locationchange', handleLocationChange);
     };
   }, [isOpen, deviceId]);
 
-  const handleSelectProductForRadar = (title: string, price?: number, imageUrl?: string) => {
+  const handleSelectProductForRadar = (
+    title: string,
+    price?: number,
+    imageUrl?: string,
+    preloadedResult?: any
+  ) => {
     isProductLockedRef.current = true;
     setSelectedTitle(title);
     setSelectedPrice(price);
     setSelectedImage(imageUrl);
+    setSelectedIpResult(preloadedResult || null);
     setActiveTab('radar');
-    setAutoRunScanTrigger((prev) => prev + 1);
+    if (!preloadedResult) {
+      setAutoRunScanTrigger((prev) => prev + 1);
+    }
   };
 
   const handleSelectProductForSourcing = (title: string, price?: number, imageUrl?: string) => {
@@ -332,6 +349,8 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
               onSelectProductForSourcing={handleSelectProductForSourcing}
               isShopify={isShopify}
               lang={lang}
+              deviceId={deviceId}
+              onQuotaUpdate={(newQuota) => setQuota(newQuota)}
             />
           </div>
 
@@ -340,6 +359,7 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
               deviceId={deviceId}
               initialTitle={selectedTitle}
               initialImage={selectedImage}
+              initialResult={selectedIpResult}
               quota={quota}
               upgradeUrl={radarUpgradeUrl}
               autoRunTrigger={autoRunScanTrigger}

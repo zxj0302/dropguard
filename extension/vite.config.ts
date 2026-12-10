@@ -26,6 +26,10 @@ export default defineConfig({
           fs.copyFileSync('manifest.json', 'dist/manifest.json');
           console.log('[build] Copied manifest.json to dist/');
         }
+        if (fs.existsSync('_locales')) {
+          fs.cpSync('_locales', 'dist/_locales', { recursive: true });
+          console.log('[build] Copied _locales to dist/_locales/');
+        }
         if (fs.existsSync('public/icons')) {
           fs.mkdirSync('dist/icons', { recursive: true });
           const icons = fs.readdirSync('public/icons');

@@ -52,7 +52,7 @@ export function detectStoreTheme(): string {
   // 2. Check CSS link stylesheets (e.g. Dawn, Impulse, Prestige, Brooklyn)
   const links = Array.from(document.querySelectorAll('link[rel="stylesheet"][href*="cdn.shopify.com"]'));
   for (const link of links) {
-    const href = link.getAttribute('href') || '';
+    const href = (link.getAttribute('href') || '').toLowerCase();
     if (href.includes('dawn')) return 'Dawn (Official)';
     if (href.includes('impulse')) return 'Impulse (Archetype)';
     if (href.includes('prestige')) return 'Prestige (Maestrooo)';
@@ -480,7 +480,7 @@ async function fetchWithTimeout(url: string, timeoutMs = 7000): Promise<Response
 }
 
 /**
- * Scrapes public product catalog from /products.json?limit=30
+ * Scrapes public product catalog or active collection from /collections/{handle}/products.json or /products.json
  */
 export async function scrapePublicCatalog(): Promise<StoreCatalogSummary> {
   const themeName = detectStoreTheme();
@@ -496,12 +496,23 @@ export async function scrapePublicCatalog(): Promise<StoreCatalogSummary> {
   const vendorsSet = new Set<string>();
 
   try {
+    // 0b. If currently viewing a specific collection (e.g. /collections/hoodies), prioritize that collection
+    const collectionMatch = window.location.pathname.match(/\/collections\/([^\/\?#]+)/);
+    const collectionHandle = collectionMatch && collectionMatch[1] !== 'all' ? collectionMatch[1] : null;
+
+    let res: Response | null = null;
+    if (collectionHandle) {
+      res = await fetchWithTimeout(`${window.location.origin}/collections/${encodeURIComponent(collectionHandle)}/products.json?limit=50`, 7000);
+    }
+
     // 1. Fetch primary products.json with 7s timeout
-    let res = await fetchWithTimeout(`${window.location.origin}/products.json?limit=30`, 7000);
+    if (!res || !res.ok) {
+      res = await fetchWithTimeout(`${window.location.origin}/products.json?limit=50`, 7000);
+    }
 
     // 2. Fallback to collections/all/products.json if root products.json is protected, 404 or timed out
     if (!res || !res.ok) {
-      res = await fetchWithTimeout(`${window.location.origin}/collections/all/products.json?limit=30`, 7000);
+      res = await fetchWithTimeout(`${window.location.origin}/collections/all/products.json?limit=50`, 7000);
     }
 
     // Check whether the response is valid JSON to prevent syntax errors on Cloudflare challenge HTML pages

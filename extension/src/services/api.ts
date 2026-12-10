@@ -89,9 +89,13 @@ export async function getApiBaseUrl(): Promise<string> {
 /**
  * Returns dynamic pricing & checkout URL using configured API base URL
  */
-export async function getPricingUrl(deviceId: string, ref = 'plugin'): Promise<string> {
+export async function getPricingUrl(deviceId: string, ref = 'plugin', lang?: string): Promise<string> {
   const baseUrl = await getApiBaseUrl();
-  return `${baseUrl}/pricing?deviceId=${encodeURIComponent(deviceId)}&ref=${encodeURIComponent(ref)}`;
+  let url = `${baseUrl}/pricing?deviceId=${encodeURIComponent(deviceId)}&ref=${encodeURIComponent(ref)}`;
+  if (lang) {
+    url += `&lang=${encodeURIComponent(lang)}`;
+  }
+  return url;
 }
 
 /**
@@ -250,7 +254,7 @@ function extractQuotaHeaders(response: SafeFetchResponse | Response): QuotaInfo 
   const remaining =
     remStr !== null && remStr !== undefined && !isNaN(parseInt(remStr, 10))
       ? parseInt(remStr, 10)
-      : response.status === 402
+      : (response.status === 402 || response.status === 429)
       ? 0
       : limit;
 
@@ -258,7 +262,7 @@ function extractQuotaHeaders(response: SafeFetchResponse | Response): QuotaInfo 
     limit,
     remaining,
     resetAt: reset,
-    isExceeded: !isPro && (response.status === 402 || (remStr !== null && remaining <= 0)),
+    isExceeded: !isPro && (response.status === 402 || response.status === 429 || (remStr !== null && remaining <= 0)),
     isPro,
   };
 }
@@ -321,9 +325,9 @@ export async function runIpCheck(
       }),
     });
 
-    if (res.status === 402) {
+    if (res.status === 402 || res.status === 429) {
       const errData = await res.json().catch(() => ({}));
-      throw new QuotaExceededError(errData.message || 'Daily free quota exceeded', {
+      throw new QuotaExceededError(errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'), {
         limit: errData.limit || 3,
         remaining: 0,
         isExceeded: true,
@@ -343,6 +347,81 @@ export async function runIpCheck(
   } catch (err: any) {
     if (err instanceof QuotaExceededError) throw err;
     throw new Error(err?.message || 'Failed to connect to DropGuard Radar Server');
+  }
+}
+
+export interface BatchIpCheckResult {
+  total_scanned: number;
+  danger_count: number;
+  warning_count: number;
+  safe_count: number;
+  results: Record<
+    string,
+    {
+      risk_level: 'SAFE' | 'WARNING' | 'DANGER';
+      risk_score: number;
+      top_term?: string;
+      detected_count: number;
+      detected_terms: Array<{
+        term: string;
+        matched_text: string;
+        similarity: number;
+        match_type: string;
+        owner: string;
+        category: string;
+        lawsuit_risk: string;
+        description: string;
+      }>;
+    }
+  >;
+}
+
+/**
+ * Check multiple product titles in a single batch request for collection/catalog scanning.
+ */
+export async function runBatchIpCheck(
+  productTitles: string[],
+  deviceId: string
+): Promise<{ data: BatchIpCheckResult; quota: QuotaInfo }> {
+  const baseUrl = await getApiBaseUrl();
+
+  try {
+    const res = await safeFetch(`${baseUrl}/api/v1/ip-check-batch`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': deviceId,
+      },
+      body: JSON.stringify({
+        product_titles: productTitles,
+      }),
+    });
+
+    if (res.status === 402 || res.status === 429) {
+      const errData = await res.json().catch(() => ({}));
+      throw new QuotaExceededError(
+        errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'),
+        {
+          limit: errData.limit || 3,
+          remaining: 0,
+          isExceeded: true,
+          resetAt: errData.reset_at,
+          upgradeUrl: errData.upgrade_url,
+        }
+      );
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Server returned HTTP ${res.status}: ${errText}`);
+    }
+
+    const quota = extractQuotaHeaders(res);
+    const data: BatchIpCheckResult = await res.json();
+    return { data, quota };
+  } catch (err: any) {
+    if (err instanceof QuotaExceededError) throw err;
+    throw new Error(err?.message || 'Failed to connect to DropGuard Radar Server for batch scan');
   }
 }
 
@@ -378,9 +457,9 @@ export async function runSourceFinder(
       }),
     });
 
-    if (res.status === 402) {
+    if (res.status === 402 || res.status === 429) {
       const errData = await res.json().catch(() => ({}));
-      throw new QuotaExceededError(errData.message || 'Daily free quota exceeded', {
+      throw new QuotaExceededError(errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'), {
         limit: errData.limit || 3,
         remaining: 0,
         isExceeded: true,
@@ -413,6 +492,23 @@ export async function resetDevQuota(deviceId: string): Promise<boolean> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ device_id: deviceId }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One-click test PRO activation for testing
+ */
+export async function activateTestPro(deviceId: string): Promise<boolean> {
+  const baseUrl = await getApiBaseUrl();
+  try {
+    const res = await safeFetch(`${baseUrl}/api/v1/activate-pro`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: deviceId, test_pass: 'dropguard-vip-test' }),
     });
     return res.ok;
   } catch {

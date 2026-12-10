@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm">
-    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.5-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store" />
+    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.6-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store" />
   </a>
   <a href="https://dropguard.pages.dev/">
     <img src="https://img.shields.io/badge/Website-dropguard.pages.dev-blue?logo=cloudflare&logoColor=white" alt="Official Website" />
@@ -37,8 +37,8 @@ It acts as an automated defense radar against costly federal court trademark law
 ## 🚀 Key Features
 
 ### 1. 🛡️ Real-Time Trademark IP Risk Radar
-- **Instant Keyword Screening**: Fuzzy-matches product titles against **35+ high-risk trademark, patent, and character databases** (Disney, Apple, Marvel, PopSockets, Crocs, Velcro, etc.).
-- **TRO Lawsuit Defense**: Catches deceptive copycat variants and misspellings that commonly trigger Illinois federal court statutory damages or frozen payment gateway balances.
+- **100,000+ Trademark Database**: Screens product titles against **100,000+ USPTO Federal Register and Illinois (N.D. Ill.) TRO lawsuit records** backed by Cloudflare D1.
+- **Anti-Evasion & Contextual Disambiguation**: Detects leetspeak disguises, spaced-letter obfuscation, and Levenshtein fuzzy typos while disambiguating generic commerce terms (e.g., Apple tech vs. fruit, Stanley tumblers vs. hand tools).
 - **Threat Index**: Visual risk gauge scoring products as `SAFE`, `WARNING`, or `CRITICAL RISK`.
 
 ### 2. 🏬 Shopify Storefront & Competitor Insights
@@ -69,7 +69,7 @@ It acts as an automated defense radar against costly federal court trademark law
 
 - **Frontend Extension**: React, TypeScript, Tailwind CSS, Lucide Icons, Vite
 - **DOM Isolation**: Shadow DOM Web Components
-- **Backend API**: Cloudflare Workers, Hono, Cloudflare KV (Global edge latency < 30ms)
+- **Backend API**: Cloudflare Workers, Hono, Cloudflare D1 (100K+ trademark index), Cloudflare KV
 - **Deployment**: Cloudflare Pages & Google Chrome Web Store
 
 ---

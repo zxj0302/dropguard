@@ -46,6 +46,19 @@ export const translations = {
       emptyCatalog: 'No public products found in this store.',
       goToRadar: 'Open IP Radar',
       goToSourcing: 'Open Supply Sourcing',
+      batchScanBtn: 'Batch IP Radar Scan',
+      batchScanning: 'Scanning Catalog...',
+      batchScanSummary: (danger: number, safe: number, warning = 0) =>
+        warning > 0
+          ? `Batch Scan: ${danger} Infringing, ${warning} Warning, ${safe} Safe`
+          : `Batch Scan: ${danger} Infringing, ${safe} Safe`,
+      filterAll: 'All',
+      filterDanger: 'Danger Only',
+      filterWarning: 'Warning Only',
+      filterSafe: 'Safe Only',
+      badgeDanger: 'DANGER',
+      badgeWarning: 'WARNING',
+      badgeSafe: 'SAFE',
     },
     ipRadar: {
       inputLabel: 'Product Title To Scan',
@@ -97,7 +110,7 @@ export const translations = {
       quotaUsed: (used: number, limit: number) => `Daily Free Scans Used (${used}/${limit})`,
       headline: 'Upgrade to DropGuard Pro to Eliminate Trademark Risks & Find Direct Factory Margins',
       desc: 'US law firms (GBC, Keith, etc.) file hundreds of TRO asset freezes every month. DropGuard Pro gives you unlimited real-time IP defense and factory source pricing intelligence.',
-      f1: 'Unlimited real-time IP trademark checks (35+ brand databases)',
+      f1: 'Unlimited real-time IP trademark checks (100,000+ USPTO brand & patent database)',
       f2: '1688 & AliExpress visual sourcing (save 40%-60% unit cost)',
       f3: '1-Click storefront theme & catalog reverse-engineering',
       f4: 'Factory gross margin & Meta/TikTok breakeven CPA calculator',
@@ -148,6 +161,19 @@ export const translations = {
       emptyCatalog: '未获取到公开商品列表。',
       goToRadar: '打开侵权雷达',
       goToSourcing: '打开货源利润',
+      batchScanBtn: '一键全店/全分类侵权排查',
+      batchScanning: '全店商品排查中...',
+      batchScanSummary: (danger: number, safe: number, warning = 0) =>
+        warning > 0
+          ? `排查完成：检出 ${danger} 款高危，${warning} 款预警，${safe} 款安全`
+          : `排查完成：检出 ${danger} 款高危侵权，${safe} 款安全`,
+      filterAll: '全部商品',
+      filterDanger: '仅看高危',
+      filterWarning: '仅看预警',
+      filterSafe: '仅看安全',
+      badgeDanger: '高危侵权',
+      badgeWarning: '中度预警',
+      badgeSafe: '安全可做',
     },
     ipRadar: {
       inputLabel: '待排查商品标题',
@@ -163,7 +189,7 @@ export const translations = {
         `检出高危侵权风险！命中 ${count} 个已注册商标/专利实体。刊登或广告投放该商品存在 PayPal/Stripe 资产冻结及美国联邦法院 TRO 诉讼风险。`,
       warningSummary: (count: number) =>
         `检测到潜在商标近似变体（${count} 处近邻特征）。在大规模起量广告前，请向供应商核实授权资质。`,
-      safeSummary: '未在当前 35+ 核心高危词库中检索到已知商标或外观专利冲突，当前标题表现安全。',
+      safeSummary: '未在当前 100,000+ 核心官方商标与高危专利库中检索到已知冲突，当前标题表现安全。',
       detectedMatches: '命中侵权品牌与外观专利列表',
       matchedTerm: '商标品牌词',
       owner: '权利人',
@@ -197,7 +223,7 @@ export const translations = {
       quotaUsed: (used: number, limit: number) => `今日免费额度已用尽 (${used}/${limit})`,
       headline: '升级 DropGuard Pro，告别侵权冻结，直达 1688 工厂底价',
       desc: '美国律所 (GBC / Keith) 每月发起数百起跨国 TRO 资产冻结令。DropGuard Pro 为您提供全天候侵权预警与 1688 源头底价反查，助您稳健起量。',
-      f1: '无限次实时侵权排查（35+ 品牌与专利高危库）',
+      f1: '无限次实时侵权排查（100,000+ 官方商标与专利高危库）',
       f2: '1688 / AliExpress 智能图搜直达（立省 40%-60% 成本）',
       f3: '全店爆品与模板架构一键逆向',
       f4: '出厂毛利与 Meta/TikTok 广告保本 CPA 测算',

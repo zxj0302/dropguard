@@ -12,6 +12,8 @@ server/.env.*
 *.env
 
 # Local state, database, and auth tokens
+.wrangler/
+server/.wrangler/
 .pro_devices.json*
 server/.pro_devices.json*
 .used_tokens.json*
@@ -24,6 +26,12 @@ server/dist/
 extension/dist/
 *.zip
 
+# Database seeds & large datasets
+server/seed_*.sql
+*.parquet
+server/src/data/*.parquet
+server/src/data/uspto_filtered_30k.json
+
 # OS and Editor files
 .DS_Store
 Thumbs.db
@@ -31,3 +39,7 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+.cws_credentials.json
+store_assets/_tmp_audio/
+store_assets/**/*.webm

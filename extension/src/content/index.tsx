@@ -152,11 +152,16 @@ async function initializeDropGuard(forceMount = false, autoOpen = false) {
         currentAutoOpen = currentAutoOpen || pendingAutoOpen;
         pendingForceMount = false;
         pendingAutoOpen = false;
-        detection = {
-          isShopify: false,
-          confidence: 'none',
-          matchedSignals: ['Manual activation via Toolbar action'],
-        };
+        if (!detection.isShopify) {
+          detection = {
+            isShopify: false,
+            confidence: 'none',
+            matchedSignals: ['Manual activation via Toolbar action'],
+          };
+          console.log('[DropGuard] Manual activation override for non-Shopify page.');
+        } else {
+          console.log('[DropGuard] Shopify store confirmed! Confidence:', detection.confidence, detection.matchedSignals);
+        }
       } else if (!detection.isShopify) {
         console.log('[DropGuard] Non-Shopify store or no Shopify footprint detected. Standby.');
         return;

@@ -12,6 +12,7 @@ interface IpRadarTabProps {
   upgradeUrl?: string;
   autoRunTrigger?: number;
   onQuotaUpdate: (quota: QuotaInfo) => void;
+  initialResult?: IpCheckResult | null;
   onDetectedCountChange?: (count: number) => void;
   lang?: Language;
 }
@@ -20,6 +21,7 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
   deviceId,
   initialTitle = '',
   initialImage,
+  initialResult,
   quota,
   upgradeUrl,
   autoRunTrigger,
@@ -29,13 +31,23 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
 }) => {
   const [productTitle, setProductTitle] = useState(initialTitle);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<IpCheckResult | null>(null);
+  const [result, setResult] = useState<IpCheckResult | null>(initialResult || null);
   const [error, setError] = useState<string | null>(null);
   const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const t = translations[lang];
   // Monotonic request id: results from superseded requests (e.g. user switched product) are discarded
   const requestSeq = useRef(0);
   const loadingRef = useRef(false);
+
+  // Synchronize preloaded result from batch scan if passed
+  useEffect(() => {
+    if (initialResult) {
+      setResult(initialResult);
+      setError(null);
+      setIsQuotaExceeded(false);
+      onDetectedCountChange?.(initialResult.detected_terms?.length || 0);
+    }
+  }, [initialResult]);
 
   // Auto-dismiss paywall when user upgrades to Pro or quota replenishes
   useEffect(() => {

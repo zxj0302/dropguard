@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, CheckCircle2, ShieldAlert, RefreshCw, Zap } from 'lucide-react';
-import { resetDevQuota, getPricingUrl } from '../services/api';
+import { Lock, CheckCircle2, ShieldAlert, Zap } from 'lucide-react';
+import { resetDevQuota, activateTestPro, getPricingUrl } from '../services/api';
 import { Language, translations } from '../i18n';
 import { BUILD_API_BASE_URL } from '../config';
 
@@ -13,7 +13,6 @@ interface PaywallViewProps {
 }
 
 export const PaywallView: React.FC<PaywallViewProps> = ({ deviceId, upgradeUrl, onQuotaReset, resetAt, lang = 'en' }) => {
-  const isDev = Boolean(import.meta.env?.DEV);
   const [isResetting, setIsResetting] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const t = translations[lang];
@@ -25,9 +24,8 @@ export const PaywallView: React.FC<PaywallViewProps> = ({ deviceId, upgradeUrl, 
     if (upgradeUrl) {
       setResolvedUrl(upgradeUrl);
     } else {
-      getPricingUrl(deviceId, 'paywall_plugin').then((url) => {
-        const separator = url.includes('?') ? '&' : '?';
-        setResolvedUrl(`${url}${separator}lang=${lang}`);
+      getPricingUrl(deviceId, 'paywall_plugin', lang).then((url) => {
+        setResolvedUrl(url);
       });
     }
   }, [deviceId, upgradeUrl, lang]);
@@ -36,16 +34,17 @@ export const PaywallView: React.FC<PaywallViewProps> = ({ deviceId, upgradeUrl, 
     setIsResetting(true);
     setResetMessage(null);
     try {
-      const success = await resetDevQuota(deviceId);
+      const success = await activateTestPro(deviceId);
       if (success) {
-        setResetMessage(t.paywall.resetSuccess);
+        setResetMessage(lang === 'zh' ? '🎉 本机已成功激活永久 PRO 特权！' : '🎉 Pro permanently activated for this device!');
         setTimeout(() => {
           setIsResetting(false);
           onQuotaReset?.();
-        }, 400);
+        }, 600);
       } else {
+        await resetDevQuota(deviceId);
         setIsResetting(false);
-        setResetMessage(t.paywall.resetDevOnly);
+        onQuotaReset?.();
       }
     } catch {
       setIsResetting(false);
@@ -124,15 +123,16 @@ export const PaywallView: React.FC<PaywallViewProps> = ({ deviceId, upgradeUrl, 
             <span className="text-sm font-bold tracking-wide">{t.paywall.upgradeBtn}</span>
           </a>
 
-          {/* Development / Testing Reset Button */}
-          {isDev && (
+          {/* Development / Testing Reset Button (Visible only during local extension development) */}
+          {Boolean(import.meta.env?.DEV) && (
             <button
+              type="button"
               onClick={handleDevReset}
               disabled={isResetting}
-              className="w-full flex items-center justify-center gap-1.5 py-1.5 text-[10px] text-slate-400 hover:text-slate-200 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[10px] text-indigo-300 hover:bg-indigo-500/20 hover:text-white transition-all cursor-pointer font-medium"
             >
-              <RefreshCw className={`h-3 w-3 ${isResetting ? 'animate-spin text-cyan-400' : ''}`} />
-              <span>{isResetting ? '...' : t.paywall.devReset}</span>
+              <Zap className={`h-3 w-3 ${isResetting ? 'animate-spin text-amber-400' : 'text-indigo-400'}`} />
+              <span>{isResetting ? '...' : (lang === 'zh' ? '⚡️ 本机测试一键激活 PRO（永久无限次）' : '⚡️ 1-Click Activate Test PRO')}</span>
             </button>
           )}
 
