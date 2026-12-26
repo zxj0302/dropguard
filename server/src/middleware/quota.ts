@@ -1,15 +1,24 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { Context, Next } from 'hono';
-import { getConnInfo } from '@hono/node-server/conninfo';
+import type { Context, Next } from 'hono';
 
 interface QuotaRecord {
   date: string; // YYYY-MM-DD
   count: number;
 }
 
+export interface QuotaLimiterStub {
+  consume(scopeKey: string, date: string, limit: number): Promise<{ allowed: boolean; count: number; limit: number }>;
+  rollback(scopeKey: string, date: string): Promise<number>;
+  getCount(scopeKey: string, date: string): Promise<number>;
+  reset(scopeKey: string): Promise<void>;
+}
+
+export interface QuotaLimiterNamespace {
+  getByName(name: string): QuotaLimiterStub;
+}
+
 const DAILY_FREE_LIMIT = 3;
+const DEFAULT_IP_DAILY_FREE_LIMIT = 30;
+const DEFAULT_FREE_MODE_IP_DAILY_LIMIT = 200;
 const MAX_MAP_ENTRIES = 5000;
 const PRUNE_THROTTLE_MS = 5 * 60 * 1000;
 
@@ -25,8 +34,7 @@ export function isValidDeviceId(id: unknown): id is string {
   if (typeof id !== 'string') return false;
   const trimmed = id.trim();
   if (trimmed.length < 8 || trimmed.length > 128) return false;
-  // Reject literal JS type serializations
-  if (trimmed === 'undefined' || trimmed === 'null' || trimmed === '[object Object]') return false;
+  if (trimmed === 'undefined' || trimmed.length === 0 || trimmed === 'null' || trimmed === '[object Object]') return false;
   return DEVICE_ID_REGEX.test(trimmed);
 }
 
@@ -39,11 +47,10 @@ export function sanitizeAndValidateDeviceId(raw: unknown): string | null {
   return isValidDeviceId(trimmed) ? trimmed : null;
 }
 
-// In-memory persistent quota storage (keyed by device_id)
-// Can be backed by Cloudflare KV or Redis in production
+// In-memory fallback quota storage (keyed by device_id) used when QUOTA_LIMITER DO is absent (Node/tests)
 const deviceQuotas = new Map<string, QuotaRecord>();
 
-// Pro subscriber entitlements with disk persistence (Node.js dev/testing only).
+// Pro subscriber entitlements with optional Node.js disk persistence via registration hooks.
 export interface ProRecord {
   expiresAt?: number | null; // epoch ms
   plan?: string;
@@ -52,152 +59,83 @@ export interface ProRecord {
   sessions?: string[]; // processed Stripe checkout session ids (idempotency)
 }
 
-// KV-backed entitlements are cached per isolate only briefly so refunds/revocations propagate across isolates.
 const PRO_CACHE_TTL_MS = 30_000;
 const proCacheAt = new Map<string, number>();
 
 const MONTHLY_VALIDITY_MS = 31 * 24 * 3600 * 1000;
 const ANNUAL_VALIDITY_MS = 366 * 24 * 3600 * 1000;
 
-function getProStoragePath(): string | null {
+const proDevices = new Map<string, ProRecord>();
+
+let savePersistedProDevicesHook: ((devices: Map<string, ProRecord>) => boolean) | null = null;
+let clientIpFallbackHook: ((c: Context) => string | null | undefined) | null = null;
+
+/**
+ * Registers Node-only disk persistence callbacks for Pro entitlements.
+ * Never imported or called in Cloudflare Workers.
+ */
+export function registerNodeQuotaPersistence(
+  loader: () => Map<string, ProRecord>,
+  saver: (devices: Map<string, ProRecord>) => boolean
+): void {
+  savePersistedProDevicesHook = saver;
   try {
-    if (typeof process !== 'undefined' && process.env?.PRO_DEVICES_FILE) {
-      return path.resolve(process.env.PRO_DEVICES_FILE);
-    }
-    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url.startsWith('file:')) {
-      const moduleDir = path.dirname(fileURLToPath(import.meta.url));
-      const defaultProFile = path.resolve(moduleDir, '..', '..', '.pro_devices.json');
-      if (typeof fs !== 'undefined' && typeof fs.existsSync === 'function' && fs.existsSync(defaultProFile)) {
-        return defaultProFile;
+    const loaded = loader();
+    for (const [id, rec] of loaded.entries()) {
+      if (!proDevices.has(id)) {
+        proDevices.set(id, rec);
       }
-      if (typeof process !== 'undefined' && typeof process.cwd === 'function') {
-        const legacyFiles = [
-          path.resolve(process.cwd(), 'server/.pro_devices.json'),
-          path.resolve(process.cwd(), '.pro_devices.json'),
-        ];
-        for (const legacy of legacyFiles) {
-          if (fs.existsSync(legacy)) return legacy;
-        }
-      }
-      return defaultProFile;
     }
   } catch {
     // ignore
   }
-  return null;
 }
 
-function parseProData(data: unknown): Map<string, ProRecord> {
-  const map = new Map<string, ProRecord>();
-  if (Array.isArray(data)) {
-    // Legacy format: array of device id strings (never expire)
-    for (const id of data) {
-      if (isValidDeviceId(id)) map.set(id.trim(), { expiresAt: null });
-    }
-  } else if (data && typeof data === 'object') {
-    const rawDevices =
-      (data as { devices?: Record<string, unknown> }).devices ||
-      (data as Record<string, unknown>);
-
-    if (rawDevices && typeof rawDevices === 'object') {
-      for (const [id, rec] of Object.entries(rawDevices)) {
-        if (id === 'version' || !isValidDeviceId(id)) continue;
-        const r: ProRecord = {};
-        if (typeof rec === 'string' || typeof rec === 'boolean') {
-          // Legacy string or boolean -> treat as lifetime (expiresAt = null)
-          r.expiresAt = null;
-        } else if (rec && typeof rec === 'object') {
-          const recObj = rec as Record<string, any>;
-          if (typeof recObj.expiresAt === 'number' && Number.isFinite(recObj.expiresAt)) {
-            r.expiresAt = recObj.expiresAt;
-          } else {
-            // No expiresAt or legacy string -> treat as lifetime for backward compatibility
-            r.expiresAt = null;
-          }
-          if (typeof recObj.plan === 'string') r.plan = recObj.plan;
-          if (typeof recObj.activatedAt === 'number') r.activatedAt = recObj.activatedAt;
-          if (typeof recObj.paymentIntent === 'string') r.paymentIntent = recObj.paymentIntent;
-          if (Array.isArray(recObj.sessions)) r.sessions = recObj.sessions.filter((x: any) => typeof x === 'string').slice(-20);
-        } else {
-          r.expiresAt = null;
-        }
-        map.set(id.trim(), r);
-      }
-    } else {
-      throw new Error('Unrecognized pro devices file structure');
-    }
-  } else {
-    throw new Error('Unrecognized pro devices file structure');
-  }
-  return map;
+/**
+ * Registers Node-only remote address fallback hook.
+ */
+export function registerClientIpFallback(fn: (c: Context) => string | null | undefined): void {
+  clientIpFallbackHook = fn;
 }
 
-function loadPersistedProDevices(): Map<string, ProRecord> {
-  const target = getProStoragePath();
-  if (!target || typeof fs === 'undefined' || !fs.existsSync || !fs.existsSync(target)) return new Map();
-  try {
-    return parseProData(JSON.parse(fs.readFileSync(target, 'utf-8')));
-  } catch (err) {
-    // Preserve the unreadable file for manual recovery and try the last known good backup.
-    const corruptCopy = `${target}.corrupt-${Date.now()}.bak`;
-    console.error(`[DropGuard Quota] ❌ Failed to load Pro devices file ${target}: ${(err as Error)?.message}`);
-    try {
-      fs.copyFileSync(target, corruptCopy);
-      console.error(`[DropGuard Quota] Preserved unreadable file as ${corruptCopy}`);
-    } catch (copyErr) {
-      console.error(`[DropGuard Quota] Could not preserve unreadable file: ${(copyErr as Error)?.message}`);
-    }
-    const backup = `${target}.bak`;
-    if (fs.existsSync(backup)) {
-      try {
-        const restored = parseProData(JSON.parse(fs.readFileSync(backup, 'utf-8')));
-        console.error(`[DropGuard Quota] Recovered ${restored.size} Pro device(s) from ${backup}`);
-        return restored;
-      } catch (bakErr) {
-        console.error(`[DropGuard Quota] Backup ${backup} also unreadable: ${(bakErr as Error)?.message}`);
-      }
-    }
-    return new Map();
-  }
-}
-
-/** Atomically persists Pro entitlements (temp file + rename). Returns false (and logs) on failure. */
 function savePersistedProDevices(devices: Map<string, ProRecord>): boolean {
-  const target = getProStoragePath();
-  if (!target || typeof fs === 'undefined' || !fs.writeFileSync) return false;
-  const tmp = `${target}.${typeof process !== 'undefined' ? process.pid : 'cf'}.${Date.now()}.tmp`;
+  if (!savePersistedProDevicesHook) return false;
   try {
-    const payload = { version: 2, devices: Object.fromEntries(devices) };
-    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf-8');
-    if (fs.existsSync(target)) {
-      try {
-        fs.copyFileSync(target, `${target}.bak`);
-      } catch (bakErr) {
-        console.error(`[DropGuard Quota] Could not refresh backup: ${(bakErr as Error)?.message}`);
-      }
-    }
-    fs.renameSync(tmp, target);
-    return true;
-  } catch (err) {
-    console.error(`[DropGuard Quota] ❌ Failed to persist Pro devices to ${target}: ${(err as Error)?.message}`);
-    try {
-      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
-    } catch {
-      // ignore
-    }
+    return savePersistedProDevicesHook(devices);
+  } catch {
     return false;
   }
 }
 
-// Map of activated Pro devices (instant unlock)
-const proDevices = loadPersistedProDevices();
+/**
+ * Determines whether FREE_MODE is enabled in the current environment/request context.
+ */
+export function isFreeMode(c?: Context): boolean {
+  const ctxVal = (c?.env as Record<string, unknown> | undefined)?.FREE_MODE;
+  if (ctxVal !== undefined && ctxVal !== null && String(ctxVal).trim() !== '') {
+    return String(ctxVal).trim().toLowerCase() === 'true';
+  }
+  if (typeof process !== 'undefined' && process.env?.FREE_MODE !== undefined && process.env.FREE_MODE.trim() !== '') {
+    return process.env.FREE_MODE.trim().toLowerCase() === 'true';
+  }
+  return false;
+}
+
+function readPositiveIntEnv(c: Context | undefined, key: string, fallback: number): number {
+  const ctxVal = (c?.env as Record<string, unknown> | undefined)?.[key];
+  if (ctxVal !== undefined && ctxVal !== null) {
+    const parsed = Number(ctxVal);
+    if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+  }
+  if (typeof process !== 'undefined' && process.env?.[key]) {
+    const parsed = Number(process.env[key]);
+    if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+  }
+  return fallback;
+}
 
 /**
  * Enforces hard memory boundaries on ephemeral quota counters to eliminate memory amplification attacks.
- * Strategy: first drop stale (previous-day) records, then only records that never consumed any quota.
- * Records holding today's consumed quota are never evicted, so real users' counts are not reset.
- * Returns true when there is room for a new record.
- * Note: Pro subscriber entitlements (proDevices) are persistent entitlements and MUST NOT be blindly evicted.
  */
 export function enforceMemoryMapCap(): boolean {
   if (deviceQuotas.size <= MAX_MAP_ENTRIES) return true;
@@ -231,7 +169,6 @@ export async function activateProDeviceAsync(
   const now = Date.now();
   let existing = proDevices.get(safeId);
 
-  // With KV bound, always start from the shared record so renewals extend the real expiry (not a stale isolate copy)
   if (kv && typeof kv.get === 'function') {
     try {
       existing = (await kv.get(`pro:${safeId}`, 'json')) ?? existing;
@@ -240,7 +177,6 @@ export async function activateProDeviceAsync(
     }
   }
 
-  // Idempotency: the same checkout session must only extend entitlement once
   if (options.sessionId && existing?.sessions?.includes(options.sessionId)) return true;
 
   const next: ProRecord = { ...(existing || {}) };
@@ -249,14 +185,14 @@ export async function activateProDeviceAsync(
     const duration = options.plan === 'annual' ? ANNUAL_VALIDITY_MS : MONTHLY_VALIDITY_MS;
     const wasPermanent = existing !== undefined && (existing.expiresAt === null || existing.expiresAt === undefined);
     if (wasPermanent) {
-      next.expiresAt = null; // never downgrade a non-expiring entitlement
+      next.expiresAt = null;
     } else {
       const base = Math.max(now, existing?.expiresAt ?? now);
       next.expiresAt = base + duration;
     }
     next.plan = options.plan;
   } else {
-    next.expiresAt = null; // admin/dev activation: non-expiring
+    next.expiresAt = null;
   }
   if (options.paymentIntent) next.paymentIntent = options.paymentIntent;
   if (options.sessionId) next.sessions = [...(existing?.sessions || []), options.sessionId].slice(-20);
@@ -265,7 +201,6 @@ export async function activateProDeviceAsync(
   proCacheAt.set(safeId, Date.now());
   let kvOk = true;
 
-  // Write to KV if present
   if (kv && typeof kv.put === 'function') {
     try {
       await kv.put(`pro:${safeId}`, JSON.stringify(next));
@@ -278,14 +213,8 @@ export async function activateProDeviceAsync(
     }
   }
 
-  // Also persist to disk if filesystem is available
-  try {
-    savePersistedProDevices(proDevices);
-  } catch {
-    // ignore in serverless environment
-  }
+  savePersistedProDevices(proDevices);
 
-  // If KV was expected but the write failed, report failure so callers (Stripe webhook) can ask for a retry.
   return kvOk;
 }
 
@@ -296,7 +225,6 @@ export function activateProDevice(deviceId: string, options: ActivateOptions = {
   const now = Date.now();
   const existing = proDevices.get(safeId);
 
-  // Idempotency: the same checkout session must only extend entitlement once
   if (options.sessionId && existing?.sessions?.includes(options.sessionId)) return true;
 
   const next: ProRecord = { ...(existing || {}) };
@@ -305,27 +233,36 @@ export function activateProDevice(deviceId: string, options: ActivateOptions = {
     const duration = options.plan === 'annual' ? ANNUAL_VALIDITY_MS : MONTHLY_VALIDITY_MS;
     const wasPermanent = existing !== undefined && (existing.expiresAt === null || existing.expiresAt === undefined);
     if (wasPermanent) {
-      next.expiresAt = null; // never downgrade a non-expiring entitlement
+      next.expiresAt = null;
     } else {
       const base = Math.max(now, existing?.expiresAt ?? now);
       next.expiresAt = base + duration;
     }
     next.plan = options.plan;
   } else {
-    next.expiresAt = null; // admin/dev activation: non-expiring
+    next.expiresAt = null;
   }
   if (options.paymentIntent) next.paymentIntent = options.paymentIntent;
   if (options.sessionId) next.sessions = [...(existing?.sessions || []), options.sessionId].slice(-20);
 
   proDevices.set(safeId, next);
-  try {
-    if (!savePersistedProDevices(proDevices)) {
-      console.error(`[DropGuard Quota] ⚠️ Pro for ${safeId} is active in memory only (persist failed).`);
-    }
-  } catch {
-    // ignore in read-only environment
-  }
+  savePersistedProDevices(proDevices);
   return true;
+}
+
+export async function getProRecordAsync(deviceId: string, kv?: any): Promise<ProRecord | null> {
+  const safeId = sanitizeAndValidateDeviceId(deviceId);
+  if (!safeId) return null;
+
+  if (kv && typeof kv.get === 'function') {
+    const rec = await kv.get(`pro:${safeId}`, 'json');
+    if (rec && typeof rec === 'object') {
+      return rec as ProRecord;
+    }
+    return null;
+  }
+
+  return proDevices.get(safeId) ?? null;
 }
 
 export async function isProDeviceAsync(deviceId: string, kv?: any): Promise<boolean> {
@@ -336,12 +273,10 @@ export async function isProDeviceAsync(deviceId: string, kv?: any): Promise<bool
   const cachedAt = proCacheAt.get(safeId) ?? 0;
   const usable = (rec: ProRecord) => !(typeof rec.expiresAt === 'number' && rec.expiresAt <= Date.now());
 
-  // Without KV (local dev / tests) the in-memory map is the source of truth.
   if (!kv || typeof kv.get !== 'function') {
     return Boolean(cached && usable(cached));
   }
 
-  // With KV: trust a fresh cache entry, otherwise re-check KV (picks up other isolates' activations and revocations).
   if (cached && Date.now() - cachedAt < PRO_CACHE_TTL_MS) {
     return usable(cached);
   }
@@ -356,7 +291,6 @@ export async function isProDeviceAsync(deviceId: string, kv?: any): Promise<bool
     proCacheAt.delete(safeId);
     return false;
   } catch {
-    // KV outage: fall back to the last known entitlement rather than locking out a paying user.
     return Boolean(cached && usable(cached));
   }
 }
@@ -370,53 +304,62 @@ export function isProDevice(deviceId: string): boolean {
   return true;
 }
 
-/** Revokes Pro for a device (admin reset or refund). Returns true if a record was removed. */
+/**
+ * Revokes Pro for a device (admin reset or refund).
+ * Fails closed when KV is bound: propagates/returns false if KV read/delete fails,
+ * and deletes both `pro:${deviceId}` and `pi:${paymentIntent}` index keys.
+ */
 export async function revokeProDeviceAsync(deviceId: string, kv?: any): Promise<boolean> {
   const safeId = sanitizeAndValidateDeviceId(deviceId);
   if (!safeId) return false;
-  const had = proDevices.has(safeId);
-  proDevices.delete(safeId);
-  proCacheAt.delete(safeId);
+
+  const cachedRec = proDevices.get(safeId);
+  let paymentIntent = cachedRec?.paymentIntent;
+  let existed = proDevices.has(safeId);
+
   if (kv && typeof kv.delete === 'function') {
-    try {
-      await kv.delete(`pro:${safeId}`);
-    } catch {
-      // ignore
+    if (!paymentIntent && typeof kv.get === 'function') {
+      const kvRec = await kv.get(`pro:${safeId}`, 'json');
+      if (kvRec && typeof kvRec === 'object') {
+        existed = true;
+        if (typeof (kvRec as ProRecord).paymentIntent === 'string') {
+          paymentIntent = (kvRec as ProRecord).paymentIntent;
+        }
+      }
+    }
+    await kv.delete(`pro:${safeId}`);
+    if (paymentIntent) {
+      await kv.delete(`pi:${paymentIntent}`);
     }
   }
-  try {
-    savePersistedProDevices(proDevices);
-  } catch {
-    // ignore
-  }
-  return had || Boolean(kv);
+
+  proDevices.delete(safeId);
+  proCacheAt.delete(safeId);
+  savePersistedProDevices(proDevices);
+
+  return existed || Boolean(kv);
 }
 
 export function revokeProDevice(deviceId: string): boolean {
   const safeId = sanitizeAndValidateDeviceId(deviceId);
   if (!safeId || !proDevices.has(safeId)) return false;
   proDevices.delete(safeId);
-  try {
-    savePersistedProDevices(proDevices);
-  } catch {
-    // ignore
-  }
+  savePersistedProDevices(proDevices);
   return true;
 }
 
-/** Finds the device bound to a Stripe PaymentIntent (used for refund handling). */
+/**
+ * Finds the device bound to a Stripe PaymentIntent (used for refund handling).
+ * Propagates KV read errors so callers can fail closed and request retry.
+ */
 export async function findDeviceByPaymentIntentAsync(paymentIntent: string, kv?: any): Promise<string | null> {
   if (!paymentIntent) return null;
   for (const [id, rec] of proDevices.entries()) {
     if (rec.paymentIntent === paymentIntent) return id;
   }
   if (kv && typeof kv.get === 'function') {
-    try {
-      const foundId = await kv.get(`pi:${paymentIntent}`);
-      if (foundId) return foundId;
-    } catch {
-      // ignore
-    }
+    const foundId = await kv.get(`pi:${paymentIntent}`);
+    if (foundId) return foundId;
   }
   return null;
 }
@@ -432,10 +375,9 @@ export function findDeviceByPaymentIntent(paymentIntent: string): string | null 
 const DEFAULT_UPGRADE_HOST = 'localhost:8787';
 
 /**
- * Safely constructs the Pro upgrade URL without trusting unvalidated client headers (prevents Host injection & phishing redirects).
+ * Safely constructs the Pro upgrade URL without trusting unvalidated client headers.
  */
 export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
-  // Determine client language preference
   let lang = 'en';
   try {
     const queryLang = typeof c?.req?.query === 'function' ? c.req.query('lang') : undefined;
@@ -451,7 +393,6 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
     // fallback to 'en'
   }
 
-  // 1. Explicit environment configuration takes highest precedence
   const configuredBaseUrl =
     (c?.env as any)?.APP_BASE_URL ||
     (c?.env as any)?.PUBLIC_URL ||
@@ -467,7 +408,6 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
     }
   }
 
-  // 2. Strict Host Whitelist validation
   const rawAllowedHosts =
     ((c?.env as any)?.ALLOWED_HOSTS ? String((c.env as any).ALLOWED_HOSTS) : '') ||
     (typeof process !== 'undefined' && process.env?.ALLOWED_HOSTS ? process.env.ALLOWED_HOSTS : '');
@@ -494,8 +434,6 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
     }
   }
 
-  // When behind multiple reverse proxies or CDNs (e.g. Cloudflare + Nginx), X-Forwarded-Host may contain a comma-separated list.
-  // Take the first client host, then strip any trailing path or slash.
   const rawHeader = c.req.header('x-forwarded-host') || c.req.header('host') || '';
   const firstHostSegment = rawHeader.split(',')[0].trim();
   const candidateHost = firstHostSegment.split('/')[0].trim().toLowerCase();
@@ -524,16 +462,10 @@ export function generateSafeUpgradeUrl(c: Context, deviceId: string): string {
   return `${proto}://${host}/pricing?deviceId=${encodeURIComponent(deviceId)}&lang=${lang}`;
 }
 
-/**
- * Returns current UTC date string formatted as YYYY-MM-DD
- */
 function getTodayDateString(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/**
- * Calculates ISO timestamp for the next midnight UTC reset
- */
 function getNextResetIsoString(): string {
   const tomorrow = new Date();
   tomorrow.setUTCHours(24, 0, 0, 0);
@@ -542,18 +474,11 @@ function getNextResetIsoString(): string {
 
 let lastPruneTimestamp = 0;
 
-// Per-IP daily free-scan counters: stops free quota farming by rotating X-Device-Id values.
-const IP_DAILY_FREE_LIMIT =
-  typeof process !== 'undefined' && Number(process.env?.IP_DAILY_FREE_LIMIT) > 0
-    ? Number(process.env.IP_DAILY_FREE_LIMIT)
-    : 30;
 const MAX_IP_ENTRIES = 20000;
 const ipQuotas = new Map<string, QuotaRecord>();
 
-// Prune expired records to prevent unbounded memory leak over time
 function pruneExpiredQuotas() {
   const now = Date.now();
-  // Throttle daily date pruning to run at most once every 5 minutes
   if (now - lastPruneTimestamp >= PRUNE_THROTTLE_MS) {
     lastPruneTimestamp = now;
     const today = getTodayDateString();
@@ -564,7 +489,6 @@ function pruneExpiredQuotas() {
     }
   }
 
-  // Prune stale per-IP counters
   const todayIp = getTodayDateString();
   for (const [ip, rec] of ipQuotas.entries()) {
     if (rec.date !== todayIp) ipQuotas.delete(ip);
@@ -573,15 +497,23 @@ function pruneExpiredQuotas() {
 
 /**
  * Resolves the client IP.
- * Prioritizes Cloudflare Connecting IP, then trusted reverse proxy headers.
+ * Trusts Cloudflare Connecting IP only on Cloudflare Workers runtime or when TRUST_PROXY=true.
  */
-function getClientIp(c: Context): string {
-  const cfIp = c.req.header('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-
+export function getClientIp(c: Context): string {
+  const env = c?.env as Record<string, unknown> | undefined;
+  const isCloudflareWorkersRuntime = Boolean(
+    env?.DROP_GUARD_KV ||
+      env?.QUOTA_LIMITER ||
+      (typeof globalThis !== 'undefined' && (globalThis as any).navigator?.userAgent === 'Cloudflare-Workers')
+  );
   const trustProxy =
     (typeof process !== 'undefined' && process.env?.TRUST_PROXY === 'true') ||
-    (c.env as any)?.TRUST_PROXY === 'true';
+    String(env?.TRUST_PROXY ?? '').trim().toLowerCase() === 'true';
+
+  if (isCloudflareWorkersRuntime || trustProxy) {
+    const cfIp = c.req.header('cf-connecting-ip');
+    if (cfIp && cfIp.trim()) return cfIp.trim();
+  }
 
   if (trustProxy) {
     const xff = c.req.header('x-forwarded-for');
@@ -590,29 +522,190 @@ function getClientIp(c: Context): string {
       if (first) return first;
     }
     const real = c.req.header('x-real-ip');
-    if (real) return real.trim();
+    if (real && real.trim()) return real.trim();
   }
-  try {
-    return getConnInfo(c).remote.address || 'unknown';
-  } catch {
-    return 'unknown';
+
+  if (clientIpFallbackHook) {
+    try {
+      return clientIpFallbackHook(c) || 'unknown';
+    } catch {
+      return 'unknown';
+    }
   }
+
+  return 'unknown';
+}
+
+function consumeMemoryScope(
+  map: Map<string, QuotaRecord>,
+  key: string,
+  date: string,
+  limit: number,
+  isDeviceMap: boolean
+): { allowed: boolean; count: number; limit: number; capacityError?: boolean } {
+  let rec = map.get(key);
+  if (!rec || rec.date !== date) {
+    if (!rec) {
+      if (isDeviceMap) {
+        if (!enforceMemoryMapCap()) {
+          return { allowed: false, count: 0, limit, capacityError: true };
+        }
+      } else if (map.size >= MAX_IP_ENTRIES) {
+        pruneExpiredQuotas();
+        if (map.size >= MAX_IP_ENTRIES) {
+          return { allowed: true, count: 0, limit };
+        }
+      }
+    }
+    rec = { date, count: 0 };
+    map.set(key, rec);
+  }
+  if (rec.count >= limit) {
+    return { allowed: false, count: rec.count, limit };
+  }
+  rec.count += 1;
+  return { allowed: true, count: rec.count, limit };
+}
+
+function rollbackMemoryScope(map: Map<string, QuotaRecord>, key: string, date: string): number {
+  const rec = map.get(key);
+  if (!rec || rec.date !== date) return 0;
+  rec.count = Math.max(0, rec.count - 1);
+  return rec.count;
+}
+
+async function consumeQuotaScope(
+  kind: 'dev' | 'ip',
+  id: string,
+  date: string,
+  limit: number,
+  limiter?: QuotaLimiterNamespace
+): Promise<{ allowed: boolean; count: number; limit: number; capacityError?: boolean }> {
+  const scopeKey = `${kind}:${id}`;
+  if (limiter && typeof limiter.getByName === 'function') {
+    const stub = limiter.getByName(scopeKey);
+    return stub.consume(scopeKey, date, limit);
+  }
+  const map = kind === 'dev' ? deviceQuotas : ipQuotas;
+  return consumeMemoryScope(map, id, date, limit, kind === 'dev');
+}
+
+async function rollbackQuotaScope(
+  kind: 'dev' | 'ip',
+  id: string,
+  date: string,
+  limiter?: QuotaLimiterNamespace
+): Promise<number> {
+  const scopeKey = `${kind}:${id}`;
+  if (limiter && typeof limiter.getByName === 'function') {
+    const stub = limiter.getByName(scopeKey);
+    return stub.rollback(scopeKey, date);
+  }
+  const map = kind === 'dev' ? deviceQuotas : ipQuotas;
+  return rollbackMemoryScope(map, id, date);
+}
+
+async function getQuotaScopeCount(
+  kind: 'dev' | 'ip',
+  id: string,
+  date: string,
+  limiter?: QuotaLimiterNamespace
+): Promise<number> {
+  const scopeKey = `${kind}:${id}`;
+  if (limiter && typeof limiter.getByName === 'function') {
+    const stub = limiter.getByName(scopeKey);
+    return stub.getCount(scopeKey, date);
+  }
+  const map = kind === 'dev' ? deviceQuotas : ipQuotas;
+  const rec = map.get(id);
+  if (!rec || rec.date !== date) return 0;
+  return rec.count;
 }
 
 /**
- * Quota middleware enforcing 3 free requests per device per day.
- * Returns HTTP 402 with QUOTA_EXCEEDED when exceeded.
+ * Quota middleware enforcing FREE_MODE (relaxed per-IP daily cap) or paid 3/day device cap.
  */
 export async function quotaMiddleware(c: Context, next: Next) {
   const kv = (c.env as any)?.DROP_GUARD_KV;
+  const limiter = (c.env as any)?.QUOTA_LIMITER as QuotaLimiterNamespace | undefined;
+  const freeMode = isFreeMode(c);
 
-  // Periodically prune stale device records if memory map grows
-  if (deviceQuotas.size > 500) {
+  c.header('X-Free-Mode', freeMode ? 'true' : 'false');
+
+  if (!limiter && deviceQuotas.size > 500) {
     pruneExpiredQuotas();
   }
 
   const rawDeviceId = c.req.header('x-device-id') || c.req.header('X-Device-Id');
-  if (!rawDeviceId || (typeof rawDeviceId === 'string' && !rawDeviceId.trim())) {
+  const trimmedDeviceId = typeof rawDeviceId === 'string' ? rawDeviceId.trim() : '';
+
+  if (freeMode) {
+    let deviceId: string | null = null;
+    if (trimmedDeviceId) {
+      deviceId = sanitizeAndValidateDeviceId(trimmedDeviceId);
+      if (!deviceId) {
+        return c.json(
+          {
+            error: 'INVALID_DEVICE_ID',
+            message: 'Invalid X-Device-Id header. Must be 8-128 characters containing only alphanumeric characters, hyphens, underscores, or dots.',
+          },
+          400
+        );
+      }
+    }
+
+    const isPro = deviceId ? await isProDeviceAsync(deviceId, kv) : false;
+    if (isPro) {
+      c.header('X-Quota-Limit', '999999');
+      c.header('X-Quota-Remaining', '999999');
+      c.header('X-Quota-Reset', getNextResetIsoString());
+      c.header('X-User-Tier', 'PRO');
+      await next();
+      return;
+    }
+
+    const today = getTodayDateString();
+    const clientIp = getClientIp(c);
+    const freeModeIpLimit = readPositiveIntEnv(c, 'FREE_MODE_IP_DAILY_LIMIT', DEFAULT_FREE_MODE_IP_DAILY_LIMIT);
+    let ipConsumed = false;
+
+    if (clientIp !== 'unknown') {
+      const ipResult = await consumeQuotaScope('ip', clientIp, today, freeModeIpLimit, limiter);
+      if (!ipResult.allowed) {
+        c.header('X-Quota-Limit', '999999');
+        c.header('X-Quota-Remaining', '0');
+        c.header('X-Quota-Reset', getNextResetIsoString());
+        c.header('X-User-Tier', 'FREE');
+        return c.json(
+          {
+            error: 'RATE_LIMITED',
+            message: 'Too many requests from this network today. Please try again tomorrow.',
+            remaining_quota: 0,
+            reset_at: getNextResetIsoString(),
+          },
+          429
+        );
+      }
+      ipConsumed = true;
+    }
+
+    try {
+      await next();
+    } finally {
+      if (ipConsumed && (!c.res || c.res.status < 200 || c.res.status >= 400)) {
+        await rollbackQuotaScope('ip', clientIp, today, limiter);
+      }
+      c.header('X-Free-Mode', 'true');
+      c.header('X-User-Tier', 'FREE');
+      c.header('X-Quota-Limit', '999999');
+      c.header('X-Quota-Remaining', '999999');
+      c.header('X-Quota-Reset', getNextResetIsoString());
+    }
+    return;
+  }
+
+  // Standard (paid) mode: require valid X-Device-Id
+  if (!trimmedDeviceId) {
     return c.json(
       {
         error: 'MISSING_DEVICE_ID',
@@ -622,7 +715,7 @@ export async function quotaMiddleware(c: Context, next: Next) {
     );
   }
 
-  const deviceId = sanitizeAndValidateDeviceId(rawDeviceId);
+  const deviceId = sanitizeAndValidateDeviceId(trimmedDeviceId);
   if (!deviceId) {
     return c.json(
       {
@@ -633,7 +726,6 @@ export async function quotaMiddleware(c: Context, next: Next) {
     );
   }
 
-  // Bypass quota checks for Pro subscribers (checks in-memory and KV)
   const isPro = await isProDeviceAsync(deviceId, kv);
   if (isPro) {
     c.header('X-Quota-Limit', '999999');
@@ -645,48 +737,38 @@ export async function quotaMiddleware(c: Context, next: Next) {
   }
 
   const today = getTodayDateString();
-  let currentRecord = deviceQuotas.get(deviceId);
-
-  // With KV the shared counter is authoritative so quota holds across isolates/regions.
-  if (kv && typeof kv.get === 'function') {
-    let kvVal: string | null | undefined = undefined;
-    try {
-      kvVal = await kv.get(`quota:${today}:${deviceId}`);
-    } catch {
-      // KV read failed: fall back to this isolate's in-memory counter
-    }
-    if (kvVal !== undefined) {
-      if (!deviceQuotas.has(deviceId) && !enforceMemoryMapCap()) {
-        return c.json({ error: 'SERVICE_BUSY', message: 'Quota tracking capacity reached. Please try again later.' }, 503);
-      }
-      currentRecord = { date: today, count: kvVal === null ? 0 : parseInt(kvVal, 10) || 0 };
-      deviceQuotas.set(deviceId, currentRecord);
-    }
-  }
-
-  if (!currentRecord || currentRecord.date !== today) {
-    // New day or new device -> reset quota to 0 (never evicts today's consumed records)
-    if (!currentRecord && !enforceMemoryMapCap()) {
-      return c.json({ error: 'SERVICE_BUSY', message: 'Quota tracking capacity reached. Please try again later.' }, 503);
-    }
-    currentRecord = { date: today, count: 0 };
-    deviceQuotas.set(deviceId, currentRecord);
-  }
-
-  const record = currentRecord;
-
-  // Per-IP dimension: cap total free scans from one address regardless of device id rotation
-  // When clientIp is 'unknown', skip IP-level rate limiting and accumulation to avoid false positives in shared pools.
   const clientIp = getClientIp(c);
-  let ipRecord: QuotaRecord | null = null;
+  const ipLimit = readPositiveIntEnv(c, 'IP_DAILY_FREE_LIMIT', DEFAULT_IP_DAILY_FREE_LIMIT);
+
+  const devResult = await consumeQuotaScope('dev', deviceId, today, DAILY_FREE_LIMIT, limiter);
+  if (devResult.capacityError) {
+    return c.json({ error: 'SERVICE_BUSY', message: 'Quota tracking capacity reached. Please try again later.' }, 503);
+  }
+
+  if (!devResult.allowed) {
+    const upgradeUrl = generateSafeUpgradeUrl(c, deviceId);
+    c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
+    c.header('X-Quota-Remaining', '0');
+    c.header('X-Quota-Reset', getNextResetIsoString());
+    return c.json(
+      {
+        error: 'QUOTA_EXCEEDED',
+        message: `Daily free quota exceeded (${DAILY_FREE_LIMIT}/${DAILY_FREE_LIMIT} scans used). Upgrade to Pro for unlimited real-time IP defense and sourcing analytics.`,
+        current_usage: devResult.count,
+        limit: DAILY_FREE_LIMIT,
+        remaining_quota: 0,
+        reset_at: getNextResetIsoString(),
+        upgrade_url: upgradeUrl,
+      },
+      402
+    );
+  }
+
+  let ipConsumed = false;
   if (clientIp !== 'unknown') {
-    let existingIpRecord = ipQuotas.get(clientIp);
-    if (!existingIpRecord || existingIpRecord.date !== today) {
-      if (!existingIpRecord && ipQuotas.size >= MAX_IP_ENTRIES) pruneExpiredQuotas();
-      existingIpRecord = { date: today, count: 0 };
-      ipQuotas.set(clientIp, existingIpRecord);
-    }
-    if (existingIpRecord.count >= IP_DAILY_FREE_LIMIT && record.count < DAILY_FREE_LIMIT) {
+    const ipResult = await consumeQuotaScope('ip', clientIp, today, ipLimit, limiter);
+    if (!ipResult.allowed) {
+      await rollbackQuotaScope('dev', deviceId, today, limiter);
       c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
       c.header('X-Quota-Remaining', '0');
       c.header('X-Quota-Reset', getNextResetIsoString());
@@ -701,84 +783,56 @@ export async function quotaMiddleware(c: Context, next: Next) {
         429
       );
     }
-    ipRecord = existingIpRecord;
+    ipConsumed = true;
   }
 
-  if (record.count >= DAILY_FREE_LIMIT) {
-    const upgradeUrl = generateSafeUpgradeUrl(c, deviceId);
-
-    c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
-    c.header('X-Quota-Remaining', '0');
-    c.header('X-Quota-Reset', getNextResetIsoString());
-
-    return c.json(
-      {
-        error: 'QUOTA_EXCEEDED',
-        message: `Daily free quota exceeded (${DAILY_FREE_LIMIT}/${DAILY_FREE_LIMIT} scans used). Upgrade to Pro for unlimited real-time IP defense and sourcing analytics.`,
-        current_usage: record.count,
-        limit: DAILY_FREE_LIMIT,
-        remaining_quota: 0,
-        reset_at: getNextResetIsoString(),
-        upgrade_url: upgradeUrl,
-      },
-      402
-    );
-  }
-
-  // Pre-increment quota atomically to prevent TOCTOU race conditions from concurrent calls
-  record.count += 1;
-  if (ipRecord) {
-    ipRecord.count += 1;
-  }
-  const countedIpRecord = ipRecord;
-  if (kv && typeof kv.put === 'function') {
-    try {
-      await kv.put(`quota:${today}:${deviceId}`, String(record.count), { expirationTtl: 86400 * 2 });
-    } catch {
-      // ignore
-    }
-  }
-
+  let finalCount = devResult.count;
   try {
     await next();
   } finally {
-    // Only keep consumed quota if the handler processed successfully (2xx or 3xx status)
-    // Ensures client bad requests (400) or server errors (500) do not consume quota
     if (!c.res || c.res.status < 200 || c.res.status >= 400) {
-      record.count = Math.max(0, record.count - 1);
-      if (countedIpRecord) {
-        countedIpRecord.count = Math.max(0, countedIpRecord.count - 1);
-      }
-      if (kv && typeof kv.put === 'function') {
-        try {
-          await kv.put(`quota:${today}:${deviceId}`, String(record.count), { expirationTtl: 86400 * 2 });
-        } catch {
-          // ignore
-        }
+      finalCount = await rollbackQuotaScope('dev', deviceId, today, limiter);
+      if (ipConsumed) {
+        await rollbackQuotaScope('ip', clientIp, today, limiter);
       }
     }
 
-    const remaining = Math.max(0, DAILY_FREE_LIMIT - record.count);
-
-    // Set response headers for client visibility
+    const remaining = Math.max(0, DAILY_FREE_LIMIT - finalCount);
     c.header('X-Quota-Limit', String(DAILY_FREE_LIMIT));
     c.header('X-Quota-Remaining', String(remaining));
     c.header('X-Quota-Reset', getNextResetIsoString());
   }
 }
 
-/**
- * Helper to inspect or reset quota (useful for testing)
- */
-export async function getDeviceQuotaStatusAsync(deviceId: string, kv?: any) {
+export async function getDeviceQuotaStatusAsync(
+  deviceId: string,
+  kv?: any,
+  limiter?: QuotaLimiterNamespace,
+  freeMode = false
+) {
+  const today = getTodayDateString();
+  if (freeMode) {
+    const safeId = sanitizeAndValidateDeviceId(deviceId);
+    const isPro = safeId ? await isProDeviceAsync(safeId, kv) : false;
+    return {
+      date: today,
+      used: 0,
+      remaining: 999999,
+      limit: 999999,
+      is_pro: isPro,
+      free_mode: true,
+    };
+  }
+
   const safeId = sanitizeAndValidateDeviceId(deviceId);
   if (!safeId) {
     return {
-      date: getTodayDateString(),
+      date: today,
       used: 0,
       remaining: 0,
       limit: DAILY_FREE_LIMIT,
       is_pro: false,
+      free_mode: false,
       error: 'INVALID_DEVICE_ID',
     };
   }
@@ -786,40 +840,23 @@ export async function getDeviceQuotaStatusAsync(deviceId: string, kv?: any) {
   const isPro = await isProDeviceAsync(safeId, kv);
   if (isPro) {
     return {
-      date: getTodayDateString(),
+      date: today,
       used: 0,
       remaining: 999999,
       limit: 999999,
       is_pro: true,
+      free_mode: false,
     };
   }
 
-  const today = getTodayDateString();
-  let record = deviceQuotas.get(safeId);
-  if (kv && typeof kv.get === 'function') {
-    try {
-      const kvVal = await kv.get(`quota:${today}:${safeId}`);
-      if (!deviceQuotas.has(safeId)) {
-        enforceMemoryMapCap();
-      }
-      record = { date: today, count: kvVal === null ? 0 : parseInt(kvVal, 10) || 0 };
-      if (deviceQuotas.size < MAX_MAP_ENTRIES || deviceQuotas.has(safeId)) {
-        deviceQuotas.set(safeId, record);
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!record || record.date !== today) {
-    return { date: today, used: 0, remaining: DAILY_FREE_LIMIT, limit: DAILY_FREE_LIMIT, is_pro: false };
-  }
+  const used = await getQuotaScopeCount('dev', safeId, today, limiter);
   return {
     date: today,
-    used: record.count,
-    remaining: Math.max(0, DAILY_FREE_LIMIT - record.count),
+    used,
+    remaining: Math.max(0, DAILY_FREE_LIMIT - used),
     limit: DAILY_FREE_LIMIT,
     is_pro: false,
+    free_mode: false,
   };
 }
 
@@ -870,11 +907,25 @@ export function resetDeviceQuota(deviceId: string, revokePro = false) {
   }
 }
 
-export async function resetDeviceQuotaAsync(deviceId: string, revokePro = false, kv?: any): Promise<void> {
+export async function resetDeviceQuotaAsync(
+  deviceId: string,
+  revokePro = false,
+  kv?: any,
+  limiter?: QuotaLimiterNamespace
+): Promise<void> {
   const safeId = sanitizeAndValidateDeviceId(deviceId);
   if (!safeId) return;
   deviceQuotas.delete(safeId);
   const today = getTodayDateString();
+
+  if (limiter && typeof limiter.getByName === 'function') {
+    try {
+      await limiter.getByName(`dev:${safeId}`).reset(`dev:${safeId}`);
+    } catch {
+      // ignore
+    }
+  }
+
   if (kv && typeof kv.delete === 'function') {
     try {
       await kv.delete(`quota:${today}:${safeId}`);

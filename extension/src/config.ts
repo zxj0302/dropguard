@@ -5,12 +5,16 @@
  */
 
 declare const __DROPGUARD_API_BASE__: string | undefined;
+declare const __DROPGUARD_FREE_MODE__: string | undefined;
 
 export const BUILD_API_BASE_URL: string = (
   (typeof __DROPGUARD_API_BASE__ !== 'undefined' && __DROPGUARD_API_BASE__) || 'http://localhost:8787'
 )
   .trim()
   .replace(/\/+$/, '');
+
+export const BUILD_FREE_MODE: boolean =
+  typeof __DROPGUARD_FREE_MODE__ !== 'undefined' ? String(__DROPGUARD_FREE_MODE__) !== 'false' : true;
 
 /** True for loopback development hosts, where plain http is acceptable. */
 export function isLocalHostname(hostname: string): boolean {

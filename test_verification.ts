@@ -386,7 +386,7 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
   console.log('✅ /pricing language resolution correctly prioritizes query param and falls back to Accept-Language');
 
   console.log('\n--- Testing Round 2 Defect 3: Quota middleware with unknown IP ---');
-  function createUnknownIpContext(deviceId: string) {
+  function createUnknownIpContext(deviceId: string, freeMode = 'false') {
     const headers = new Map<string, string>();
     headers.set('x-device-id', deviceId);
     const resHeaders = new Map<string, string>();
@@ -397,7 +397,7 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
         header: (name: string) => headers.get(name.toLowerCase()),
         query: () => undefined,
       },
-      env: {},
+      env: { FREE_MODE: freeMode },
       header: (name: string, value: string) => { resHeaders.set(name, value); },
       status: (code: number) => { status = code; },
       json: (data: any, code?: number) => {
@@ -408,6 +408,7 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
       get res() { return { status }; },
       get responseBody() { return jsonBody; },
       get responseStatus() { return status; },
+      get responseHeaders() { return resHeaders; },
     } as any;
   }
 
@@ -440,6 +441,16 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
     process.exit(1);
   }
   console.log('✅ Device B with unknown IP has independent quota and was not blocked by Device A');
+
+  // Verify FREE_MODE=true bypasses 402 even for capped Device A
+  const ctxAFree = createUnknownIpContext(devA, 'true');
+  let nextCalledAFree = false;
+  await quotaMiddleware(ctxAFree, async () => { nextCalledAFree = true; });
+  if (!nextCalledAFree || ctxAFree.responseStatus !== 200 || ctxAFree.responseHeaders.get('X-Free-Mode') !== 'true') {
+    console.error('❌ FREE_MODE=true should bypass 402 for Device A, got:', ctxAFree.responseStatus);
+    process.exit(1);
+  }
+  console.log('✅ FREE_MODE=true bypasses 402 paywall and sets X-Free-Mode: true');
 
   console.log('\n--- Testing D1 IP Scanner Shark/Ninja disambiguation ---');
   const mockD1: any = {

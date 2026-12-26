@@ -5,6 +5,7 @@ import { FloatingButton } from '../components/FloatingButton';
 import { DrawerModal } from '../components/DrawerModal';
 import { detectShopify, ShopifyDetectionResult } from '../utils/shopifyDetector';
 import { getOrCreateDeviceId } from '../utils/device';
+import { BUILD_FREE_MODE } from '../config';
 import { Language, getDefaultLanguage, STORAGE_LANG_KEY } from '../i18n';
 
 const HOST_CONTAINER_ID = 'dropguard-root';
@@ -37,8 +38,10 @@ const DropGuardApp: React.FC<DropGuardAppProps> = ({ detectionResult, deviceId, 
   }, []);
 
   useEffect(() => {
-    console.log('[DropGuard] Mounted inside Shadow DOM with Device UUID:', deviceId);
-    console.log('[DropGuard] Shopify Signals:', detectionResult.matchedSignals);
+    if (import.meta.env && import.meta.env.DEV) {
+      console.log('[DropGuard] Mounted inside Shadow DOM with Device UUID:', deviceId);
+      console.log('[DropGuard] Shopify Signals:', detectionResult.matchedSignals);
+    }
 
     externalToggleDrawer = () => {
       setIsOpen((prev) => !prev);
@@ -56,6 +59,7 @@ const DropGuardApp: React.FC<DropGuardAppProps> = ({ detectionResult, deviceId, 
         onToggleDrawer={() => setIsOpen((prev) => !prev)}
         detectedCount={detectedCount}
         isShopify={detectionResult.isShopify}
+        isFreeMode={BUILD_FREE_MODE}
         lang={lang}
       />
       <DrawerModal
@@ -72,10 +76,19 @@ const DropGuardApp: React.FC<DropGuardAppProps> = ({ detectionResult, deviceId, 
 };
 
 // Robust cross-world SPA navigation detector (survives Isolated World boundary)
-let currentUrl = window.location.href;
-function checkSpaLocationChange() {
+// Registered ONLY after DropGuard confirms Shopify or is manually activated via toolbar icon.
+let currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+let spaListenersRegistered = false;
+let spaPollIntervalId: ReturnType<typeof setInterval> | null = null;
+let spaNavigateListener: (() => void) | null = null;
+
+export function checkSpaLocationChange() {
+  if (typeof window === 'undefined') return;
   if (window.location.href !== currentUrl) {
     currentUrl = window.location.href;
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.dropguard-dom-badge').forEach((el) => el.remove());
+    }
     window.dispatchEvent(new Event('locationchange'));
     // If DropGuard host element is missing or was detached by dynamic DOM replacement, re-probe
     const existingHost = document.getElementById(HOST_CONTAINER_ID);
@@ -85,22 +98,54 @@ function checkSpaLocationChange() {
   }
 }
 
-window.addEventListener('popstate', checkSpaLocationChange);
-window.addEventListener('hashchange', checkSpaLocationChange);
+export function activateSpaMonitoring() {
+  if (spaListenersRegistered || typeof window === 'undefined') return;
+  spaListenersRegistered = true;
+  currentUrl = window.location.href;
 
-// Modern Chromium Navigation API listener
-if (typeof window !== 'undefined' && 'navigation' in window) {
-  try {
-    (window as any).navigation.addEventListener('navigate', () => {
-      setTimeout(checkSpaLocationChange, 100);
-    });
-  } catch {
-    // Ignore unsupported
+  window.addEventListener('popstate', checkSpaLocationChange);
+  window.addEventListener('hashchange', checkSpaLocationChange);
+
+  // Modern Chromium Navigation API listener
+  if ('navigation' in window) {
+    try {
+      spaNavigateListener = () => {
+        setTimeout(checkSpaLocationChange, 100);
+      };
+      (window as any).navigation.addEventListener('navigate', spaNavigateListener);
+    } catch {
+      // Ignore unsupported
+    }
   }
+
+  // Low-overhead periodic URL change poller as fail-safe for pushState in main world
+  spaPollIntervalId = setInterval(checkSpaLocationChange, 800);
 }
 
-// Low-overhead periodic URL change poller as fail-safe for pushState in main world
-setInterval(checkSpaLocationChange, 800);
+export function resetSpaMonitoringForTest() {
+  if (typeof window !== 'undefined' && spaListenersRegistered) {
+    window.removeEventListener('popstate', checkSpaLocationChange);
+    window.removeEventListener('hashchange', checkSpaLocationChange);
+    if ('navigation' in window && spaNavigateListener) {
+      try {
+        (window as any).navigation.removeEventListener('navigate', spaNavigateListener);
+      } catch {
+        // ignore
+      }
+    }
+  }
+  if (spaPollIntervalId !== null) {
+    clearInterval(spaPollIntervalId);
+    spaPollIntervalId = null;
+  }
+  spaNavigateListener = null;
+  spaListenersRegistered = false;
+  currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+}
+
+export function isSpaMonitoringActive(): boolean {
+  return spaListenersRegistered;
+}
 
 // Guard against re-entrant concurrent initialization and race condition on toolbar click
 let isInitializing = false;
@@ -113,7 +158,7 @@ let currentReactRoot: ReactDOM.Root | null = null;
 /**
  * Initializes DropGuard inside an isolated Shadow DOM.
  */
-async function initializeDropGuard(forceMount = false, autoOpen = false) {
+export async function initializeDropGuard(forceMount = false, autoOpen = false) {
   // Prevent duplicate mounts or concurrent executions
   if (document.getElementById(HOST_CONTAINER_ID)) {
     if (autoOpen && externalToggleDrawer) {
@@ -137,13 +182,21 @@ async function initializeDropGuard(forceMount = false, autoOpen = false) {
 
     let detection: ShopifyDetectionResult;
     if (currentForceMount) {
-      detection = {
-        isShopify: false,
-        confidence: 'none',
-        matchedSignals: ['Manual activation via Toolbar action'],
-      };
+      if (import.meta.env && import.meta.env.DEV) {
+        console.log('[DropGuard] Manual activation: probing page for Shopify signals...');
+      }
+      const probed = await detectShopify();
+      detection = probed.isShopify
+        ? probed
+        : {
+            isShopify: false,
+            confidence: 'none',
+            matchedSignals: ['Manual activation via Toolbar action'],
+          };
     } else {
-      console.log('[DropGuard] Probing page for Shopify signals...');
+      if (import.meta.env && import.meta.env.DEV) {
+        console.log('[DropGuard] Probing page for Shopify signals...');
+      }
       detection = await detectShopify();
 
       // Check if manual toolbar activation occurred while detectShopify was probing
@@ -158,20 +211,20 @@ async function initializeDropGuard(forceMount = false, autoOpen = false) {
             confidence: 'none',
             matchedSignals: ['Manual activation via Toolbar action'],
           };
-          console.log('[DropGuard] Manual activation override for non-Shopify page.');
-        } else {
-          console.log('[DropGuard] Shopify store confirmed! Confidence:', detection.confidence, detection.matchedSignals);
         }
       } else if (!detection.isShopify) {
-        console.log('[DropGuard] Non-Shopify store or no Shopify footprint detected. Standby.');
+        if (import.meta.env && import.meta.env.DEV) {
+          console.log('[DropGuard] Non-Shopify store or no Shopify footprint detected. Standby.');
+        }
         return;
-      } else {
-        console.log('[DropGuard] Shopify store confirmed! Confidence:', detection.confidence, detection.matchedSignals);
       }
     }
 
     currentAutoOpen = currentAutoOpen || pendingAutoOpen;
     pendingAutoOpen = false;
+
+    // Activate SPA URL monitoring only after Shopify is confirmed or manual toolbar activation occurred
+    activateSpaMonitoring();
 
     // Double-check host container was not mounted during async detectShopify probe
     if (document.getElementById(HOST_CONTAINER_ID)) {
@@ -243,7 +296,9 @@ async function initializeDropGuard(forceMount = false, autoOpen = false) {
       </React.StrictMode>
     );
 
-    console.log('[DropGuard] Successfully mounted within Shadow DOM root.');
+    if (import.meta.env && import.meta.env.DEV) {
+      console.log('[DropGuard] Successfully mounted within Shadow DOM root.');
+    }
   } finally {
     isInitializing = false;
     // Process any queued manual toolbar open requests that arrived during DOM mounting
@@ -272,9 +327,11 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage)
   });
 }
 
-// Ensure execution when DOM is ready
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => initializeDropGuard(false, false), { once: true });
-} else {
-  initializeDropGuard(false, false);
+// Ensure execution when DOM is ready (skipped only when test harness explicitly opts out)
+if (typeof document !== 'undefined' && !(globalThis as any).__DROPGUARD_SKIP_AUTO_INIT__) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializeDropGuard(false, false), { once: true });
+  } else {
+    initializeDropGuard(false, false);
+  }
 }

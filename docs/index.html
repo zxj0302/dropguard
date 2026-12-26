@@ -3,246 +3,526 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DropGuard: Shopify Spy & Trademark IP Infringement Radar</title>
-  <meta name="description" content="Protect your e-commerce store against costly trademark lawsuits (TROs) while analyzing competitor Shopify storefronts, themes, and 1688 factory margins in 1 click.">
-  <meta name="keywords" content="shopify spy, trademark checker, tro lawsuit, shopify theme detector, dropshipping, 1688 sourcing">
+  <title>DropGuard: Free Trademark &amp; TRO Checker + 1688 Margin Tool</title>
+  <meta name="description" content="Free trademark &amp; TRO infringement checker for Amazon, Etsy, TikTok Shop &amp; Shopify sellers, plus 1688 margin &amp; CPA tools.">
+  <link rel="canonical" href="https://dropguard.pages.dev/">
+  <link rel="alternate" hreflang="en" href="https://dropguard.pages.dev/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://dropguard.pages.dev/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://dropguard.pages.dev/">
   <meta name="google-site-verification" content="DBeiZP2caZrY8fiPJCcz-fADkyd1svSVGYWgXpVcf1M" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="DropGuard: Shopify Spy & Trademark IP Infringement Radar">
-  <meta property="og:description" content="Protect your payouts against TRO trademark lawsuits. Spy on competitor Shopify themes & calculate 1688 factory margins.">
+  <meta property="og:site_name" content="DropGuard">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://raw.githubusercontent.com/zxj0302/dropguard/main/store_assets/marquee_promo_tile_1400x560.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="icon_128x128.png">
-
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0f9ff',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              900: '#0c4a6e',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background: #030712;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .glow-radial {
-      background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.22) 0%, rgba(3, 7, 18, 0) 70%);
-    }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.15);
-      backdrop-filter: blur(16px);
-    }
-    .glass-card:hover {
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-  </style>
+  <meta property="og:title" content="DropGuard: Free Trademark &amp; TRO Checker + 1688 Margin Tool">
+  <meta property="og:description" content="Free trademark &amp; TRO infringement checker for Amazon, Etsy, TikTok Shop &amp; Shopify sellers, plus 1688 margin &amp; CPA tools.">
+  <meta property="og:url" content="https://dropguard.pages.dev/">
+  <meta property="og:image" content="https://dropguard.pages.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DropGuard Free Trademark and TRO Infringement Checker and 1688 Margin Workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DropGuard: Free Trademark &amp; TRO Checker + 1688 Margin Tool">
+  <meta name="twitter:description" content="Free trademark &amp; TRO infringement checker for Amazon, Etsy, TikTok Shop &amp; Shopify sellers, plus 1688 margin &amp; CPA tools.">
+  <meta name="twitter:image" content="https://dropguard.pages.dev/assets/og-image.png">
+  <meta name="twitter:image:alt" content="DropGuard Free Trademark and TRO Infringement Checker and 1688 Margin Workbench">
+  <link rel="icon" type="image/png" href="/assets/icon_128x128.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/tro-fallback.js"></script>
+  <script defer src="/assets/tools.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dropguard.pages.dev/#organization","name":"DropGuard","description":"Open-access trademark & TRO compliance screening and 1688 unit-economics research tools for cross-border sellers.","url":"https://dropguard.pages.dev/","logo":"https://dropguard.pages.dev/assets/icon_128x128.png","sameAs":["https://github.com/zxj0302/dropguard","https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm"]},{"@type":"WebSite","@id":"https://dropguard.pages.dev/#website","url":"https://dropguard.pages.dev/","name":"DropGuard","inLanguage":"en","publisher":{"@id":"https://dropguard.pages.dev/#organization"}},{"@type":"WebPage","@id":"https://dropguard.pages.dev/#webpage","url":"https://dropguard.pages.dev/","name":"DropGuard: Free Trademark & TRO Checker + 1688 Margin Tool","description":"Free trademark & TRO infringement checker for Amazon, Etsy, TikTok Shop & Shopify sellers, plus 1688 margin & CPA tools.","inLanguage":"en","isPartOf":{"@id":"https://dropguard.pages.dev/#website"},"about":{"@id":"https://dropguard.pages.dev/#software"}},{"@type":"SoftwareApplication","@id":"https://dropguard.pages.dev/#software","name":"DropGuard: Free Trademark & TRO IP Checker","description":"Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.","operatingSystem":"Chrome, Web","applicationCategory":"BusinessApplication","softwareVersion":"1.0.6","url":"https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://dropguard.pages.dev/#organization"}},{"@type":"VideoObject","@id":"https://dropguard.pages.dev/#demo-video","name":"DropGuard Chrome Extension Walkthrough","description":"30-second product walkthrough showing trademark TRO scanning, 1688 factory margin analysis, and Shopify storefront insights.","thumbnailUrl":"https://dropguard.pages.dev/assets/og-image.png","uploadDate":"2026-10-29T00:00:00Z","embedUrl":"https://www.youtube-nocookie.com/embed/tjzyUp2-X0E?rel=0&modestbranding=1","contentUrl":"https://www.youtube.com/watch?v=tjzyUp2-X0E"},{"@type":"FAQPage","@id":"https://dropguard.pages.dev/#faq","mainEntity":[{"@type":"Question","name":"Is DropGuard free to use right now?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both the web Trademark & TRO Checker, the 1688 Margin & Break-even CPA Calculator, and the Chrome Extension run in Free Mode with zero paywalls or credit card required."}},{"@type":"Question","name":"Which platforms is DropGuard built for?","acceptedAnswer":{"@type":"Answer","text":"Cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 sourcing workflows can use the web tools for any product title. The free Chrome Extension also adds Shopify Store Spy and 30+ catalog batch scanning as free bonuses."}},{"@type":"Question","name":"How does the USPTO and Illinois TRO trademark check work?","acceptedAnswer":{"@type":"Answer","text":"DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation. Results are research signals rather than formal legal advice."}},{"@type":"Question","name":"How does DropGuard calculate break-even CPA across 19 currencies?","acceptedAnswer":{"@type":"Answer","text":"The calculator converts your retail price into USD, estimates 18%–28% ex-works factory cost plus $1.80–$4.80 packet shipping, computes gross profit, and sets a conservative break-even CPA cap at 65% of gross profit."}}]}]}</script>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
-
-  <!-- Header -->
-  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <img src="icon_128x128.png" alt="DropGuard Logo" class="w-9 h-9 drop-shadow-md">
-        <span class="font-extrabold text-xl tracking-tight text-white flex items-center gap-2">
-          DropGuard <span class="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 font-semibold border border-brand-500/30">PRO</span>
-        </span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="#features" class="hidden sm:inline-block text-sm font-medium text-slate-300 hover:text-white transition">Features</a>
-        <a href="#video-demo" class="hidden sm:inline-block text-sm font-medium text-slate-300 hover:text-white transition">Demo</a>
-        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm" target="_blank"
-           class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition duration-200 flex items-center gap-2">
-          <span>Add to Chrome</span>
-          <span class="text-xs bg-white/20 px-1.5 py-0.5 rounded">Free Quota</span>
+<body class="min-h-screen flex flex-col bg-[#030712] text-slate-100 antialiased overflow-x-hidden selection:bg-brand-500 selection:text-white">
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/90 border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/assets/icon_128x128.png" alt="DropGuard Logo" width="36" height="36" class="w-9 h-9 rounded-lg">
+        <span class="font-bold text-lg tracking-tight text-white">DropGuard</span>
+        <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-medium border border-emerald-500/30">Free Mode</span>
+      </a>
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-5">
+        <a href="/" class="text-sm font-medium whitespace-nowrap transition text-brand-400">Overview</a>
+        <a href="/trademark-checker/" class="text-sm font-medium whitespace-nowrap transition text-slate-300 hover:text-white">Trademark Checker</a>
+        <a href="/margin-calculator/" class="text-sm font-medium whitespace-nowrap transition text-slate-300 hover:text-white">Margin Calculator</a>
+        <a href="/guides/" class="text-sm font-medium whitespace-nowrap transition text-slate-300 hover:text-white">Guides</a>
+        <a href="/tro-law-firms/" class="text-sm font-medium whitespace-nowrap transition text-slate-300 hover:text-white">TRO Law Firms</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="/zh/" class="hidden sm:inline-flex items-center justify-center min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-medium text-slate-200 transition">
+          中文
         </a>
+        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm?utm_source=dropguard_web&amp;utm_medium=header&amp;utm_campaign=header_cta" target="_blank" rel="noopener noreferrer"
+           class="min-h-[44px] inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-brand-500/20 whitespace-nowrap transition">
+          Add to Chrome — Free
+        </a>
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Toggle navigation menu"
+          class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-700 bg-slate-900 text-slate-200 hover:text-white transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
     </div>
+    <nav id="mobile-nav-drawer" aria-label="Mobile navigation" class="hidden md:hidden border-t border-slate-800/80 bg-slate-950/95 px-4 py-3 space-y-1">
+      <a href="/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium transition bg-brand-500/15 text-brand-300">Overview</a>
+      <a href="/trademark-checker/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium transition text-slate-200 hover:bg-slate-900 hover:text-white">Trademark Checker</a>
+      <a href="/margin-calculator/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium transition text-slate-200 hover:bg-slate-900 hover:text-white">Margin Calculator</a>
+      <a href="/guides/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium transition text-slate-200 hover:bg-slate-900 hover:text-white">Guides</a>
+      <a href="/tro-law-firms/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium transition text-slate-200 hover:bg-slate-900 hover:text-white">TRO Law Firms</a>
+      <a href="/trademark/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition">TRO Brand Index</a>
+      <a href="/privacy/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition">Privacy</a>
+      <a href="/terms/" class="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition">Terms</a>
+      <a href="/zh/" class="min-h-[44px] flex items-center justify-between px-3 rounded-lg text-sm font-semibold text-brand-300 bg-slate-900/80 border border-slate-800 transition">
+        <span>Language / 切换中文</span>
+        <span>中文</span>
+      </a>
+    </nav>
   </header>
 
-  <!-- Hero Section -->
   <main class="flex-1">
-    <section class="glow-radial pt-16 pb-20 px-4 text-center">
-      <div class="max-w-4xl mx-auto">
-        <!-- Badge -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-brand-400/30 text-brand-400 text-xs font-semibold mb-6">
-          <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Now Live on Chrome Web Store • Free Tier Included
+    
+    <section class="glow-radial pt-10 pb-14 px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-3xl mb-8">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-brand-400/30 text-brand-400 text-xs font-medium mb-4">
+            Free Trademark &amp; TRO Checker • Amazon, Etsy, TikTok Shop, Shopify &amp; 1688
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-4">
+            Free Trademark &amp; TRO Infringement Checker for Cross-Border Sellers
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            Screen product titles against 100,000+ USPTO and Illinois TRO records and model 1688 factory costs and break-even Meta/TikTok CPA caps in your browser. Install the free Chrome Extension for bonus 1-click Shopify Store Spy and 30+ catalog batch scans.
+          </p>
         </div>
 
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight mb-6">
-          Stop Getting Sued.<br>
-          <span class="bg-gradient-to-r from-brand-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
-            Shopify Spy & Trademark IP Radar
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          
+    <section id="trademark-workbench" class="panel-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
+            IP Radar
           </span>
-        </h1>
-
-        <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-10">
-          The essential e-commerce intelligence assistant. Detect competitor themes, scan 100,000+ USPTO & TRO trademark records to prevent Illinois TRO account freezes, and reverse-engineer 1688 factory margins in 1 click.
+          <span class="text-xs text-slate-400">100,000+ USPTO &amp; TRO records</span>
+        </div>
+        <h2 class="text-xl font-bold text-white tracking-tight mb-2">
+          Free Trademark &amp; TRO Checker
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+          Screen Amazon, Etsy, TikTok Shop, and Shopify product titles for registered brands, fuzzy spelling variants, and active Illinois TRO targets before publishing listings or launching ads.
         </p>
 
-        <!-- CTA Buttons -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-3">
-          <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm" target="_blank"
-             class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white font-black text-lg shadow-2xl shadow-brand-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-              <path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29L1.931 5.47zm13.473 4.298a5.452 5.452 0 0 1 1.95 4.687l-3.953 6.848c.84.148 1.704.227 2.599.227 6.627 0 12-5.373 12-12 0-.335-.014-.666-.041-.995H14.152l1.252 1.233zM12 7.636a4.364 4.364 0 1 0 0 8.728 4.364 4.364 0 0 0 0-8.728z"/>
-            </svg>
-            <span>Add to Chrome — Free to Start</span>
-          </a>
-          <a href="#video-demo"
-             class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 font-semibold border border-slate-700/80 transition flex items-center justify-center gap-2">
-            <span>Watch 30s Demo</span>
-            <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </a>
-        </div>
-        <p class="text-xs text-slate-400 mb-14 font-medium">✨ Generous free daily scans included • No credit card required • Optional PRO upgrade</p>
-
-        <!-- Social Proof Stats -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto pt-6 border-t border-slate-800/80 text-left">
+        <form id="ip-check-form" class="space-y-3" novalidate>
           <div>
-            <div class="text-2xl font-black text-white">100K+</div>
-            <div class="text-xs text-slate-400 font-medium">USPTO & TRO Trademarks</div>
+            <label for="ip-title-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Product title or brand phrase (up to 500 chars)
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="ip-title-input"
+                type="text"
+                maxlength="500"
+                autocomplete="off"
+                placeholder="e.g., Kucci Bag or Apple Watch Band Storage Organizer Case"
+                value="Kucci Bag"
+                class="flex-1 min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
+              />
+              <button
+                id="ip-submit-btn"
+                type="submit"
+                class="shrink-0 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-60 px-4 py-2.5 text-sm font-semibold text-white transition"
+              >
+                Check Risk
+              </button>
+            </div>
           </div>
-          <div>
-            <div class="text-2xl font-black text-brand-400">0.05s</div>
-            <div class="text-xs text-slate-400 font-medium">Fuzzy Levenshtein Radar</div>
-          </div>
-          <div>
-            <div class="text-2xl font-black text-emerald-400">18%-28%</div>
-            <div class="text-xs text-slate-400 font-medium">Factory Ex-Works Bracket</div>
-          </div>
-          <div>
-            <div class="text-2xl font-black text-indigo-400">Zero CSS Leak</div>
-            <div class="text-xs text-slate-400 font-medium">Isolated Shadow DOM</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Video Showcase Section -->
-    <section id="video-demo" class="py-16 px-4 bg-slate-950/60 border-y border-slate-900">
-      <div class="max-w-5xl mx-auto">
-        <div class="text-center mb-10">
-          <h2 class="text-3xl font-extrabold text-white mb-3">See DropGuard in Action</h2>
-          <p class="text-slate-400 text-sm max-w-xl mx-auto">
-            From theme detection to trademark danger warning and 1688 unit cost analysis — all inside one slick, lightning-fast drawer.
-          </p>
-        </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-400">Try sample:</span>
+            <button type="button" data-ip-sample="Kucci Bag" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              Kucci Bag
+            </button>
+            <button type="button" data-ip-sample="Apple Watch Band Storage Organizer Case" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              Apple Watch Band Storage Organizer Case
+            </button>
+            <button type="button" data-ip-sample="Organic Fresh Apple Cider" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              Organic Fresh Apple Cider
+            </button>
+          </div>
 
-        <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-brand-500/10 border border-slate-800 bg-black aspect-video max-w-4xl mx-auto">
-          <iframe class="w-full h-full"
-                  src="https://www.youtube-nocookie.com/embed/tjzyUp2-X0E?rel=0&modestbranding=1"
-                  title="DropGuard Chrome Extension Demo"
-                  frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen></iframe>
-        </div>
-      </div>
-    </section>
+          <div id="turnstile-slot" class="cf-turnstile-slot" data-turnstile-sitekey=""></div>
+        </form>
 
-    <!-- Core Features Grid -->
-    <section id="features" class="py-20 px-4 max-w-6xl mx-auto">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Engineered Specifically for E-Commerce</h2>
-        <p class="text-slate-400 max-w-2xl mx-auto">
-          Unlike generic tools, DropGuard combines competitive intelligence with defensive trademark protection to keep your cashflow safe.
-        </p>
+        <div id="ip-result" class="mt-4 hidden" aria-live="polite"></div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <!-- Feature 1 -->
-        <div class="glass-card rounded-2xl p-7 transition">
-          <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center text-2xl mb-5">
-            🛡️
-          </div>
-          <h3 class="text-xl font-bold text-white mb-2">Real-Time IP Radar</h3>
-          <p class="text-slate-400 text-sm leading-relaxed mb-4">
-            Scans product titles against 100,000+ USPTO and Illinois TRO trademark records with anti-evasion decoding, Levenshtein fuzzy matching, and contextual disambiguation to catch deceptive variants that freeze PayPal & Stripe.
-          </p>
-          <span class="text-xs font-semibold text-red-400 bg-red-400/10 px-2.5 py-1 rounded-md border border-red-400/20">
-            Illinois TRO Defense
-          </span>
-        </div>
-
-        <!-- Feature 2 -->
-        <div class="glass-card rounded-2xl p-7 transition">
-          <div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-2xl mb-5">
-            🏬
-          </div>
-          <h3 class="text-xl font-bold text-white mb-2">Shopify Storefront Spy</h3>
-          <p class="text-slate-400 text-sm leading-relaxed mb-4">
-            Automatically reverse-engineers active themes (Dawn, Impulse, Prestige, etc.), counts product catalog size, detects installed apps, and spotlights freshly released drops in real time.
-          </p>
-          <span class="text-xs font-semibold text-brand-400 bg-brand-400/10 px-2.5 py-1 rounded-md border border-brand-400/20">
-            Instant Competitor Recon
-          </span>
-        </div>
-
-        <!-- Feature 3 -->
-        <div class="glass-card rounded-2xl p-7 transition">
-          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mb-5">
-            🏭
-          </div>
-          <h3 class="text-xl font-bold text-white mb-2">1-Click Supply & Margins</h3>
-          <p class="text-slate-400 text-sm leading-relaxed mb-4">
-            Uncovers realistic factory ex-works unit costs (18%-28% of retail), calculates breakeven Meta/TikTok ad CPA thresholds, and provides direct deep-links to 1688 and AliExpress.
-          </p>
-          <span class="text-xs font-semibold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md border border-emerald-400/20">
-            1688 Direct Sourcing
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom CTA Bar -->
-    <section class="py-16 px-4 bg-gradient-to-b from-slate-900 to-black text-center border-t border-slate-800">
-      <div class="max-w-3xl mx-auto">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Protect Your Store in 10 Seconds</h2>
-        <p class="text-slate-400 mb-8 max-w-lg mx-auto text-sm">
-          No sign-up or credit card required. Free daily quota included with optional PRO upgrade.
-        </p>
-        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm" target="_blank"
-           class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-lg shadow-xl shadow-brand-500/25 transition">
-          <span>Get DropGuard for Chrome</span>
-          <span class="text-sm font-normal opacity-90">→</span>
+      <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
+        <span>Scanning a full Shopify competitor store?</span>
+        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm?utm_source=dropguard_web&amp;utm_medium=trademark_workbench&amp;utm_campaign=workbench_cta" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center font-semibold text-brand-400 hover:text-brand-300">
+          Batch-scan 30+ items with free Chrome Extension
         </a>
       </div>
     </section>
+  
+          
+    <section id="margin-workbench" class="panel-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Supply &amp; Unit Economics
+          </span>
+          <span class="text-xs text-slate-400">18%–28% factory benchmark</span>
+        </div>
+        <h2 class="text-xl font-bold text-white tracking-tight mb-2">
+          Free 1688 Margin &amp; Break-even CPA Calculator
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+          Estimate 1688 ex-works manufacturing cost, international packet shipping, gross profit margin, and maximum Meta or TikTok break-even CPA across 19 currencies.
+        </p>
+
+        <form id="margin-calc-form" class="space-y-3" novalidate>
+          <div>
+            <label for="margin-title-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Product keyword or store title
+            </label>
+            <input
+              id="margin-title-input"
+              type="text"
+              maxlength="240"
+              value="Wireless Magnetic Car Charger"
+              placeholder="e.g., Wireless Magnetic Car Charger"
+              class="w-full min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="margin-price-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Retail price
+              </label>
+              <input
+                id="margin-price-input"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100000000"
+                value="39.99"
+                class="w-full min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white tabular-nums focus:outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
+              />
+            </div>
+            <div>
+              <label for="margin-currency-select" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Store currency (19)
+              </label>
+              <select
+                id="margin-currency-select"
+                class="w-full min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400"
+              >
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (CA$)</option>
+                <option value="AUD">AUD (A$)</option>
+                <option value="JPY">JPY (¥)</option>
+                <option value="CNY">CNY (¥)</option>
+                <option value="HKD">HKD (HK$)</option>
+                <option value="NZD">NZD (NZ$)</option>
+                <option value="SGD">SGD (S$)</option>
+                <option value="CHF">CHF (CHF)</option>
+                <option value="SEK">SEK (kr)</option>
+                <option value="NOK">NOK (kr)</option>
+                <option value="DKK">DKK (kr)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="KRW">KRW (₩)</option>
+                <option value="MXN">MXN (MX$)</option>
+                <option value="BRL">BRL (R$)</option>
+                <option value="PLN">PLN (zł)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-400">Presets:</span>
+            <button type="button" data-margin-sample data-margin-title="Wireless Magnetic Car Charger" data-margin-price="39.99" data-margin-currency="USD" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              $39.99 USD
+            </button>
+            <button type="button" data-margin-sample data-margin-title="Stainless Steel Insulated Tumbler" data-margin-price="49.00" data-margin-currency="EUR" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              €49.00 EUR
+            </button>
+            <button type="button" data-margin-sample data-margin-title="Minimalist Ceramic Desk Lamp" data-margin-price="5980" data-margin-currency="JPY" class="min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+              ¥5,980 JPY
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">1688 Ex-Works Cost</div>
+            <div id="margin-cost-range" class="text-base font-bold text-white tabular-nums mt-0.5">$7.20 – $11.20</div>
+            <div class="text-xs text-slate-500">18%–28% estimate</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Break-even CPA Cap</div>
+            <div id="margin-cpa" class="text-base font-bold text-brand-400 tabular-nums mt-0.5">$16.89</div>
+            <div id="margin-roas" class="text-xs text-slate-500 tabular-nums">2.37x ROAS floor</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Est. Gross Profit</div>
+            <div id="margin-profit" class="text-xl font-bold text-emerald-400 tabular-nums mt-0.5">$25.99</div>
+            <div id="margin-pct" class="text-xs text-emerald-300/90 tabular-nums">65.0% margin</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Packet Shipping</div>
+            <div id="margin-shipping" class="text-base font-bold text-white tabular-nums mt-0.5">$4.80</div>
+            <div class="text-xs text-slate-500">24–48h dispatch est.</div>
+          </div>
+        </div>
+
+        <div id="margin-advice" class="mt-3 text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2"></div>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400">Query: <strong id="margin-keywords" class="text-slate-200 font-medium">Wireless Magnetic Car Charger</strong></span>
+        </div>
+        <div class="mt-2.5 grid grid-cols-3 gap-2">
+          <a id="link-1688" href="https://s.1688.com/selloffer/offer_search.htm?keywords=Wireless%20Magnetic%20Car%20Charger" target="_blank" rel="noopener noreferrer" class="min-h-[44px] flex items-center justify-center text-center rounded-lg bg-orange-600/90 hover:bg-orange-500 px-2.5 py-2 text-xs font-semibold text-white transition">
+            1688 Direct
+          </a>
+          <a id="link-aliexpress" href="https://www.aliexpress.com/wholesale?SearchText=Wireless%20Magnetic%20Car%20Charger" target="_blank" rel="noopener noreferrer" class="min-h-[44px] flex items-center justify-center text-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-slate-100 transition">
+            AliExpress
+          </a>
+          <a id="link-taobao" href="https://s.taobao.com/search?q=Wireless%20Magnetic%20Car%20Charger" target="_blank" rel="noopener noreferrer" class="min-h-[44px] flex items-center justify-center text-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-slate-100 transition">
+            Taobao
+          </a>
+        </div>
+        <div class="mt-2.5">
+          <a id="margin-check-trademark-link" href="/trademark-checker/?q=Wireless%20Magnetic%20Car%20Charger" class="min-h-[44px] w-full flex items-center justify-center rounded-lg bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 px-3 py-2 text-xs font-semibold text-brand-300 transition">
+            Check Trademark Risk for This Product
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
+        <span>Want auto-scraped Shopify prices &amp; Google Lens lookup?</span>
+        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm?utm_source=dropguard_web&amp;utm_medium=margin_workbench&amp;utm_campaign=workbench_cta" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center font-semibold text-brand-400 hover:text-brand-300">
+          Open on Shopify via free Extension
+        </a>
+      </div>
+    </section>
+  
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-slate-800/80">
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">100,000+</div>
+            <div class="text-xs text-slate-400">USPTO &amp; TRO trademark records</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-brand-400 tabular-nums">19 Currencies</div>
+            <div class="text-xs text-slate-400">18%–28% 1688 cost benchmark</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">65% Profit</div>
+            <div class="text-xs text-slate-400">Break-even ad CPA ceiling</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-white tabular-nums">Bonus Spy</div>
+            <div class="text-xs text-slate-400">30+ Shopify batch scan in Chrome</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-14 px-4 border-t border-slate-900 bg-slate-950/60">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="panel-surface rounded-2xl p-6 space-y-3">
+          <h2 class="text-lg font-bold text-white">Verified TRO Brand &amp; Law-Firm Guides</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Browse 200 verified EXTREME-risk trademarks and reference pages for law firms cited in our dataset (GBC, Keith, AMS, Sullivan), each linked to instant title scanning.
+          </p>
+          <div class="flex flex-wrap gap-3 text-xs font-semibold">
+            <a href="/trademark/" class="text-brand-400 hover:text-brand-300">Brand Risk Index →</a>
+            <a href="/tro-law-firms/" class="text-brand-400 hover:text-brand-300">TRO Law Firms →</a>
+          </div>
+        </article>
+
+        <article class="panel-surface rounded-2xl p-6 space-y-3">
+          <h2 class="text-lg font-bold text-white">Platform &amp; Category IP Guides</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Practical pre-listing checklists for Amazon, Etsy, TikTok Shop, and Shopify + 1688 sourcing, plus five core risk categories with contextual disambiguation examples.
+          </p>
+          <a href="/guides/" class="inline-block text-xs font-semibold text-brand-400 hover:text-brand-300">
+            Explore Compliance Guides →
+          </a>
+        </article>
+
+        <article class="panel-surface rounded-2xl p-6 space-y-3">
+          <h2 class="text-lg font-bold text-white">Bonus Chrome Extension: Shopify Spy</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Need to inspect live Shopify storefronts? Our free extension detects themes, extracts retail prices into 1688 &amp; Google Lens, and batch-scans 30+ listings in one click.
+          </p>
+          <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm?utm_source=dropguard_web&amp;utm_medium=home_hero&amp;utm_campaign=homepage" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-brand-400 hover:text-brand-300">
+            Add Free Extension to Chrome →
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="py-14 px-4 max-w-6xl mx-auto">
+      <div class="max-w-3xl mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Web Workbench vs. Free Chrome Extension</h2>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          DropGuard runs in Free Mode across both the web workbench and Chrome Extension so sellers on any marketplace can check IP risk and margins first.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/70">
+              <th class="py-3.5 px-4 font-semibold">Capability</th>
+              <th class="py-3.5 px-4 font-semibold">Free Web Workbench</th>
+              <th class="py-3.5 px-4 font-semibold text-brand-400">Free Chrome Extension (v1.0.6)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-300">
+            <tr>
+              <td class="py-3 px-4 font-medium text-white">Price today</td>
+              <td class="py-3 px-4 text-emerald-400 font-semibold">$0 (Free Mode)</td>
+              <td class="py-3 px-4 text-emerald-400 font-semibold">$0 (Free Mode)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium text-white">USPTO &amp; TRO IP screening</td>
+              <td class="py-3 px-4">Any marketplace title + shareable ?q= URLs</td>
+              <td class="py-3 px-4">Single item + 30+ Shopify catalog batch scan</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium text-white">Shopify storefront spy (bonus)</td>
+              <td class="py-3 px-4 text-slate-400">Manual title entry</td>
+              <td class="py-3 px-4">Auto-detects theme, currency &amp; newest drops</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium text-white">1688 margin &amp; break-even CPA</td>
+              <td class="py-3 px-4">19 currencies + 1-click Trademark Risk cross-link</td>
+              <td class="py-3 px-4">Auto-fills store price, currency &amp; Google Lens</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="py-14 px-4 border-t border-slate-900 bg-slate-950/60">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-8">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Inside the DropGuard Chrome Extension</h2>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Real extension views captured from v1.0.6 showing Pre-Listing Legal IP Radar, Shopify Store Insights, and 1688 Supply Sourcing.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <figure class="panel-surface rounded-2xl overflow-hidden">
+            <img src="/assets/screenshot_2_1280x800.png" alt="DropGuard Legal IP Radar showing threat score and matched trademark owner" width="1280" height="800" loading="lazy" class="w-full h-auto block border-b border-slate-800">
+            <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
+              <strong class="text-white block mb-1">1. Legal IP Radar</strong>
+              Scores product titles from 0 to 100 against 100,000+ USPTO &amp; TRO records, displaying matched owners and risk severity.
+            </figcaption>
+          </figure>
+          <figure class="panel-surface rounded-2xl overflow-hidden">
+            <img src="/assets/screenshot_1_1280x800.png" alt="DropGuard Store Insights tab detecting Shopify theme, currency, and live product drops" width="1280" height="800" loading="lazy" class="w-full h-auto block border-b border-slate-800">
+            <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
+              <strong class="text-white block mb-1">2. Bonus: Shopify Store Insights</strong>
+              Identifies active themes (Dawn, Impulse, Prestige), store currency, and newest drops with 30+ batch IP scanning.
+            </figcaption>
+          </figure>
+          <figure class="panel-surface rounded-2xl overflow-hidden">
+            <img src="/assets/screenshot_3_1280x800.png" alt="DropGuard Supply Sourcing tab showing 1688 ex-works cost and break-even CPA" width="1280" height="800" loading="lazy" class="w-full h-auto block border-b border-slate-800">
+            <figcaption class="p-4 text-xs text-slate-300 leading-relaxed">
+              <strong class="text-white block mb-1">3. 1688 Supply Sourcing</strong>
+              Computes 18%–28% factory cost ranges, gross margin space, break-even CPA limits, and direct 1688/Taobao links.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="video-demo" class="py-14 px-4 max-w-5xl mx-auto">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">30-Second Walkthrough</h2>
+        <p class="text-sm text-slate-400 max-w-xl mx-auto">
+          Watch how DropGuard flags trademark risks, opens 1688 supplier matches, and inspects live Shopify catalogs.
+        </p>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-black aspect-video max-w-4xl mx-auto shadow-2xl shadow-brand-500/10">
+        <iframe
+          class="w-full h-full"
+          src="https://www.youtube-nocookie.com/embed/tjzyUp2-X0E?rel=0&modestbranding=1"
+          title="DropGuard Chrome Extension Walkthrough"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+
+    <section id="faq" class="py-14 px-4 border-t border-slate-900 bg-slate-950/60">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6">Frequently Asked Questions</h2>
+        <div class="space-y-4">
+          
+            <div class="panel-surface rounded-2xl p-5">
+              <h3 class="text-base font-semibold text-white mb-2">Is DropGuard free to use right now?</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Yes. Both the web Trademark &amp; TRO Checker, the 1688 Margin &amp; Break-even CPA Calculator, and the Chrome Extension run in Free Mode with zero paywalls or credit card required.</p>
+            </div>
+          
+            <div class="panel-surface rounded-2xl p-5">
+              <h3 class="text-base font-semibold text-white mb-2">Which platforms is DropGuard built for?</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">Cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 sourcing workflows can use the web tools for any product title. The free Chrome Extension also adds Shopify Store Spy and 30+ catalog batch scanning as free bonuses.</p>
+            </div>
+          
+            <div class="panel-surface rounded-2xl p-5">
+              <h3 class="text-base font-semibold text-white mb-2">How does the USPTO and Illinois TRO trademark check work?</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation. Results are research signals rather than formal legal advice.</p>
+            </div>
+          
+            <div class="panel-surface rounded-2xl p-5">
+              <h3 class="text-base font-semibold text-white mb-2">How does DropGuard calculate break-even CPA across 19 currencies?</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">The calculator converts your retail price into USD, estimates 18%–28% ex-works factory cost plus $1.80–$4.80 packet shipping, computes gross profit, and sets a conservative break-even CPA cap at 65% of gross profit.</p>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+  
   </main>
 
-  <!-- Footer -->
-  <footer class="py-8 px-4 border-t border-slate-900 bg-black text-slate-500 text-xs text-center">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <img src="icon_128x128.png" alt="DropGuard Icon" class="w-5 h-5 opacity-80">
-        <span>&copy; 2026 DropGuard. All rights reserved.</span>
+  <footer class="border-t border-slate-900 bg-slate-950 text-slate-400 text-xs">
+    <div class="max-w-6xl mx-auto px-4 py-10 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <img src="/assets/icon_128x128.png" alt="DropGuard Icon" width="24" height="24" class="w-6 h-6 opacity-90">
+          <span class="text-slate-300 font-medium">&copy; 2026 DropGuard. Open-access trademark compliance &amp; 1688 sourcing tools.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 sm:gap-5">
+          <a href="/trademark-checker/" class="hover:text-white transition">Trademark Checker</a>
+          <a href="/margin-calculator/" class="hover:text-white transition">Margin Calculator</a>
+          <a href="/trademark/" class="hover:text-white transition">Brand Index</a>
+          <a href="/guides/" class="hover:text-white transition">Guides</a>
+          <a href="/tro-law-firms/" class="hover:text-white transition">TRO Law Firms</a>
+          <a href="/privacy/" class="hover:text-white transition">Privacy Policy</a>
+          <a href="/terms/" class="hover:text-white transition">Terms of Service</a>
+          <a href="/zh/" class="text-brand-400 hover:text-brand-300 transition">中文</a>
+          <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm?utm_source=dropguard_web&amp;utm_medium=footer&amp;utm_campaign=footer_cta" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Chrome Web Store</a>
+          <a href="https://github.com/zxj0302/dropguard/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Support (GitHub Issues)</a>
+        </div>
       </div>
-      <div class="flex items-center gap-6">
-        <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm" target="_blank" class="hover:text-slate-300 transition">Chrome Web Store</a>
-        <a href="https://github.com/zxj0302/dropguard" target="_blank" class="hover:text-slate-300 transition">GitHub</a>
-      </div>
+      <p class="text-slate-500 leading-relaxed max-w-4xl">
+        <strong>Not Legal Advice:</strong> DropGuard provides automated trademark keyword screening against 100,000+ USPTO and TRO reference records and estimated unit-economics benchmarks for research purposes only. Outputs do not constitute formal legal clearance or financial advice.
+      </p>
     </div>
   </footer>
-
 </body>
 </html>

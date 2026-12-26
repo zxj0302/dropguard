@@ -39,41 +39,38 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
   const requestSeq = useRef(0);
   const loadingRef = useRef(false);
 
-  // Synchronize preloaded result from batch scan if passed
+  // Auto-dismiss paywall when user upgrades to Pro, free mode is enabled, or quota replenishes
   useEffect(() => {
+    if (quota && (quota.isPro || quota.freeMode || quota.remaining > 0)) {
+      setIsQuotaExceeded(false);
+    }
+  }, [quota]);
+
+  // Synchronize title and preloaded batch-scan result in a single effect so preloaded
+  // results are never wiped to null and trigger 0 extra /api/v1/ip-check calls.
+  useEffect(() => {
+    if (initialTitle && initialTitle.trim()) {
+      setProductTitle(initialTitle);
+    } else {
+      setProductTitle('');
+    }
+
     if (initialResult) {
       setResult(initialResult);
       setError(null);
       setIsQuotaExceeded(false);
       onDetectedCountChange?.(initialResult.detected_terms?.length || 0);
-    }
-  }, [initialResult]);
-
-  // Auto-dismiss paywall when user upgrades to Pro or quota replenishes
-  useEffect(() => {
-    if (quota && (quota.isPro || quota.remaining > 0)) {
-      setIsQuotaExceeded(false);
-    }
-  }, [quota]);
-
-  // Sync title from props to input box without burning free quota and reset floating ball risk count
-  useEffect(() => {
-    if (initialTitle && initialTitle.trim()) {
-      setProductTitle(initialTitle);
-      setResult(null);
-      setError(null);
-      onDetectedCountChange?.(0);
     } else {
-      setProductTitle('');
       setResult(null);
       setError(null);
       onDetectedCountChange?.(0);
     }
+
     // Invalidate any in-flight scan tied to the previous product
     requestSeq.current++;
     loadingRef.current = false;
     setLoading(false);
-  }, [initialTitle]);
+  }, [initialTitle, initialResult]);
 
   // Auto run scan trigger
   useEffect(() => {
@@ -103,10 +100,14 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
     } catch (err: any) {
       if (seq !== requestSeq.current) return;
       if (err instanceof QuotaExceededError) {
-        setIsQuotaExceeded(true);
-        onQuotaUpdate(err.quotaInfo);
+        if (err.isRateLimited || err.status === 429) {
+          setError(err.message || t.global.rateLimitError);
+        } else {
+          setIsQuotaExceeded(true);
+          onQuotaUpdate(err.quotaInfo);
+        }
       } else {
-        setError(err?.message || 'Failed to scan IP radar. Please try again.');
+        setError(err?.message || t.ipRadar.scanFailed);
       }
     } finally {
       if (seq === requestSeq.current) {

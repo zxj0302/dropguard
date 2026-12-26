@@ -1,6 +1,6 @@
 # Chrome Web Store (CWS) 商店文案、上架资料与合规声明完整指南
 
-本文档专为 **Google Chrome Web Store (CWS) 开发者控制台** 提交与版本更新编写，严格遵循 Google 的 **Single Purpose Policy（单一用途政策）**、**Limited Use Policy（最小权限与数据隐私原则）** 及 **User Data Privacy（用户数据隐私规范）**，确保顺利通过审核。
+本文档专为 **Google Chrome Web Store (CWS) 开发者控制台** 提交与版本更新编写，严格遵循 Google 的 **Single Purpose Policy（单一用途政策）**、**Limited Use Policy（最小权限与数据隐私原则）** 及 **User Data Privacy（用户数据隐私规范）**，确保真实透明、与 `extension/manifest.json` 权限声明完全一致。
 
 ---
 
@@ -8,10 +8,10 @@
 
 | 字段 | 内容 | 限制说明 |
 | :--- | :--- | :--- |
-| **扩展名称 (Title)** | `DropGuard: Shopify Spy & Trademark IP Radar` | 42 字符（限 45 字符内） |
-| **中文名称** | `DropGuard: Shopify 选品雷达与 TRO 侵权排查` | 用于中文语言包展示 |
-| **简短描述 (Short Description)** | `Shopify spy & trademark IP checker: inspect store themes, detect TRO lawsuit risks across 100K+ brands, and spy factory margins in 1 click.` | 132 字符（限 132 字符内） |
-| **中文简短描述** | `一键透视 Shopify 独立站主题与上新，秒级排查10万+美国商标与TRO侵权风险，智能反推1688源头出厂底价与保本CPA。` | 60 字符 |
+| **扩展名称 (Title)** | `DropGuard: Free Trademark & TRO IP Checker` | 42 字符（限 45 字符内） |
+| **中文名称** | `DropGuard: 免费美国商标与 TRO 侵权排查工具` | 用于中文语言包展示 |
+| **简短描述 (Short Description)** | `Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.` | 131 字符（限 132 字符内） |
+| **中文简短描述** | `跨境卖家免费商标与TRO侵权排查助手，支持10万+USPTO商标库检索、1688出厂价与保本CPA测算，附赠Shopify独立站选品洞察与批量扫描。` | 76 字符 |
 | **主要类目 (Category)** | `Productivity`（工作效率） 或 `Shopping`（购物） | 推荐 `Productivity` |
 | **语言支持 (Languages)** | English (United States), 中文 (简体) | 由 `_locales` 自动适配 |
 | **隐私政策网址 (Privacy URL)** | `https://dropguard-api.dropguard.workers.dev/privacy` | 保持实时可访问 |
@@ -26,53 +26,53 @@
 ### 英文版（推荐作为 Default 语言展示）
 
 ```text
-DropGuard is an essential e-commerce intelligence assistant built specifically for dropshippers, DTC brand owners, and Shopify merchants.
+DropGuard is a free trademark & TRO (Temporary Restraining Order) infringement checker built for cross-border e-commerce sellers across Amazon, Etsy, TikTok Shop, Shopify, and 1688 sourcing workflows.
 
-Protect your business against costly trademark lawsuits (TROs) while analyzing competitor storefronts with surgical precision:
+Screen product titles before listing or running paid ads — plus get Shopify Store Spy & 30+ catalog batch IP scanning as free built-in bonuses:
 
-🛡️ Real-Time Trademark & TRO Infringement Radar
-• 100,000+ Trademark Database: Instantly scan product titles against USPTO Federal Registers and historical Illinois (N.D. Ill.) TRO lawsuit databases.
-• Anti-Evasion Leetspeak Decoding: Uncovers deceptive copycat variations, symbol disguises (@ for a, $ for s, 0 for o), spaced letters (e.g., L U L U), and Levenshtein fuzzy typos that could freeze your PayPal/Stripe accounts or trigger severe statutory damages.
-• Contextual Disambiguation: Sophisticated semantic analysis prevents false positives on generic terms (e.g., distinguishing Apple tech accessories from fresh apples, Stanley drinkware from hardware tools, and Shark/Ninja appliances from animal slippers or toys).
-• Instant threat gauge and risk classification (SAFE, WARNING, DANGER) with clear registered trademark ownership details.
+🛡️ Free Trademark & TRO Infringement Checker (Core Tool)
+• 100,000+ USPTO & TRO Brand Records: Check product titles against curated high-risk TRO brands and USPTO trademark records before publishing listings.
+• Anti-Evasion & Fuzzy Matching: Detects leetspeak disguises (@ for a, $ for s, 0 for o), spaced letters (e.g., L U L U), and Levenshtein fuzzy variants that often trigger marketplace IP complaints or payment holds.
+• Context-Aware Disambiguation: Reduces false positives on common e-commerce words (e.g., distinguishing Ring doorbell devices from LED ring lights, Polo Ralph Lauren from classic polo shirts, or Shark/Ninja appliances from plush toys and costumes).
+• Instant Risk Classification: Clear SAFE, WARNING, and DANGER levels with rights-holder and category details. (Informational reference only — not legal advice.)
 
-🏬 Shopify Store Competitor Insights
-• Automated Theme Spy: Instantly reverse-engineer active Shopify themes (Dawn, Impulse, Prestige, Warehouse, etc.) and custom child themes.
-• Catalog & Launch Tracker: Estimate total catalog size, explore newly released products, and identify trending items in real time.
-• 1-Click Scan: Effortlessly pivot any catalog item into instant trademark risk inspection or supply chain pricing analysis.
+🏭 1688 Supply Sourcing & Breakeven CPA Calculator
+• Direct Sourcing Links: Jump straight to 1688, AliExpress, Taobao, and Google Lens visual search from any product title or image.
+• Unit Margin & Ad Cap Modeling: Estimate factory ex-works cost brackets (18%-28% of retail), gross margin space, and breakeven Meta/TikTok ad CPA limits.
 
-🏭 1-Click Supply Chain & Factory Margin Spy
-• Direct Factory Sourcing: Instantly jump into 1688 (factory direct pricing), AliExpress (global dropship fulfillment), and Taobao with pre-filtered search queries.
-• Margin & CPA Modeling: Calculate realistic factory ex-works unit cost brackets (18%-28% of retail), model estimated gross profit margins, and benchmark maximum recommended Meta/TikTok ad spend (breakeven CPA).
+🎁 Free Bonus: Shopify Store Spy & 30+ Catalog Batch Scan
+• Automatic Shopify Detection: On Shopify storefronts, DropGuard surfaces active theme signals, estimated catalog size, and recent product drops.
+• 1-Click 30+ Batch IP Scan: Scan up to 30 catalog titles at once, filter by DANGER / WARNING / SAFE, and display non-destructive risk badges directly on storefront cards.
+• Works Anywhere via Toolbar Click: On Amazon, Etsy, TikTok Shop, 1688, or any other webpage, click the DropGuard toolbar icon anytime to open the IP Radar and 1688 Margin tabs manually.
 
-🔒 Privacy First & Zero Intrusiveness:
-DropGuard executes its entire user interface inside an isolated Shadow DOM container to prevent host website style interference. We do not require personal login credentials to get started and never harvest or sell your personal browsing history.
+🔒 Privacy First & Shadow DOM Isolation:
+DropGuard renders its drawer inside an isolated Shadow DOM container so it never breaks host page styles. No account signup is required, and we never sell or transfer your browsing history.
 ```
 
 ### 中文版（若控制台配置了单独的中文语言包）
 
 ```text
-DropGuard 是专为独立站卖家、跨境电商出海团队及 DTC 品牌量身打造的选品情报与合规护航工具。
+DropGuard 是一款面向 Amazon、Etsy、TikTok Shop、Shopify 独立站及 1688 选品卖家的免费美国商标与 TRO 侵权排查工具，并免费附赠 Shopify 独立站选品洞察与 30+ 商品批量排查功能。
 
-一键透视竞对独立站运营策略，排查致命的美国 TRO 商标侵权冻结风险，精准测算源头出厂成本与保本广告出价：
+在上架商品或投放广告前快速排查商标与 TRO 冻结风险，同时测算 1688 源头成本与广告保本线：
 
-🛡️ 秒级 TRO 商标侵权雷达
-• 100,000+ 商标数据库：直连 USPTO 美国联邦商标局与伊利诺伊州（TRO 案件高发地）真实判例数据库。
-• 智能反混淆与防规避：精准识别黑产变异词、符号替换（如 @ 替换 a、$ 替换 s、0 替换 o）、拆词隔空格（如 L U L U）及编辑距离近似词，防止因无意侵权导致 PayPal、Stripe 资金被美国法院冻结并判处高额赔偿。
-• 商业语境精准消歧：独创智能语义消歧模型，杜绝通用词误报（如精准区分 Apple 数码配件与水果生鲜、Stanley 保温杯与五金工具、Shark/Ninja 家电与鲨鱼拖鞋/玩具服饰）。
-• 即时风险仪表盘：明确呈现 SAFE、WARNING、DANGER 三级威胁判定，并附带商标持有人及判例归属说明。
+🛡️ 免费商标与 TRO 侵权排查雷达（核心功能）
+• 100,000+ USPTO 与高危 TRO 商标库：对商品标题进行秒级风险检索，排查常见高危商标与维权热点词。
+• 反混淆与模糊匹配：支持识别符号替换（如 @ 替换 a、$ 替换 s、0 替换 o）、空格拆词及拼写近似变体，提前发现潜在侵权隐患。
+• 电商语境消歧：结合常见电商词上下文过滤误报（如区分 Ring 门铃与环形补光灯、Polo 品牌与普通 Polo 衫、Shark/Ninja 家电与玩具服饰等）。
+• 清晰分级提示：输出 SAFE、WARNING、DANGER 三级风险评估与权利人参考信息（仅供参考，不构成法律意见）。
 
-🏬 Shopify 独立站竞对透视
-• 主题侦探：毫秒级反推当前独立站正在使用的 Shopify 原生主题与定制模板（Dawn、Impulse、Prestige 等）。
-• 选品与上新监控：快速透视全店商品规模，抓取最新上架商品与热卖趋势。
-• 批量穿梭检测：支持对店内商品进行一键联动侵权筛查与源头寻源比价。
+🏭 1688 货源反查与投流保本 CPA 测算
+• 一键直达货源搜索：支持一键跳转 1688 原厂批发、AliExpress、淘宝及 Google Lens 视觉图搜。
+• 利润与保本广告测算：结合零售价估算 18%~28% 源头出厂成本区间、毛利空间以及 Meta/TikTok 广告保本 CPA 参考线。
 
-🏭 1688 源头出厂底价与投流利润测算
-• 一键源头寻源：一键直达 1688 源头工厂出厂价、AliExpress 全球一件代发与淘宝同款比价。
-• 毛利与保本 CPA 反推：智能推算源头出厂底价区间（零售价 18%~28%），自动计算预估毛利率与 Meta / TikTok 保本单均广告费（Breakeven CPA），为选品测款提供坚实的财务底线。
+🎁 免费附赠：Shopify 独立站洞察与 30+ 批量扫雷
+• Shopify 自动识别：访问 Shopify 独立站时自动识别模板架构、在售规模估算及最新上架商品流。
+• 一键批量侵权扫描：支持一次批量检测最多 30 款店铺商品并按高危/预警/安全筛选，在商品卡片上直观标记风险状态。
+• 全平台工具栏随手调用：在 Amazon、Etsy、TikTok Shop、1688 等非 Shopify 站点，点击浏览器工具栏 DropGuard 图标即可手动开启侵权雷达与利润测算面板。
 
-🔒 隐私至上与沙箱隔离：
-DropGuard 界面完全构建在 Shadow DOM 隔离沙箱中，绝不干扰目标独立站原有样式。无需账号注册即可使用，绝不收集、倒卖卖家的个人隐私与浏览历史。
+🔒 隐私保护与沙箱隔离：
+DropGuard 界面完全运行在独立的 Shadow DOM 容器中，不干扰原网页排版；无需注册账号即可使用，不收集或出售个人浏览历史。
 ```
 
 ---
@@ -82,23 +82,27 @@ DropGuard 界面完全构建在 Shadow DOM 隔离沙箱中，绝不干扰目标�
 **Google 审核问卷问题**：*Explain how your extension fulfills a single, cohesive purpose.*
 
 > **官方声明文本 (建议直接填入控制台)**：
-> "DropGuard has a single, cohesive purpose: providing e-commerce intelligence and intellectual property trademark risk assessments for merchants browsing Shopify storefronts. All core features—including Shopify storefront theme inspection, title trademark infringement checks, and factory cost estimation—strictly serve this single objective of assisting merchants in evaluating product viability and legal compliance."
+> "DropGuard has a single, cohesive purpose: helping cross-border e-commerce sellers screen product titles for trademark and TRO infringement risks alongside unit sourcing viability before listing products. Its Trademark & TRO IP Radar, 1688 margin/sourcing estimator, and optional Shopify storefront catalog batch scan all directly serve this single pre-listing product compliance and viability workflow."
 
 ---
 
 ## 4. 权限申请理由声明 (Permission Justifications)
 
-根据 Chrome Web Store 严格的权限最小化审查规范，针对 `manifest.json` 中声明的每一项权限，提供如下技术理由：
+根据 Chrome Web Store 权限最小化审查规范，以下声明与 `extension/manifest.json` 保持逐项一致：
 
-### 4.1 `storage` 权限
+### 4.1 `storage` 权限 (`permissions: ["storage"]`)
 - **声明理由 (Declaration)**:
-  `Required to store an anonymous, randomized device identifier (UUID) generated locally via crypto.randomUUID(). This allows the extension to track the user's daily free scanning quota without requiring personal accounts or third-party tracking cookies. It also persists local user UI preferences (e.g. language and collapsed drawer states).`
+  `Required to store an anonymous, randomized device identifier (UUID) generated locally via crypto.randomUUID(), as well as local UI preferences (such as selected language EN/ZH and optional API settings). No personal account credentials or tracking cookies are stored.`
 
-### 4.2 `host_permissions` (`<all_urls>`) 权限
+### 4.2 `host_permissions` (`https://dropguard-api.dropguard.workers.dev/*`)
 - **声明理由 (Declaration)**:
-  `Independent Shopify merchants host their storefronts on millions of arbitrary, custom top-level domain names worldwide (e.g., allbirds.com, gymshark.com, colourpop.com) rather than standard *.myshopify.com subdomains. Because independent stores do not belong to a static or predictable list of domains, <all_urls> is strictly necessary for the content script to execute lightweight client-side heuristics (checking for Shopify CDN asset markers and Shopify metadata). On non-Shopify websites, the extension remains completely inactive and performs no DOM modifications.`
+  `Required exclusively so the background service worker can send product title strings and optional retail price/currency parameters to DropGuard's official API backend (https://dropguard-api.dropguard.workers.dev/*) for trademark/TRO risk evaluation and sourcing margin calculation without being blocked by host page Content Security Policy (CSP).`
 
-> **注意**：本项目已于 v1.0.6 完全移除了 `activeTab` 权限，控制台中无需再声明 `activeTab`。
+### 4.3 `content_scripts.matches` (`<all_urls>`)
+- **声明理由 (Declaration)**:
+  `Cross-border sellers browse products across custom Shopify domains (arbitrary top-level domains, not only *.myshopify.com) as well as marketplaces like Amazon, Etsy, TikTok Shop, and 1688. Because storefront domains cannot be enumerated statically, <all_urls> is required so the content script can run lightweight local Shopify detection heuristics and respond when the user clicks the extension toolbar icon on any page. On non-Shopify pages where the user does not click the toolbar icon, DropGuard performs zero DOM modifications and makes zero background API requests.`
+
+> **注意**：`extension/manifest.json` 仅声明 `permissions: ["storage"]`、`host_permissions: ["https://dropguard-api.dropguard.workers.dev/*"]` 和 `content_scripts.matches: ["<all_urls>"]`（已移除 `activeTab`）。
 
 ---
 

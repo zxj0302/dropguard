@@ -2,7 +2,7 @@
  * API Service for DropGuard Backend Communication
  */
 
-import { BUILD_API_BASE_URL, isSecureApiUrl } from '../config';
+import { BUILD_API_BASE_URL, BUILD_FREE_MODE, isSecureApiUrl } from '../config';
 
 const DEFAULT_API_BASE_URL = BUILD_API_BASE_URL;
 
@@ -13,14 +13,21 @@ export interface QuotaInfo {
   isExceeded: boolean;
   upgradeUrl?: string;
   isPro?: boolean;
+  freeMode?: boolean;
+  status?: number;
+  isRateLimited?: boolean;
 }
 
 export class QuotaExceededError extends Error {
   public quotaInfo: QuotaInfo;
+  public status: number;
+  public isRateLimited: boolean;
   constructor(message: string, quotaInfo: QuotaInfo) {
     super(message);
     this.name = 'QuotaExceededError';
     this.quotaInfo = quotaInfo;
+    this.status = quotaInfo.status ?? (quotaInfo.isRateLimited ? 429 : 402);
+    this.isRateLimited = Boolean(quotaInfo.isRateLimited || this.status === 429);
   }
 }
 
@@ -248,9 +255,14 @@ function extractQuotaHeaders(response: SafeFetchResponse | Response): QuotaInfo 
   const remStr = response.headers.get('X-Quota-Remaining');
   const reset = response.headers.get('X-Quota-Reset') || undefined;
   const userTier = response.headers.get('X-User-Tier') || '';
+  const freeModeHeader = response.headers.get('X-Free-Mode');
+  const freeMode =
+    freeModeHeader !== null
+      ? freeModeHeader.trim().toLowerCase() === 'true'
+      : BUILD_FREE_MODE;
   const isPro = userTier === 'PRO';
 
-  const limit = limitStr ? parseInt(limitStr, 10) : 3;
+  const limit = limitStr ? parseInt(limitStr, 10) : (freeMode ? 999999 : 3);
   const remaining =
     remStr !== null && remStr !== undefined && !isNaN(parseInt(remStr, 10))
       ? parseInt(remStr, 10)
@@ -258,13 +270,43 @@ function extractQuotaHeaders(response: SafeFetchResponse | Response): QuotaInfo 
       ? 0
       : limit;
 
+  const isRateLimited = response.status === 429;
   return {
     limit,
     remaining,
     resetAt: reset,
-    isExceeded: !isPro && (response.status === 402 || response.status === 429 || (remStr !== null && remaining <= 0)),
+    isExceeded: !isPro && !isRateLimited && (response.status === 402 || (!freeMode && remStr !== null && remaining <= 0)),
     isPro,
+    freeMode,
+    status: response.status,
+    isRateLimited,
   };
+}
+
+function buildQuotaExceededError(res: SafeFetchResponse, errData: any): QuotaExceededError {
+  const isRateLimited = res.status === 429;
+  const freeModeHeader = res.headers.get('X-Free-Mode');
+  const freeMode =
+    typeof errData?.free_mode === 'boolean'
+      ? errData.free_mode
+      : freeModeHeader !== null
+      ? freeModeHeader.trim().toLowerCase() === 'true'
+      : BUILD_FREE_MODE;
+
+  const msg =
+    errData?.message ||
+    (isRateLimited ? 'Too many requests. Please slow down and try again later.' : 'Daily free quota exceeded');
+
+  return new QuotaExceededError(msg, {
+    limit: errData?.limit ?? (isRateLimited ? 200 : 3),
+    remaining: 0,
+    isExceeded: !isRateLimited,
+    resetAt: errData?.reset_at,
+    upgradeUrl: errData?.upgrade_url,
+    freeMode,
+    status: res.status,
+    isRateLimited,
+  });
 }
 
 /**
@@ -283,11 +325,19 @@ export async function fetchQuotaStatus(deviceId: string): Promise<QuotaInfo> {
     if (res.ok) {
       const data = await res.json();
       const isPro = data.is_pro === true;
+      const freeModeHeader = res.headers.get('X-Free-Mode');
+      const freeMode =
+        typeof data.free_mode === 'boolean'
+          ? data.free_mode
+          : freeModeHeader !== null
+          ? freeModeHeader.trim().toLowerCase() === 'true'
+          : BUILD_FREE_MODE;
       return {
-        limit: data.limit ?? 3,
-        remaining: data.remaining ?? 0,
-        isExceeded: !isPro && data.remaining === 0,
+        limit: data.limit ?? (freeMode ? 999999 : 3),
+        remaining: data.remaining ?? (freeMode ? 999999 : 0),
+        isExceeded: !isPro && !freeMode && data.remaining === 0,
         isPro,
+        freeMode,
       };
     }
   } catch (err) {
@@ -295,10 +345,11 @@ export async function fetchQuotaStatus(deviceId: string): Promise<QuotaInfo> {
   }
 
   return {
-    limit: 3,
-    remaining: 3,
+    limit: BUILD_FREE_MODE ? 999999 : 3,
+    remaining: BUILD_FREE_MODE ? 999999 : 3,
     isExceeded: false,
     isPro: false,
+    freeMode: BUILD_FREE_MODE,
   };
 }
 
@@ -327,13 +378,7 @@ export async function runIpCheck(
 
     if (res.status === 402 || res.status === 429) {
       const errData = await res.json().catch(() => ({}));
-      throw new QuotaExceededError(errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'), {
-        limit: errData.limit || 3,
-        remaining: 0,
-        isExceeded: true,
-        resetAt: errData.reset_at,
-        upgradeUrl: errData.upgrade_url,
-      });
+      throw buildQuotaExceededError(res, errData);
     }
 
     if (!res.ok) {
@@ -399,16 +444,7 @@ export async function runBatchIpCheck(
 
     if (res.status === 402 || res.status === 429) {
       const errData = await res.json().catch(() => ({}));
-      throw new QuotaExceededError(
-        errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'),
-        {
-          limit: errData.limit || 3,
-          remaining: 0,
-          isExceeded: true,
-          resetAt: errData.reset_at,
-          upgradeUrl: errData.upgrade_url,
-        }
-      );
+      throw buildQuotaExceededError(res, errData);
     }
 
     if (!res.ok) {
@@ -459,13 +495,7 @@ export async function runSourceFinder(
 
     if (res.status === 402 || res.status === 429) {
       const errData = await res.json().catch(() => ({}));
-      throw new QuotaExceededError(errData.message || (res.status === 429 ? 'IP request limit reached' : 'Daily free quota exceeded'), {
-        limit: errData.limit || 3,
-        remaining: 0,
-        isExceeded: true,
-        resetAt: errData.reset_at,
-        upgradeUrl: errData.upgrade_url,
-      });
+      throw buildQuotaExceededError(res, errData);
     }
 
     if (!res.ok) {
@@ -483,32 +513,18 @@ export async function runSourceFinder(
 }
 
 /**
- * Reset quota for local testing
+ * Reset quota for local development testing only.
  */
 export async function resetDevQuota(deviceId: string): Promise<boolean> {
+  if (!(import.meta.env && import.meta.env.DEV)) {
+    return false;
+  }
   const baseUrl = await getApiBaseUrl();
   try {
     const res = await safeFetch(`${baseUrl}/api/v1/reset-quota`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ device_id: deviceId }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * One-click test PRO activation for testing
- */
-export async function activateTestPro(deviceId: string): Promise<boolean> {
-  const baseUrl = await getApiBaseUrl();
-  try {
-    const res = await safeFetch(`${baseUrl}/api/v1/activate-pro`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device_id: deviceId, test_pass: 'dropguard-vip-test' }),
     });
     return res.ok;
   } catch {

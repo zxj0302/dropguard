@@ -56,9 +56,9 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
   const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const t = translations[lang];
 
-  // Auto-dismiss paywall when user upgrades to Pro or quota replenishes
+  // Auto-dismiss paywall when user upgrades to Pro, free mode is enabled, or quota replenishes
   useEffect(() => {
-    if (quota && (quota.isPro || quota.remaining > 0)) {
+    if (quota && (quota.isPro || quota.freeMode || quota.remaining > 0)) {
       setIsQuotaExceeded(false);
     }
   }, [quota]);
@@ -100,10 +100,14 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
     } catch (err: any) {
       if (seq !== requestSeq.current) return;
       if (err instanceof QuotaExceededError) {
-        setIsQuotaExceeded(true);
-        onQuotaUpdate(err.quotaInfo);
+        if (err.isRateLimited || err.status === 429) {
+          setError(err.message || t.global.rateLimitError);
+        } else {
+          setIsQuotaExceeded(true);
+          onQuotaUpdate(err.quotaInfo);
+        }
       } else {
-        setError(err?.message || 'Failed to estimate supply margins. Please try again.');
+        setError(err?.message || t.supplySourcing.sourcingFailed);
       }
     } finally {
       if (seq === requestSeq.current) {
@@ -292,7 +296,7 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
                 {fmt(result.profit_estimate.estimated_factory_cost_min)} - {fmt(result.profit_estimate.estimated_factory_cost_max)}
               </div>
               <p className="mt-0.5 text-[10px] text-slate-400">
-                ~18%-28% of Retail
+                {t.supplySourcing.exWorksRatio}
               </p>
             </div>
 
@@ -305,7 +309,7 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
               <div className="mt-2 text-base font-black text-emerald-400">
                 {fmt(result.dropship_insights.suggested_ad_spend_cap)}
               </div>
-              <p className="mt-0.5 text-[10px] text-slate-400">Max ROAS Threshold</p>
+              <p className="mt-0.5 text-[10px] text-slate-400">{t.supplySourcing.maxRoasThreshold}</p>
             </div>
           </div>
 
@@ -320,17 +324,17 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
 
             <div className="space-y-1.5 text-slate-400 text-[11px]">
               <div className="flex justify-between">
-                <span>Retail Price</span>
+                <span>{t.supplySourcing.retailPriceRow}</span>
                 <span className="font-mono text-slate-200">{fmt(result.profit_estimate.retail_price)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Est. International Packet ePacket/Air Shipping</span>
+                <span>{t.supplySourcing.estShippingRow}</span>
                 <span className="font-mono text-slate-200">
                   {fmt(result.profit_estimate.estimated_shipping_cost)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Typical Dispatch SLA</span>
+                <span>{t.supplySourcing.dispatchSlaRow}</span>
                 <span className="font-mono text-cyan-300">
                   {result.dropship_insights.typical_dispatch_time}
                 </span>
@@ -408,7 +412,7 @@ export const SupplySourcingTab: React.FC<SupplySourcingTabProps> = ({
                 </a>
               ) : (
                 <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/50 p-2.5 text-xs text-slate-400">
-                  <span className="text-[11px]">No image for visual search</span>
+                  <span className="text-[11px]">{t.supplySourcing.noImageVisual}</span>
                 </div>
               )}
             </div>

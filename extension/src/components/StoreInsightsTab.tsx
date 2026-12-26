@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutTemplate,
   Package,
@@ -15,65 +15,123 @@ import {
 } from 'lucide-react';
 import { scrapePublicCatalog, StoreCatalogSummary, parsePriceString } from '../services/shopifyScraper';
 import { runBatchIpCheck, BatchIpCheckResult, QuotaInfo, QuotaExceededError } from '../services/api';
+import { PaywallView } from './PaywallView';
 import { Language, translations } from '../i18n';
 
 interface StoreInsightsTabProps {
+  isOpen: boolean;
   onSelectProductForRadar: (productTitle: string, price?: number, imageUrl?: string, initialScanResult?: any) => void;
-  onSelectProductForSourcing: (productTitle: string, price?: number, imageUrl?: string) => void;
+  onSelectProductForSourcing: (productTitle: string, price?: number, imageUrl?: string, currency?: string) => void;
   isShopify?: boolean;
   lang?: Language;
   deviceId?: string;
   quota?: QuotaInfo;
+  upgradeUrl?: string;
   onQuotaUpdate?: (quota: QuotaInfo) => void;
 }
 
 export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
+  isOpen,
   onSelectProductForRadar,
   onSelectProductForSourcing,
   isShopify = true,
   lang = 'en',
   deviceId = '',
+  quota,
+  upgradeUrl,
   onQuotaUpdate,
 }) => {
-  const [loading, setLoading] = useState(isShopify);
+  const [loading, setLoading] = useState(false);
   const [catalog, setCatalog] = useState<StoreCatalogSummary | null>(null);
   const [batchScanning, setBatchScanning] = useState(false);
   const [batchResults, setBatchResults] = useState<BatchIpCheckResult['results']>({});
   const [scanSummary, setScanSummary] = useState<{ danger: number; warning: number; safe: number; total: number } | null>(null);
   const [filterMode, setFilterMode] = useState<'ALL' | 'DANGER' | 'WARNING' | 'SAFE'>('ALL');
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
+
+  const lastLoadedUrlRef = useRef<string | null>(null);
+  const isStaleRef = useRef(false);
+  const loadSeqRef = useRef(0);
 
   const t = translations[lang];
 
+  const getBatchResultForTitle = (
+    results: BatchIpCheckResult['results'],
+    title?: string
+  ) => {
+    if (!title) return undefined;
+    const trimmed = title.trim();
+    return results[title] || results[trimmed] || results[trimmed.slice(0, 500)];
+  };
+
+  // Auto-dismiss paywall when user upgrades to Pro, free mode is enabled, or quota replenishes
+  useEffect(() => {
+    if (quota && (quota.isPro || quota.freeMode || quota.remaining > 0)) {
+      setIsQuotaExceeded(false);
+    }
+  }, [quota]);
+
+  const clearDomBadges = () => {
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.dropguard-dom-badge').forEach((el) => el.remove());
+    }
+  };
+
   const loadData = async () => {
-    if (!isShopify) {
+    if (!isShopify || !isOpen) {
+      loadSeqRef.current++;
       setLoading(false);
       return;
     }
+    const seq = ++loadSeqRef.current;
+    const currentHref = typeof window !== 'undefined' ? window.location.href : '';
+    clearDomBadges();
     setLoading(true);
     setScanSummary(null);
     setBatchResults({});
     setBatchError(null);
+    setIsQuotaExceeded(false);
     try {
       const data = await scrapePublicCatalog();
+      if (seq !== loadSeqRef.current) return;
       setCatalog(data);
+      lastLoadedUrlRef.current = currentHref;
+      isStaleRef.current = false;
     } catch (err) {
+      if (seq !== loadSeqRef.current) return;
       console.error(err);
     } finally {
-      setLoading(false);
+      if (seq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (isShopify) {
-      loadData();
-    } else {
+    if (!isShopify) {
+      loadSeqRef.current++;
       setLoading(false);
+      return;
+    }
+
+    if (isOpen) {
+      const currentHref = typeof window !== 'undefined' ? window.location.href : '';
+      if (!lastLoadedUrlRef.current || lastLoadedUrlRef.current !== currentHref || isStaleRef.current) {
+        loadData();
+      }
+    } else {
+      loadSeqRef.current++;
     }
 
     const handleLocationChange = () => {
-      if (isShopify) {
+      clearDomBadges();
+      if (!isShopify) return;
+      if (isOpen) {
         loadData();
+      } else {
+        loadSeqRef.current++;
+        isStaleRef.current = true;
       }
     };
 
@@ -84,25 +142,33 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
       window.removeEventListener('locationchange', handleLocationChange);
       window.removeEventListener('popstate', handleLocationChange);
     };
-  }, [isShopify]);
+  }, [isOpen, isShopify]);
 
   // Clean up injected DOM badges on unmount
   useEffect(() => {
     return () => {
-      document.querySelectorAll('.dropguard-dom-badge').forEach((el) => el.remove());
+      loadSeqRef.current++;
+      clearDomBadges();
     };
   }, []);
 
   // One-click batch scan across current collection or store products (capped to first 30 for performance)
   const handleBatchScan = async () => {
     if (!catalog || catalog.newestProducts.length === 0 || batchScanning) return;
+    const titlesToScan = catalog.newestProducts
+      .slice(0, 30)
+      .map((p) => p.title.trim().slice(0, 500))
+      .filter(Boolean);
+    if (titlesToScan.length === 0) return;
+
+    const seq = loadSeqRef.current;
     setBatchScanning(true);
     setBatchError(null);
-
-    const titlesToScan = catalog.newestProducts.slice(0, 30).map((p) => p.title);
+    setIsQuotaExceeded(false);
 
     try {
       const res = await runBatchIpCheck(titlesToScan, deviceId);
+      if (seq !== loadSeqRef.current) return;
       setBatchResults(res.data.results);
       setScanSummary({
         danger: res.data.danger_count,
@@ -117,11 +183,16 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
       // Inject visual security badges on Shopify product cards in the DOM
       injectBadgesIntoDOM(res.data.results);
     } catch (err: any) {
+      if (seq !== loadSeqRef.current) return;
       if (err instanceof QuotaExceededError) {
-        setBatchError(t.paywall.headline);
-        if (onQuotaUpdate) onQuotaUpdate(err.quotaInfo);
+        if (err.isRateLimited || err.status === 429) {
+          setBatchError(err.message || t.global.rateLimitError);
+        } else {
+          setIsQuotaExceeded(true);
+          if (onQuotaUpdate) onQuotaUpdate(err.quotaInfo);
+        }
       } else {
-        setBatchError(err?.message || 'Batch scan failed. Please try again.');
+        setBatchError(err?.message || t.storeInsights.batchScanFailed);
       }
     } finally {
       setBatchScanning(false);
@@ -136,7 +207,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
       if (!catalog) return;
 
       catalog.newestProducts.forEach((prod) => {
-        const itemResult = results[prod.title] || results[prod.title?.trim()];
+        const itemResult = getBatchResultForTitle(results, prod.title);
         if (!itemResult) return;
 
         if (!prod.handle) return;
@@ -215,6 +286,21 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
     );
   }
 
+  if (isQuotaExceeded) {
+    return (
+      <PaywallView
+        deviceId={deviceId}
+        upgradeUrl={upgradeUrl}
+        resetAt={quota?.resetAt}
+        lang={lang}
+        onQuotaReset={() => {
+          setIsQuotaExceeded(false);
+          handleBatchScan();
+        }}
+      />
+    );
+  }
+
   if (loading) {
     return (
       <div className="space-y-4 py-6">
@@ -235,7 +321,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
   // Filter products based on active filter
   const displayedProducts = (catalog?.newestProducts || []).filter((prod) => {
     if (filterMode === 'ALL') return true;
-    const res = batchResults[prod.title] || batchResults[prod.title?.trim()];
+    const res = getBatchResultForTitle(batchResults, prod.title);
     if (!res) return false;
     if (filterMode === 'DANGER') return res.risk_level === 'DANGER';
     if (filterMode === 'WARNING') return res.risk_level === 'WARNING';
@@ -245,7 +331,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
 
   const handleOpenRadarForProduct = (prod: any) => {
     const numPrice = prod.rawPrice ?? parsePriceString(prod.price);
-    const res = batchResults[prod.title] || batchResults[prod.title?.trim()];
+    const res = getBatchResultForTitle(batchResults, prod.title);
     const initialScanResult = res
       ? {
           risk_level: res.risk_level,
@@ -275,7 +361,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
             <span>{t.storeInsights.themeDetected}</span>
           </div>
           <span className="mt-1.5 truncate text-xs font-bold text-slate-100" title={catalog?.themeName}>
-            {catalog?.themeName || 'Shopify Theme'}
+            {catalog?.themeName || t.storeInsights.defaultTheme}
           </span>
         </div>
 
@@ -285,7 +371,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
             <span>{t.storeInsights.catalogEstimate}</span>
           </div>
           <span className="mt-1.5 text-xs font-bold text-slate-100">
-            {catalog && catalog.estimatedCatalogSize >= 30 ? '~30+ Listed' : `~${catalog?.estimatedCatalogSize || 0} Listed`}
+            {t.storeInsights.listedCount(catalog?.estimatedCatalogSize || 0)}
           </span>
         </div>
 
@@ -311,7 +397,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
             <p className="mt-0.5 text-[10px] text-slate-400 truncate">
               {scanSummary
                 ? t.storeInsights.batchScanSummary(scanSummary.danger, scanSummary.safe, scanSummary.warning)
-                : '100,000+ USPTO & TRO Radar Clearance'}
+                : t.storeInsights.radarClearanceSubtitle}
             </p>
           </div>
 
@@ -328,7 +414,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
             ) : (
               <>
                 <ShieldAlert className="h-3.5 w-3.5" />
-                <span>{scanSummary ? 'Rescan' : 'Scan All'}</span>
+                <span>{scanSummary ? t.storeInsights.rescan : t.storeInsights.scanAll}</span>
               </>
             )}
           </button>
@@ -345,7 +431,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
         {scanSummary && (
           <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2 text-[10px]">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400">Filter:</span>
+              <span className="text-slate-400">{t.storeInsights.filterLabel}</span>
               <button
                 onClick={() => setFilterMode('ALL')}
                 className={`rounded px-1.5 py-0.5 font-semibold transition ${
@@ -407,7 +493,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
           </div>
           <button
             onClick={loadData}
-            title="Refresh Catalog Feed"
+            title={t.storeInsights.refreshCatalog}
             className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -421,7 +507,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
         ) : (
           <div className="max-h-[380px] space-y-2 overflow-y-auto pr-1 custom-scrollbar">
             {displayedProducts.slice(0, 30).map((prod) => {
-              const res = batchResults[prod.title] || batchResults[prod.title?.trim()];
+              const res = getBatchResultForTitle(batchResults, prod.title);
               const isDanger = res?.risk_level === 'DANGER';
               const isWarning = res?.risk_level === 'WARNING';
               const isSafe = res?.risk_level === 'SAFE';
@@ -485,7 +571,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
                         <button
                           onClick={() => handleOpenRadarForProduct(prod)}
                           className="flex items-center gap-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300 border border-rose-500/40 hover:bg-rose-500/30"
-                          title="Click to view detailed TRO lawsuit evidence in IP Radar"
+                          title={t.storeInsights.viewRiskEvidence}
                         >
                           <ShieldAlert className="h-2.5 w-2.5" />
                           <span>{res.top_term ? `🚨 ${res.top_term}` : t.storeInsights.badgeDanger}</span>
@@ -496,7 +582,7 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
                         <button
                           onClick={() => handleOpenRadarForProduct(prod)}
                           className="flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
-                          title="Click to view detailed TRO lawsuit evidence in IP Radar"
+                          title={t.storeInsights.viewRiskEvidence}
                         >
                           <AlertTriangle className="h-2.5 w-2.5" />
                           <span>{res.top_term ? `⚠️ ${res.top_term}` : t.storeInsights.badgeWarning}</span>
@@ -524,19 +610,19 @@ export const StoreInsightsTab: React.FC<StoreInsightsTabProps> = ({
                       }`}
                     >
                       <ShieldAlert className="h-3 w-3" />
-                      <span>Radar</span>
+                      <span>{t.storeInsights.radarBtn}</span>
                     </button>
 
                     <button
                       onClick={() => {
                         const numPrice = prod.rawPrice ?? parsePriceString(prod.price);
-                        onSelectProductForSourcing(prod.title, numPrice, prod.imageUrl);
+                        onSelectProductForSourcing(prod.title, numPrice, prod.imageUrl, catalog?.currency);
                       }}
                       title={t.storeInsights.checkSourcing}
                       className="flex h-7 items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 text-[10px] font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/25"
                     >
                       <ShoppingCart className="h-3 w-3" />
-                      <span>Supply</span>
+                      <span>{t.storeInsights.supplyBtn}</span>
                     </button>
                   </div>
                 </div>

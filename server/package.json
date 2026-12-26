@@ -8,6 +8,7 @@
     "dev": "NODE_ENV=development tsx watch src/index.ts",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
+    "types": "wrangler types",
     "build": "tsc",
     "start": "node dist/index.js"
   },

@@ -251,6 +251,8 @@ export const TRADEMARK_BLACKLIST: TrademarkEntry[] = [
     "aliases": [
       "Barbie Doll",
       "Ken Doll",
+      "Ken",
+      "Dreamhouse",
       "Barbiecore",
       "Mattel Barbie",
       "Barbie Logo",
@@ -2724,18 +2726,6 @@ export const TRADEMARK_BLACKLIST: TrademarkEntry[] = [
     "description": "Nocturnal owl silhouette logo."
   },
   {
-    "term": "Barbie",
-    "aliases": [
-      "Ken",
-      "Dreamhouse",
-      "Barbiecore"
-    ],
-    "owner": "Mattel, Inc.",
-    "category": "Character / Entertainment",
-    "lawsuitRisk": "EXTREME",
-    "description": "Mattel global brand."
-  },
-  {
     "term": "Hot Wheels",
     "aliases": [
       "Flame Logo",
@@ -3014,7 +3004,9 @@ export const TRADEMARK_BLACKLIST: TrademarkEntry[] = [
     "aliases": [
       "Wide Mouth Flex Cap",
       "TempShield",
-      "Smiling Face Hydro"
+      "Smiling Face Hydro",
+      "Hydro Flask Tumbler",
+      "All Around Travel Tumbler"
     ],
     "owner": "Helen of Troy Limited",
     "category": "Utility Patent",
@@ -7346,17 +7338,6 @@ export const TRADEMARK_BLACKLIST: TrademarkEntry[] = [
     "category": "Tech / Gadget",
     "lawsuitRisk": "HIGH",
     "description": "UV-C LED cap water purification technology."
-  },
-  {
-    "term": "Hydro Flask",
-    "aliases": [
-      "Hydro Flask Tumbler",
-      "All Around Travel Tumbler"
-    ],
-    "owner": "Helen of Troy Limited",
-    "category": "Utility Patent",
-    "lawsuitRisk": "HIGH",
-    "description": "Ergonomic tumbler with flexible straw lid."
   },
   {
     "term": "Simple Modern",
