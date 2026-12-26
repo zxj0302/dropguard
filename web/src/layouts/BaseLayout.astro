@@ -1,0 +1,227 @@
+---
+import '../styles/global.css';
+import Header from '@/components/astro/Header.astro';
+import Footer from '@/components/astro/Footer.astro';
+import {
+  DEFAULT_CLARITY_PROJECT_ID,
+  DEFAULT_GA4_MEASUREMENT_ID,
+  GOOGLE_SITE_VERIFICATION,
+  SITE_URL,
+  buildCwsUrl,
+} from '@/lib/constants';
+import { getNavLinks, SITE_COPY, type Lang } from '@/lib/i18n';
+import {
+  fitDescription,
+  fitTitle,
+  getCanonicalUrl,
+  getHreflangUrls,
+  serializeJsonLd,
+} from '@/lib/seo';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  mirrorPath?: string;
+  activeNav?: string;
+  jsonLd?: unknown;
+  noindex?: boolean;
+  hasReactIslands?: boolean;
+  showClosingCta?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  mirrorPath,
+  activeNav,
+  jsonLd,
+  noindex = false,
+  hasReactIslands = false,
+  showClosingCta = true,
+} = Astro.props;
+
+const fittedTitle = fitTitle(title);
+const fittedDescription = fitDescription(description);
+const isZh = lang === 'zh';
+const htmlLang = isZh ? 'zh-Hans' : 'en';
+const switchHref = isZh ? mirrorPath || '/' : mirrorPath || '/zh/';
+
+const canonicalUrl = canonicalPath ? getCanonicalUrl(canonicalPath) : null;
+const hreflangUrls = canonicalPath
+  ? getHreflangUrls(lang, canonicalPath, mirrorPath)
+  : null;
+const ogImageUrl = `${SITE_URL}/assets/og-image.png`;
+
+const procEnv = (
+  globalThis as { process?: { env?: Record<string, string | undefined> } }
+).process?.env;
+const ga4Id = (
+  import.meta.env.GA4_MEASUREMENT_ID ||
+  procEnv?.GA4_MEASUREMENT_ID ||
+  DEFAULT_GA4_MEASUREMENT_ID
+).trim();
+const clarityId = (
+  import.meta.env.CLARITY_PROJECT_ID ||
+  procEnv?.CLARITY_PROJECT_ID ||
+  DEFAULT_CLARITY_PROJECT_ID
+).trim();
+const publicApiBase = (
+  import.meta.env.PUBLIC_API_BASE ||
+  procEnv?.PUBLIC_API_BASE ||
+  ''
+).trim();
+
+const enableGa4 = Boolean(ga4Id && ga4Id.toLowerCase() !== 'off');
+const enableClarity = Boolean(clarityId && clarityId.toLowerCase() !== 'off');
+const showGoogleVerify = canonicalPath === '/';
+
+const mobileNavConfig = !hasReactIslands
+  ? {
+      lang,
+      activeNav,
+      navLinks: getNavLinks(lang),
+      switchHref,
+      switchLabel: SITE_COPY[lang].switchLabel,
+      cwsUrl: buildCwsUrl('header_cta', 'free_extension'),
+    }
+  : null;
+---
+
+<!DOCTYPE html>
+<html
+  lang={htmlLang}
+  data-api-base={publicApiBase ? publicApiBase : undefined}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fittedTitle}</title>
+    <meta name="description" content={fittedDescription} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {showGoogleVerify && (
+      <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
+    )}
+
+    <link rel="icon" type="image/png" href="/icon_128x128.png" />
+
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {hreflangUrls && (
+      <>
+        <link rel="alternate" hreflang="en" href={hreflangUrls.enUrl} />
+        <link rel="alternate" hreflang="zh-Hans" href={hreflangUrls.zhUrl} />
+        <link rel="alternate" hreflang="x-default" href={hreflangUrls.enUrl} />
+      </>
+    )}
+
+    {canonicalUrl && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="DropGuard" />
+        <meta property="og:title" content={fittedTitle} />
+        <meta property="og:description" content={fittedDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={fittedTitle} />
+        <meta name="twitter:description" content={fittedDescription} />
+        <meta name="twitter:image" content={ogImageUrl} />
+      </>
+    )}
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+    )}
+
+    {enableGa4 && (
+      <>
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
+        />
+        <script
+          is:inline
+          define:vars={{ ga4Id }}
+        >
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){window.dataLayer.push(arguments);}
+          window.gtag = window.gtag || gtag;
+          window.gtag('js', new Date());
+          window.gtag('config', ga4Id);
+        </script>
+      </>
+    )}
+
+    {enableClarity && (
+      <script is:inline define:vars={{ clarityId }}>
+        (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", clarityId);
+      </script>
+    )}
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-white text-[#111827] antialiased">
+    <Header
+      lang={lang}
+      activeNav={activeNav}
+      switchHref={switchHref}
+      hasReactIslands={hasReactIslands}
+    />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <Footer
+      lang={lang}
+      switchHref={switchHref}
+      showClosingCta={showClosingCta}
+    />
+
+    <!-- Delegated CWS click telemetry across all 442 pages -->
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('a[href*="chromewebstore.google.com"]') : null;
+        if (!el || typeof window.gtag !== 'function') return;
+        try {
+          var parsed = new URL(el.href);
+          window.gtag('event', 'cws_install_click', {
+            utm_medium: parsed.searchParams.get('utm_medium') || 'web',
+            utm_campaign: parsed.searchParams.get('utm_campaign') || 'free_extension',
+            page_path: window.location.pathname,
+            page_lang: document.documentElement.lang || 'en',
+          });
+        } catch (_) {}
+      });
+    </script>
+
+    {!hasReactIslands && mobileNavConfig && (
+      <>
+        <script
+          id="dg-mobile-nav-config"
+          type="application/json"
+          set:html={serializeJsonLd(mobileNavConfig)}
+        />
+        <script>
+          import { initMobileNavLazy } from '../lib/mobileNavLazy';
+          const cfgEl = document.getElementById('dg-mobile-nav-config');
+          if (cfgEl && cfgEl.textContent) {
+            try {
+              initMobileNavLazy(JSON.parse(cfgEl.textContent));
+            } catch {
+              // ignore malformed config
+            }
+          }
+        </script>
+      </>
+    )}
+  </body>
+</html>

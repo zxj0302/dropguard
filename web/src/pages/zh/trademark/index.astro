@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import BrandDirectoryFilter from '@/components/workbench/BrandDirectoryFilter';
+import {
+  EXTREME_BRANDS,
+  EXTREME_CATEGORIES,
+  slugifyTerm,
+} from '@/data/trademarks';
+import { buildBasicPageJsonLd } from '@/lib/seo';
+
+const lang = 'zh';
+const canonicalPath = '/zh/trademark/';
+const mirrorPath = '/trademark/';
+const title = 'EXTREME 级高危商标与 TRO 品牌索引 (200) | DropGuard';
+const description =
+  '浏览 DropGuard 已验证参考库收录的 200 个 EXTREME 级高危商标与关联别名，支持实时筛选与一键带入排查。';
+
+const breadcrumbs = [
+  { name: '首页', path: '/zh/' },
+  { name: '高危商标库', path: canonicalPath },
+];
+
+const jsonLd = buildBasicPageJsonLd({
+  lang,
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs,
+});
+
+const items = EXTREME_BRANDS.map((entry) => ({
+  slug: slugifyTerm(entry.term),
+  term: entry.term,
+  owner: entry.owner,
+  category: entry.category,
+  aliases: Array.isArray(entry.aliases) ? entry.aliases : [],
+})).filter((i) => Boolean(i.slug));
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="trademark"
+  jsonLd={jsonLd}
+  hasReactIslands={true}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <div class="max-w-3xl space-y-3">
+          <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+            EXTREME 级高危商标与 TRO 品牌索引（{items.length}）
+          </h1>
+          <p class="text-base text-[#52525B] leading-[1.65]">
+            以下品牌均严格取自 DropGuard 已验证高危参考数据库（EXTREME 级）。支持按类目或别名实时筛选，并一键跳转在线排查器测试商品标题。
+          </p>
+        </div>
+      </div>
+
+      <BrandDirectoryFilter
+        client:load
+        lang={lang}
+        items={items}
+        categories={EXTREME_CATEGORIES}
+      />
+    </div>
+  </section>
+</BaseLayout>

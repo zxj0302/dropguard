@@ -1,0 +1,127 @@
+---
+import MobileNavSheet from '@/components/workbench/MobileNavSheet';
+import { buildCwsUrl } from '@/lib/constants';
+import { getNavLinks, SITE_COPY, type Lang } from '@/lib/i18n';
+
+export interface Props {
+  lang: Lang;
+  activeNav?: string;
+  switchHref: string;
+  hasReactIslands?: boolean;
+}
+
+const {
+  lang,
+  activeNav,
+  switchHref,
+  hasReactIslands = false,
+} = Astro.props;
+
+const t = SITE_COPY[lang];
+const isZh = lang === 'zh';
+const navLinks = getNavLinks(lang);
+const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
+---
+
+<header class="sticky top-0 z-40 h-14 w-full border-b border-[#E5E7EB] bg-white/90 backdrop-blur-md">
+  <div class="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <!-- Brand -->
+    <a
+      href={isZh ? '/zh/' : '/'}
+      class="flex items-center gap-2.5 shrink-0 text-[#111827] hover:opacity-85 transition-opacity"
+    >
+      <img
+        src="/icon_128x128.png"
+        alt="DropGuard"
+        width="28"
+        height="28"
+        class="size-7 rounded-md"
+      />
+      <span class="text-base font-semibold tracking-tight text-[#111827]">
+        {t.brandName}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav
+      aria-label={isZh ? '主导航' : 'Primary navigation'}
+      class="hidden md:flex items-center gap-6"
+    >
+      {navLinks.map((item) => {
+        const isActive = activeNav === item.key;
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class={`text-sm font-medium transition-colors whitespace-nowrap ${
+              isActive
+                ? 'text-[#111827]'
+                : 'text-[#52525B] hover:text-[#111827]'
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <a
+        href={switchHref}
+        hreflang={isZh ? 'en' : 'zh-Hans'}
+        aria-label={t.switchAria}
+        class="hidden sm:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#E5E7EB] bg-white text-xs font-medium text-[#52525B] hover:text-[#111827] hover:bg-[#F5F5F7] transition-colors whitespace-nowrap"
+      >
+        {t.switchLabel}
+      </a>
+
+      <a
+        href={cwsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap"
+      >
+        {t.headerCta}
+      </a>
+
+      {hasReactIslands ? (
+        <MobileNavSheet
+          client:load
+          lang={lang}
+          activeNav={activeNav}
+          navLinks={navLinks}
+          switchHref={switchHref}
+          switchLabel={t.switchLabel}
+          cwsUrl={cwsUrl}
+        />
+      ) : (
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-label={t.mobileToggleAria}
+          aria-expanded="false"
+          aria-haspopup="dialog"
+          class="md:hidden inline-flex items-center justify-center rounded-lg min-h-[44px] min-w-[44px] text-[#111827] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  </div>
+</header>

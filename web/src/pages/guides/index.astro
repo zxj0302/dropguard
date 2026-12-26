@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import { CATEGORY_GUIDES, PLATFORM_GUIDES } from '@/data/guides';
+import { EXTREME_BRANDS } from '@/data/trademarks';
+import { buildBasicPageJsonLd } from '@/lib/seo';
+
+const lang = 'en';
+const canonicalPath = '/guides/';
+const mirrorPath = '/zh/guides/';
+const title = 'E-Commerce Category & Platform IP Guides | DropGuard';
+const description =
+  'Platform checklists for Amazon, Etsy, TikTok Shop, Shopify & 1688 plus 5 verified trademark category guides.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: canonicalPath },
+];
+
+const jsonLd = buildBasicPageJsonLd({
+  lang,
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="guides"
+  jsonLd={jsonLd}
+  hasReactIslands={false}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-12">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <div class="max-w-3xl space-y-3">
+          <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+            E-Commerce Category &amp; Platform IP Compliance Guides
+          </h1>
+          <p class="text-base text-[#52525B] leading-[1.65]">
+            Actionable pre-listing checklists for major cross-border marketplaces alongside category breakdowns backed strictly by verified DropGuard dataset entries.
+          </p>
+        </div>
+      </div>
+
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+          Cross-Border Platform Guides ({PLATFORM_GUIDES.length})
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {PLATFORM_GUIDES.map((g) => (
+            <a
+              href={`/guides/${g.slug}/`}
+              class="rounded-xl border border-[#E5E7EB] bg-white p-5 hover:border-[#111827]/30 transition-colors space-y-2"
+            >
+              <div class="text-xs font-medium text-[#2563EB]">
+                Platform Guide
+              </div>
+              <h3 class="text-base font-semibold text-[#111827]">
+                {g.titleEn}
+              </h3>
+              <p class="text-sm text-[#52525B] leading-relaxed">{g.descEn}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+          Verified Risk Category Guides ({CATEGORY_GUIDES.length})
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {CATEGORY_GUIDES.map((c) => {
+            const count = EXTREME_BRANDS.filter(
+              (e) => e.category === c.category
+            ).length;
+            return (
+              <a
+                href={`/guides/${c.slug}/`}
+                class="rounded-xl border border-[#E5E7EB] bg-white p-5 hover:border-[#111827]/30 transition-colors space-y-2"
+              >
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-[#047857]">{c.category}</span>
+                  <span class="text-[#52525B] tabular-nums">
+                    {count} EXTREME
+                  </span>
+                </div>
+                <h3 class="text-base font-semibold text-[#111827]">
+                  {c.titleEn}
+                </h3>
+                <p class="text-sm text-[#52525B] leading-relaxed">
+                  {c.descEn}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

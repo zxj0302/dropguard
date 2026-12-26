@@ -1,0 +1,29 @@
+---
+import type { FaqItem } from '@/lib/seo';
+
+export interface Props {
+  heading: string;
+  faqs: FaqItem[];
+}
+
+const { heading, faqs } = Astro.props;
+---
+
+<section class="space-y-4">
+  <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+    {heading}
+  </h2>
+
+  <dl class="rounded-xl border border-[#E5E7EB] bg-white divide-y divide-[#E5E7EB]">
+    {faqs.map((item) => (
+      <div class="p-5 space-y-2">
+        <dt class="text-sm sm:text-base font-semibold text-[#111827]">
+          {item.q}
+        </dt>
+        <dd class="text-sm text-[#52525B] leading-[1.65]">
+          {item.a}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

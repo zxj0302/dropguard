@@ -1,0 +1,189 @@
+---
+import { buildCwsUrl, SUPPORT_ISSUES_URL } from '@/lib/constants';
+import { SITE_COPY, type Lang } from '@/lib/i18n';
+
+export interface Props {
+  lang: Lang;
+  switchHref: string;
+  showClosingCta?: boolean;
+}
+
+const { lang, switchHref, showClosingCta = true } = Astro.props;
+
+const t = SITE_COPY[lang];
+const isZh = lang === 'zh';
+const cwsUrl = buildCwsUrl('footer_cta', 'free_extension');
+const home = t.home;
+---
+
+<footer class="border-t border-[#E5E7EB] bg-[#F5F5F7]">
+  {showClosingCta && (
+    <div class="border-b border-[#E5E7EB]">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
+            {home.closingHeading}
+          </h2>
+          <p class="text-sm sm:text-base text-[#52525B] leading-relaxed">
+            {home.closingSubtitle}
+          </p>
+        </div>
+        <div class="shrink-0">
+          <a
+            href={cwsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors"
+          >
+            {home.closingCta}
+          </a>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-12 space-y-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <!-- Brand column -->
+      <div class="space-y-3">
+        <a
+          href={isZh ? '/zh/' : '/'}
+          class="inline-flex items-center gap-2.5 text-[#111827]"
+        >
+          <img
+            src="/icon_128x128.png"
+            alt="DropGuard"
+            width="24"
+            height="24"
+            class="size-6 rounded-md"
+          />
+          <span class="text-sm font-semibold tracking-tight">{t.brandName}</span>
+        </a>
+        <p class="text-xs text-[#52525B] leading-relaxed max-w-xs">
+          {t.footerTagline}
+        </p>
+      </div>
+
+      <!-- Workbench tools -->
+      <div class="space-y-3">
+        <div class="text-xs font-semibold text-[#111827]">
+          {isZh ? '免费工具' : 'Tools'}
+        </div>
+        <ul class="space-y-2 text-xs text-[#52525B]">
+          <li>
+            <a
+              href={isZh ? '/zh/trademark-checker/' : '/trademark-checker/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.trademark}
+            </a>
+          </li>
+          <li>
+            <a
+              href={isZh ? '/zh/margin-calculator/' : '/margin-calculator/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.margin}
+            </a>
+          </li>
+          <li>
+            <a
+              href={cwsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.cws}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Reference Directory -->
+      <div class="space-y-3">
+        <div class="text-xs font-semibold text-[#111827]">
+          {isZh ? '合规参考库' : 'Compliance Library'}
+        </div>
+        <ul class="space-y-2 text-xs text-[#52525B]">
+          <li>
+            <a
+              href={isZh ? '/zh/trademark/' : '/trademark/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.brandIndex}
+            </a>
+          </li>
+          <li>
+            <a
+              href={isZh ? '/zh/guides/' : '/guides/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.guides}
+            </a>
+          </li>
+          <li>
+            <a
+              href={isZh ? '/zh/tro-law-firms/' : '/tro-law-firms/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.firms}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal & Support -->
+      <div class="space-y-3">
+        <div class="text-xs font-semibold text-[#111827]">
+          {isZh ? '法律与支持' : 'Legal & Support'}
+        </div>
+        <ul class="space-y-2 text-xs text-[#52525B]">
+          <li>
+            <a
+              href={isZh ? '/zh/privacy/' : '/privacy/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.privacy}
+            </a>
+          </li>
+          <li>
+            <a
+              href={isZh ? '/zh/terms/' : '/terms/'}
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.terms}
+            </a>
+          </li>
+          <li>
+            <a
+              href={SUPPORT_ISSUES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[#111827] transition-colors"
+            >
+              {t.footerLinks.support}
+            </a>
+          </li>
+          <li>
+            <a
+              href={switchHref}
+              hreflang={isZh ? 'en' : 'zh-Hans'}
+              class="text-[#2563EB] hover:underline font-medium"
+            >
+              {t.switchLabel}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Disclaimer + Copyright -->
+    <div class="border-t border-[#E5E7EB] pt-6 space-y-2 text-xs text-[#52525B] leading-relaxed">
+      <p>
+        <strong class="font-semibold text-[#111827]">{t.notLegalAdviceLabel}</strong>{' '}
+        {t.notLegalAdviceBody}
+      </p>
+      <p>© 2026 DropGuard · v1.0.7</p>
+    </div>
+  </div>
+</footer>

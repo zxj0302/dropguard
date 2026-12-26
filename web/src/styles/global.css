@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: "Inter", "SF Pro Display", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  /* Light Studio Core Tokens */
+  --canvas: #FFFFFF;
+  --surface: #F5F5F7;
+  --ink: #111827;
+  --studio-accent: #2563EB;
+
+  /* Semantic Risk Tokens (scoped to trademark scan results) */
+  --risk-danger-text: #DC2626;
+  --risk-danger-surface: #FEF2F2;
+  --risk-danger-border: #FECACA;
+  --risk-warning-text: #B45309;
+  --risk-warning-surface: #FFFBEB;
+  --risk-warning-border: #FDE68A;
+  --risk-safe-text: #047857;
+  --risk-safe-surface: #ECFDF5;
+  --risk-safe-border: #A7F3D0;
+
+  /* shadcn/ui Light Studio Variables */
+  --radius: 0.75rem;
+  --background: #FFFFFF;
+  --foreground: #111827;
+  --card: #FFFFFF;
+  --card-foreground: #111827;
+  --popover: #FFFFFF;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F5F7;
+  --secondary-foreground: #111827;
+  --muted: #F5F5F7;
+  --muted-foreground: #52525B;
+  --accent: #F5F5F7;
+  --accent-foreground: #111827;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #2563EB;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    @apply font-sans;
+  }
+  body {
+    @apply antialiased bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.cf-turnstile-slot:empty {
+  display: none;
+}

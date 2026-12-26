@@ -1,0 +1,46 @@
+---
+import { SITE_COPY, type Lang } from '@/lib/i18n';
+
+export interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = SITE_COPY[lang].home;
+---
+
+<section class="border-t border-[#E5E7EB] bg-[#F5F5F7] py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
+    <div class="max-w-2xl space-y-2.5">
+      <h2 class="text-[clamp(1.625rem,3vw,2.25rem)] font-semibold tracking-[-0.025em] leading-[1.15] text-[#111827]">
+        {home.libraryHeading}
+      </h2>
+      <p class="text-base text-[#52525B] leading-[1.65]">
+        {home.librarySubtitle}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {home.libraryCards.map((card) => (
+        <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <h3 class="text-base font-semibold text-[#111827]">
+              {card.title}
+            </h3>
+            <p class="text-sm text-[#52525B] leading-relaxed">
+              {card.body}
+            </p>
+          </div>
+          <div>
+            <a
+              href={card.href}
+              class="inline-flex items-center text-sm font-medium text-[#2563EB] hover:underline"
+            >
+              {card.cta}
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+---
+import { SITE_COPY, type Lang } from '@/lib/i18n';
+
+export interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = SITE_COPY[lang].home;
+---
+
+<section class="border-t border-[#E5E7EB] bg-white py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
+    <div class="max-w-2xl space-y-2.5">
+      <h2 class="text-[clamp(1.625rem,3vw,2.25rem)] font-semibold tracking-[-0.025em] leading-[1.15] text-[#111827]">
+        {home.comparisonHeading}
+      </h2>
+      <p class="text-base text-[#52525B] leading-[1.65]">
+        {home.comparisonSubtitle}
+      </p>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F5F5F7] border-b border-[#E5E7EB]">
+          <tr>
+            {home.comparisonHeaders.map((header) => (
+              <th
+                scope="col"
+                class="px-5 py-3.5 text-xs font-semibold text-[#111827] whitespace-nowrap"
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5E7EB]">
+          {home.comparisonRows.map((row) => (
+            <tr class="hover:bg-[#F5F5F7]/50 transition-colors">
+              <td class="px-5 py-4 font-medium text-[#111827] align-top">
+                {row[0]}
+              </td>
+              <td class="px-5 py-4 text-[#52525B] align-top">
+                {row[1]}
+              </td>
+              <td class="px-5 py-4 text-[#111827] align-top">
+                {row[2]}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
