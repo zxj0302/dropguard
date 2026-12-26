@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import { VERIFIED_LAW_FIRMS, getFirmMatches } from '@/data/lawFirms';
+import { buildBasicPageJsonLd } from '@/lib/seo';
+
+const lang = 'en';
+const canonicalPath = '/tro-law-firms/';
+const mirrorPath = '/zh/tro-law-firms/';
+const title = 'TRO Law Firms Reference Guide | DropGuard';
+const description =
+  'Verified TRO law-firm reference index covering GBC, Keith, AMS, and Sullivan based strictly on DropGuard’s dataset.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'TRO Law Firms', path: canonicalPath },
+];
+
+const jsonLd = buildBasicPageJsonLd({
+  lang,
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="firms"
+  jsonLd={jsonLd}
+  hasReactIslands={false}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-8">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <div class="space-y-3">
+          <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+            TRO Law Firms Reference Guide
+          </h1>
+          <p class="text-base text-[#52525B] leading-[1.65] max-w-[68ch]">
+            Each firm page below lists strictly the verified brands in DropGuard’s reference dataset (trademarkBlacklist.ts) whose notes cite that firm. This is a dataset reference rather than an exhaustive federal court docket.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        {VERIFIED_LAW_FIRMS.map((firm) => {
+          const matched = getFirmMatches(firm.queryToken);
+          return (
+            <a
+              href={`/tro-law-firms/${firm.slug}/`}
+              class="rounded-xl border border-[#E5E7EB] bg-white p-6 hover:border-[#111827]/30 transition-colors space-y-2.5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold text-[#111827]">
+                  {firm.nameEn}
+                </h2>
+                <span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F5F5F7] px-2.5 py-0.5 text-xs font-medium text-[#111827] tabular-nums">
+                  {matched.length} cited brands
+                </span>
+              </div>
+              <p class="text-sm text-[#52525B] leading-relaxed">
+                {firm.summaryEn}
+              </p>
+              <div class="text-xs text-[#52525B] pt-1">
+                {matched.map((m) => m.term).join(' · ')}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

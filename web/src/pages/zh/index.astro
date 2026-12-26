@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorkbenchTabs from '@/components/workbench/WorkbenchTabs';
+import FaqAccordion from '@/components/workbench/FaqAccordion';
+import HomeShowcase from '@/components/astro/HomeShowcase.astro';
+import ComparisonTable from '@/components/astro/ComparisonTable.astro';
+import ComplianceLibrary from '@/components/astro/ComplianceLibrary.astro';
+import { SITE_COPY } from '@/lib/i18n';
+import { buildHomeJsonLd } from '@/lib/seo';
+
+const lang = 'zh';
+const t = SITE_COPY[lang].home;
+const canonicalPath = '/zh/';
+const mirrorPath = '/';
+const procEnv = (
+  globalThis as { process?: { env?: Record<string, string | undefined> } }
+).process?.env;
+const turnstileSiteKey = (
+  import.meta.env.TURNSTILE_SITE_KEY ||
+  procEnv?.TURNSTILE_SITE_KEY ||
+  ''
+).trim();
+
+const jsonLd = buildHomeJsonLd({
+  lang,
+  title: t.metaTitle,
+  description: t.metaDesc,
+  canonicalPath,
+  faqs: t.faqs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.metaTitle}
+  description={t.metaDesc}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="home"
+  jsonLd={jsonLd}
+  hasReactIslands={true}
+>
+  <!-- Hero & Centered Workbench -->
+  <section class="bg-white pt-12 pb-16 sm:pt-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
+      <div class="mx-auto max-w-3xl text-center space-y-4">
+        <h1 class="text-[clamp(2.25rem,4.5vw,3.5rem)] font-semibold tracking-[-0.035em] leading-[1.08] text-[#111827]">
+          {t.heroTitle}
+        </h1>
+        <p class="mx-auto max-w-2xl text-base sm:text-lg text-[#52525B] leading-[1.65]">
+          {t.heroSubtitle}
+        </p>
+      </div>
+
+      <WorkbenchTabs client:load lang={lang} turnstileSiteKey={turnstileSiteKey} />
+
+      <!-- Minimal 4-stat summary row -->
+      <div class="mx-auto max-w-3xl grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-[#E5E7EB]">
+        {t.stats.map((stat) => (
+          <div class="pt-3 text-center sm:text-left">
+            <div class="text-sm sm:text-base font-semibold text-[#111827] tabular-nums">
+              {stat.value}
+            </div>
+            <div class="text-xs text-[#52525B] mt-0.5">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Showcase Band (#F5F5F7) -->
+  <HomeShowcase lang={lang} />
+
+  <!-- Comparison Band (#FFFFFF) -->
+  <ComparisonTable lang={lang} />
+
+  <!-- Compliance Reference Library (#F5F5F7) -->
+  <ComplianceLibrary lang={lang} />
+
+  <!-- FAQ Band (#FFFFFF) -->
+  <section class="border-t border-[#E5E7EB] bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 space-y-8">
+      <h2 class="text-[clamp(1.625rem,3vw,2.25rem)] font-semibold tracking-[-0.025em] leading-[1.15] text-[#111827]">
+        {t.faqHeading}
+      </h2>
+      <FaqAccordion client:load faqs={t.faqs} />
+    </div>
+  </section>
+</BaseLayout>

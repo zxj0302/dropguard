@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import { SITE_COPY } from '@/lib/i18n';
+import { buildBasicPageJsonLd } from '@/lib/seo';
+
+const lang = 'en';
+const t = SITE_COPY[lang].privacy;
+const canonicalPath = '/privacy/';
+const mirrorPath = '/zh/privacy/';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path: canonicalPath },
+];
+
+const jsonLd = buildBasicPageJsonLd({
+  lang,
+  title: t.metaTitle,
+  description: t.metaDesc,
+  canonicalPath,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.metaTitle}
+  description={t.metaDesc}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  jsonLd={jsonLd}
+  hasReactIslands={false}
+  showClosingCta={false}
+>
+  <article class="bg-white py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 space-y-8">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-semibold tracking-[-0.03em] text-[#111827]">
+          {t.heading}
+        </h1>
+        <p class="mt-2 text-xs text-[#52525B]">{t.updated}</p>
+      </div>
+
+      <div class="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+        {t.sections.map((sec) => (
+          <section class="py-6 space-y-2">
+            <h2 class="text-lg font-semibold text-[#111827]">{sec.title}</h2>
+            <p class="text-sm sm:text-base text-[#52525B] leading-[1.65] max-w-[68ch]">
+              {sec.body}
+            </p>
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

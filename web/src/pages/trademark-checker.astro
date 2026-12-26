@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import TrademarkChecker from '@/components/workbench/TrademarkChecker';
+import FaqAccordion from '@/components/workbench/FaqAccordion';
+import { SITE_COPY } from '@/lib/i18n';
+import { buildToolJsonLd } from '@/lib/seo';
+
+const lang = 'en';
+const t = SITE_COPY[lang].trademarkTool;
+const canonicalPath = '/trademark-checker/';
+const mirrorPath = '/zh/trademark-checker/';
+const procEnv = (
+  globalThis as { process?: { env?: Record<string, string | undefined> } }
+).process?.env;
+const turnstileSiteKey = (
+  import.meta.env.TURNSTILE_SITE_KEY ||
+  procEnv?.TURNSTILE_SITE_KEY ||
+  ''
+).trim();
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Trademark Checker', path: canonicalPath },
+];
+
+const jsonLd = buildToolJsonLd({
+  lang,
+  title: t.metaTitle,
+  description: t.metaDesc,
+  canonicalPath,
+  appName: t.cardTitle,
+  breadcrumbs,
+  faqs: t.faqs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.metaTitle}
+  description={t.metaDesc}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="trademark"
+  jsonLd={jsonLd}
+  hasReactIslands={true}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-8">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <div class="space-y-3">
+          <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+            {t.pageHeading}
+          </h1>
+          <p class="max-w-2xl text-base text-[#52525B] leading-[1.65]">
+            {t.pageSubtitle}
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+          <h2 class="text-base font-semibold text-[#111827]">{t.cardTitle}</h2>
+          <span class="text-xs text-[#52525B]">{t.cardSubtitle}</span>
+        </div>
+        <TrademarkChecker client:load lang={lang} turnstileSiteKey={turnstileSiteKey} />
+      </div>
+
+      <div class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-2">
+        <h2 class="text-lg font-semibold text-[#111827]">{t.explainHeading}</h2>
+        <p class="text-sm text-[#52525B] leading-[1.65]">{t.explainBody}</p>
+      </div>
+
+      <div class="space-y-4 pt-2">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+          {t.faqHeading}
+        </h2>
+        <FaqAccordion client:load faqs={t.faqs} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

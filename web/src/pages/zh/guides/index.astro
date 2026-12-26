@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import { CATEGORY_GUIDES, PLATFORM_GUIDES } from '@/data/guides';
+import { EXTREME_BRANDS } from '@/data/trademarks';
+import { buildBasicPageJsonLd } from '@/lib/seo';
+
+const lang = 'zh';
+const canonicalPath = '/zh/guides/';
+const mirrorPath = '/guides/';
+const title = '跨境电商类目与平台商标合规指南 | DropGuard';
+const description =
+  '涵盖 Amazon、Etsy、TikTok Shop、Shopify 与 1688 选品指南及 5 大高危类目合规排查解析。';
+
+const breadcrumbs = [
+  { name: '首页', path: '/zh/' },
+  { name: '合规指南', path: canonicalPath },
+];
+
+const jsonLd = buildBasicPageJsonLd({
+  lang,
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  activeNav="guides"
+  jsonLd={jsonLd}
+  hasReactIslands={false}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-12">
+      <div>
+        <BreadcrumbNav items={breadcrumbs} />
+        <div class="max-w-3xl space-y-3">
+          <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+            多平台跨境电商商标与选品合规指南
+          </h1>
+          <p class="text-base text-[#52525B] leading-[1.65]">
+            结合 DropGuard 已验证商标库与语境消歧规则，整理四大跨境渠道自查清单与五大高危商品类目参考。
+          </p>
+        </div>
+      </div>
+
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+          跨境电商平台自查指南（{PLATFORM_GUIDES.length} 篇）
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {PLATFORM_GUIDES.map((g) => (
+            <a
+              href={`/zh/guides/${g.slug}/`}
+              class="rounded-xl border border-[#E5E7EB] bg-white p-5 hover:border-[#111827]/30 transition-colors space-y-2"
+            >
+              <div class="text-xs font-medium text-[#2563EB]">
+                平台合规指南
+              </div>
+              <h3 class="text-base font-semibold text-[#111827]">
+                {g.titleZh}
+              </h3>
+              <p class="text-sm text-[#52525B] leading-relaxed">{g.descZh}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
+          高危类目风控指南（{CATEGORY_GUIDES.length} 大类）
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {CATEGORY_GUIDES.map((c) => {
+            const count = EXTREME_BRANDS.filter(
+              (e) => e.category === c.category
+            ).length;
+            return (
+              <a
+                href={`/zh/guides/${c.slug}/`}
+                class="rounded-xl border border-[#E5E7EB] bg-white p-5 hover:border-[#111827]/30 transition-colors space-y-2"
+              >
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-[#047857]">{c.category}</span>
+                  <span class="text-[#52525B] tabular-nums">
+                    {count} EXTREME
+                  </span>
+                </div>
+                <h3 class="text-base font-semibold text-[#111827]">
+                  {c.titleZh}
+                </h3>
+                <p class="text-sm text-[#52525B] leading-relaxed">
+                  {c.descZh}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
