@@ -306,7 +306,7 @@ async function main(argv = process.argv.slice(2)) {
   console.log('✨ 成功获取临时访问令牌 Access Token');
 
   const manifestPath = path.join(__dirname, '..', 'extension', 'manifest.json');
-  const manifestVer = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version : '1.0.6';
+  const manifestVer = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version : '1.0.7';
   const defaultZip = path.join(__dirname, '..', `dropguard-extension-v${manifestVer}.zip`);
 
   if (parsed.command === 'status') {

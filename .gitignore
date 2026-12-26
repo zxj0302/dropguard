@@ -42,5 +42,6 @@ Thumbs.db
 .idea/
 
 .cws_credentials.json
+.seopipe/
 store_assets/_tmp_audio/
 store_assets/**/*.webm

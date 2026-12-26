@@ -1030,8 +1030,31 @@
     updateCalculation();
   }
 
+  function initAnalyticsTracking() {
+    if (typeof document === 'undefined' || !document.addEventListener) return;
+    document.addEventListener('click', function (evt) {
+      var target = evt.target && typeof evt.target.closest === 'function' ? evt.target.closest('a[href]') : null;
+      if (!target) return;
+      var href = target.getAttribute('href') || '';
+      if (href.indexOf('chromewebstore.google.com') !== -1 && typeof window.gtag === 'function') {
+        try {
+          var parsed = new URL(href, window.location.origin);
+          window.gtag('event', 'cws_install_click', {
+            utm_medium: parsed.searchParams.get('utm_medium') || 'web',
+            utm_campaign: parsed.searchParams.get('utm_campaign') || 'free_extension',
+            page_path: window.location.pathname,
+            page_lang: isZhLang() ? 'zh' : 'en'
+          });
+        } catch (_err) {
+          // ignore analytics errors
+        }
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initMobileNav();
+    initAnalyticsTracking();
     initTrademarkChecker();
     initMarginCalculator();
   });

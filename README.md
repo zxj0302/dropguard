@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm">
-    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.6-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store" />
+    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.7-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store" />
   </a>
   <a href="https://dropguard.pages.dev/">
     <img src="https://img.shields.io/badge/Website-dropguard.pages.dev-blue?logo=cloudflare&logoColor=white" alt="Official Website" />

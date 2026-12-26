@@ -1,6 +1,6 @@
 {
   "name": "dropguard-extension",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "DropGuard: Shopify & Ad Competitor Spy + IP Radar - Chrome Extension",
   "private": true,
   "type": "module",

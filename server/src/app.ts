@@ -358,7 +358,7 @@ app.get('/health', (c) => {
   return c.json({
     status: 'ok',
     service: 'DropGuard Radar Server',
-    version: '1.0.6',
+    version: '1.0.7',
     platform: (c.env as any)?.DROP_GUARD_KV ? 'cloudflare-workers' : 'node',
     free_mode: isFreeMode(c),
     stripe_configured: Boolean(stripeKey),

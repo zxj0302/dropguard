@@ -131,13 +131,13 @@ DropGuard 界面完全运行在独立的 Shadow DOM 容器中，不干扰原网�
 ```bash
 npm run package
 ```
-*将在根目录生成经过 Vite 优化、包含最新多语言描述的 `dropguard-extension-v1.0.6.zip`。*
+*将在根目录生成经过 Vite 优化、包含最新多语言描述的 `dropguard-extension-v1.0.7.zip`。*
 
 ### 步骤 2：上传扩展包至 Chrome Web Store 草稿区
 ```bash
 npm run cws:upload
 ```
-*自动通过 OAuth2 连接 Google API，将 `dropguard-extension-v1.0.6.zip` 上传至 Extension ID `beonhmmcnpplhahoicndfabcimbbmjkm`。*
+*自动通过 OAuth2 连接 Google API，将 `dropguard-extension-v1.0.7.zip` 上传至 Extension ID `beonhmmcnpplhahoicndfabcimbbmjkm`。*
 
 ### 步骤 3：正式提交 Google 官方审核
 ```bash

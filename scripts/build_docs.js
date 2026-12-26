@@ -25,6 +25,8 @@ const LAST_MOD = '2026-12-26';
 
 const TURNSTILE_SITE_KEY = (process.env.TURNSTILE_SITE_KEY || '').trim();
 const INDEXNOW_KEY = (process.env.INDEXNOW_KEY || '').trim();
+const GA4_MEASUREMENT_ID = (process.env.GA4_MEASUREMENT_ID || 'G-MZ74LXKWBL').trim();
+const CLARITY_PROJECT_ID = (process.env.CLARITY_PROJECT_ID || 'zz7ofqlgsc').trim();
 
 const SUPPORTED_CURRENCIES = [
   ['USD', 'USD ($)'],
@@ -848,6 +850,17 @@ function renderLayout({
       ? `\n  <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}">\n  <link rel="alternate" hreflang="zh-Hans" href="${escapeHtml(zhUrl)}">\n  <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}">`
       : '';
 
+  const analyticsHeadHtml = [
+    GA4_MEASUREMENT_ID && GA4_MEASUREMENT_ID !== 'off'
+      ? `  <script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_MEASUREMENT_ID)}"></script>\n  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(GA4_MEASUREMENT_ID)});</script>`
+      : '',
+    CLARITY_PROJECT_ID && CLARITY_PROJECT_ID !== 'off'
+      ? `  <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(CLARITY_PROJECT_ID)});</script>`
+      : ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   return `<!DOCTYPE html>
 <html lang="${isZh ? 'zh-Hans' : 'en'}" class="scroll-smooth">
 <head>
@@ -857,6 +870,7 @@ function renderLayout({
   <meta name="description" content="${escapeHtml(safeDesc)}">
   ${includeCanonical ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : ''}${hreflangHtml}
   ${extraHead}
+${analyticsHeadHtml}
   <meta property="og:site_name" content="DropGuard">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(safeTitle)}">
@@ -1044,7 +1058,7 @@ function buildHomePage(lang = 'en') {
         description: 'Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.',
         operatingSystem: 'Chrome, Web',
         applicationCategory: 'BusinessApplication',
-        softwareVersion: '1.0.6',
+        softwareVersion: '1.0.7',
         url: CWS_BASE_URL,
         offers: {
           '@type': 'Offer',
@@ -1159,7 +1173,7 @@ function buildHomePage(lang = 'en') {
             <tr class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/70">
               <th class="py-3.5 px-4 font-semibold">核心能力</th>
               <th class="py-3.5 px-4 font-semibold">免费网页端</th>
-              <th class="py-3.5 px-4 font-semibold text-brand-400">免费 Chrome 扩展 (v1.0.6)</th>
+              <th class="py-3.5 px-4 font-semibold text-brand-400">免费 Chrome 扩展 (v1.0.7)</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/80 text-slate-300">
@@ -1296,7 +1310,7 @@ function buildHomePage(lang = 'en') {
             <tr class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/70">
               <th class="py-3.5 px-4 font-semibold">Capability</th>
               <th class="py-3.5 px-4 font-semibold">Free Web Workbench</th>
-              <th class="py-3.5 px-4 font-semibold text-brand-400">Free Chrome Extension (v1.0.6)</th>
+              <th class="py-3.5 px-4 font-semibold text-brand-400">Free Chrome Extension (v1.0.7)</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/80 text-slate-300">
@@ -1330,7 +1344,7 @@ function buildHomePage(lang = 'en') {
         <div class="max-w-2xl mb-8">
           <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Inside the DropGuard Chrome Extension</h2>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Real extension views captured from v1.0.6 showing Pre-Listing Legal IP Radar, Shopify Store Insights, and 1688 Supply Sourcing.
+            Real extension views captured from v1.0.7 showing Pre-Listing Legal IP Radar, Shopify Store Insights, and 1688 Supply Sourcing.
           </p>
         </div>
 
@@ -1860,8 +1874,8 @@ function buildPrivacyPage(lang = 'en') {
             <p>由于独立站使用自定义域名，扩展内容脚本声明 <code>&lt;all_urls&gt;</code> 仅用于识别当前标签页是否为 Shopify 店铺；网络请求主机权限严格限定于 <code>${API_ORIGIN}/*</code>。仅当您在 Shopify 页面打开抽屉面板时才会读取公开商品列表（<code>/products.json</code>）。</p>
           </section>
           <section class="space-y-2">
-            <h2 class="text-lg font-bold text-white">3. 不出售个人数据</h2>
-            <p>DropGuard 不出售用户数据、不植入第三方广告追踪，也不记录非 Shopify 网页的浏览历史。</p>
+            <h2 class="text-lg font-bold text-white">3. 网站分析与数据承诺</h2>
+            <p>DropGuard 官方网站（<code>${SITE_ORIGIN}</code>）接入 Google Analytics 4 与 Microsoft Clarity，用于统计匿名访问量、页面性能与功能使用趋势；Chrome 浏览器扩展本身不加载任何第三方统计或广告追踪脚本，也不出售个人数据或记录非 Shopify 网页的浏览历史。</p>
           </section>
           <section class="space-y-2">
             <h2 class="text-lg font-bold text-white">4. 联系与反馈</h2>
@@ -1897,9 +1911,9 @@ function buildPrivacyPage(lang = 'en') {
           </section>
 
           <section class="space-y-2">
-            <h2 class="text-lg font-bold text-white">3. No Sale of Data or Browsing History Logs</h2>
+            <h2 class="text-lg font-bold text-white">3. Website Analytics &amp; No Sale of Personal Data</h2>
             <p>
-              DropGuard does not sell personal data, inject third-party ad trackers, or log non-Shopify browsing history. If paid plans are enabled in a future release, checkout and billing are handled directly by Stripe.
+              The DropGuard website (<code>${SITE_ORIGIN}</code>) uses Google Analytics 4 and Microsoft Clarity for aggregate traffic, usability, and performance analytics. The Chrome extension itself loads zero third-party analytics or ad trackers, and DropGuard never sells personal data or logs non-Shopify browsing history. If paid plans are enabled in a future release, checkout and billing are handled directly by Stripe.
             </p>
           </section>
 
@@ -3183,7 +3197,7 @@ function buildLlmsTxt(extremeEntries) {
   const featured = extremeEntries.slice(0, 12);
   return `# DropGuard
 
-> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.6, bilingual EN / zh-Hans).
+> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.7, bilingual EN / zh-Hans).
 
 DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation, and models 1688 ex-works manufacturing costs (18%-28% of retail) and break-even Meta/TikTok CPA caps (65% of gross profit) across 19 currencies. The free Chrome Extension also includes 1-click Shopify Store Spy and 30+ catalog batch scanning as free bonuses.
 
