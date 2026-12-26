@@ -33,6 +33,8 @@ const description = `查看 ${entry.term}（${entry.owner}）商标侵权风险�
 const checkerHref = `/zh/trademark-checker/?q=${encodeURIComponent(entry.term)}`;
 const cwsUrl = buildCwsUrl('pseo_brand_zh', `brand_${slug}`);
 const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+const visibleAliases = aliases.slice(0, 12);
+const extraAliases = aliases.slice(12);
 const related = getSameCategoryPeers(entry, 6);
 const faqs = getBrandFaqs(entry, lang);
 
@@ -63,7 +65,7 @@ const jsonLd = buildBrandDetailJsonLd({
   hasReactIslands={false}
 >
   <article class="bg-white py-10 sm:py-14">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 space-y-8">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
       <div>
         <BreadcrumbNav items={breadcrumbs} />
         <div class="flex flex-wrap items-center gap-3">
@@ -76,96 +78,136 @@ const jsonLd = buildBrandDetailJsonLd({
         </div>
       </div>
 
-      <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-5 border-b border-[#E5E7EB]">
-          <div>
-            <div class="text-xs font-medium text-[#52525B]">商标权利人</div>
-            <div class="mt-1 text-sm font-semibold text-[#111827]">
-              {entry.owner}
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 space-y-8">
+          <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-5 border-b border-[#E5E7EB]">
+              <div>
+                <div class="text-xs font-medium text-[#52525B]">商标权利人</div>
+                <div class="mt-1 text-sm font-semibold text-[#111827]">
+                  {entry.owner}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-[#52525B]">所属类目</div>
+                <div class="mt-1 text-sm font-semibold text-[#111827]">
+                  {entry.category}
+                </div>
+              </div>
             </div>
-          </div>
-          <div>
-            <div class="text-xs font-medium text-[#52525B]">所属类目</div>
-            <div class="mt-1 text-sm font-semibold text-[#111827]">
-              {entry.category}
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-medium text-[#52525B]">已验证词库说明</div>
+              <p class="text-sm sm:text-base text-[#111827] leading-[1.65] max-w-[68ch]">
+                {entry.description}
+              </p>
             </div>
+
+            {aliases.length > 0 && (
+              <div class="space-y-3 pt-1">
+                <div class="text-xs font-medium text-[#52525B]">
+                  监测别名与关联词条（{aliases.length}）
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  {visibleAliases.map((alias) => (
+                    <a
+                      href={`/zh/trademark-checker/?q=${encodeURIComponent(alias)}`}
+                      class="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#F5F5F7] px-2.5 py-1 text-xs font-medium text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                    >
+                      {alias}
+                    </a>
+                  ))}
+                </div>
+
+                {extraAliases.length > 0 && (
+                  <details class="group pt-1">
+                    <summary class="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:underline cursor-pointer select-none list-none">
+                      <span class="group-open:hidden">
+                        展开全部 {aliases.length} 个监测别名（另有 {extraAliases.length} 个）
+                      </span>
+                      <span class="hidden group-open:inline">
+                        收起部分别名
+                      </span>
+                    </summary>
+                    <div class="flex flex-wrap gap-2 pt-3">
+                      {extraAliases.map((alias) => (
+                        <a
+                          href={`/zh/trademark-checker/?q=${encodeURIComponent(alias)}`}
+                          class="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#F5F5F7] px-2.5 py-1 text-xs font-medium text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                        >
+                          {alias}
+                        </a>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+            )}
           </div>
+
+          {related.length > 0 && (
+            <section class="space-y-4">
+              <h2 class="text-xl font-semibold tracking-[-0.02em] text-[#111827]">
+                同类目高危词条（{entry.category}）
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {related.map((rel) => (
+                  <a
+                    href={`/zh/trademark/${rel.slug}/`}
+                    class="rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-[#111827]/30 transition-colors space-y-1.5"
+                  >
+                    <div class="font-semibold text-sm text-[#111827]">
+                      {rel.term}
+                    </div>
+                    <div class="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
+                      {rel.owner}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <StaticFaqList heading="常见问题" faqs={faqs} />
         </div>
 
-        <div class="space-y-1.5">
-          <div class="text-xs font-medium text-[#52525B]">已验证词库说明</div>
-          <p class="text-sm sm:text-base text-[#111827] leading-[1.65] max-w-[68ch]">
-            {entry.description}
-          </p>
-        </div>
-
-        {aliases.length > 0 && (
-          <div class="space-y-2">
-            <div class="text-xs font-medium text-[#52525B]">
-              监测别名与关联词条（{aliases.length}）
+        <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div class="rounded-2xl border border-[#E5E7EB] bg-[#F5F5F7] p-5 space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold text-[#111827]">
+                上架前在线排查
+              </h2>
+              <p class="text-xs text-[#52525B] leading-relaxed">
+                免费对照 10 万+ USPTO 与 TRO 记录核验商品标题和模糊变体拼写。
+              </p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              {aliases.map((alias) => (
-                <a
-                  href={`/zh/trademark-checker/?q=${encodeURIComponent(alias)}`}
-                  class="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#F5F5F7] px-2.5 py-1 text-xs font-medium text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
-                >
-                  {alias}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
 
-        <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <a
-            href={checkerHref}
-            class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors"
-          >
-            立即排查「{entry.term}」标题风险
-          </a>
-          <a
-            href={cwsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-sm font-medium text-[#111827] transition-colors"
-          >
-            免费安装 Chrome 扩展批量扫店
-          </a>
-        </div>
-
-        <p class="text-xs text-[#52525B] pt-4 border-t border-[#E5E7EB] leading-relaxed">
-          <strong class="font-semibold text-[#111827]">
-            非法律意见（Not Legal Advice）：
-          </strong>
-          本页面仅展示 DropGuard 参考数据库收录的品牌元数据，不构成正式法律意见或法院诉讼记录。
-        </p>
-      </div>
-
-      {related.length > 0 && (
-        <section class="space-y-4">
-          <h2 class="text-xl font-semibold tracking-[-0.02em] text-[#111827]">
-            同类目高危词条（{entry.category}）
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {related.map((rel) => (
+            <div class="flex flex-col gap-2.5">
               <a
-                href={`/zh/trademark/${rel.slug}/`}
-                class="rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-[#111827]/30 transition-colors"
+                href={checkerHref}
+                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors text-center"
               >
-                <div class="font-semibold text-sm text-[#111827]">
-                  {rel.term}
-                </div>
-                <div class="text-xs text-[#52525B] truncate mt-0.5">
-                  {rel.owner}
-                </div>
+                立即排查「{entry.term}」标题风险
               </a>
-            ))}
-          </div>
-        </section>
-      )}
+              <a
+                href={cwsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#FAFAFA] text-sm font-medium text-[#111827] transition-colors text-center"
+              >
+                免费安装 Chrome 扩展批量扫店
+              </a>
+            </div>
 
-      <StaticFaqList heading="常见问题" faqs={faqs} />
+            <p class="text-xs text-[#52525B] pt-3 border-t border-[#E5E7EB] leading-relaxed">
+              <strong class="font-semibold text-[#111827]">
+                非法律意见（Not Legal Advice）：
+              </strong>
+              本页面仅展示 DropGuard 参考数据库收录的品牌元数据，不构成正式法律意见或法院诉讼记录。
+            </p>
+          </div>
+        </aside>
+      </div>
     </div>
   </article>
 </BaseLayout>

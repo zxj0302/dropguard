@@ -71,6 +71,40 @@ type UiState =
   | { kind: 'turnstile_retry'; message: string }
   | { kind: 'error'; heading: string; message: string };
 
+function formatLawsuitRiskLabel(risk: string | undefined, isZh: boolean): string {
+  const key = (risk || '').toUpperCase();
+  if (key === 'EXTREME') return isZh ? '极高危' : 'Extreme';
+  if (key === 'HIGH') return isZh ? '高危' : 'High';
+  if (key === 'MEDIUM') return isZh ? '中危' : 'Medium';
+  if (key === 'LOW') return isZh ? '低危' : 'Low';
+  return isZh ? '命中' : 'Match';
+}
+
+function formatMatchTypeLabel(matchType: string | undefined, isZh: boolean): string {
+  const key = (matchType || '').toUpperCase();
+  if (!key) return '';
+  if (key === 'EXACT' || key === 'EXACT_MATCH') {
+    return isZh ? '精确命中' : 'Exact match';
+  }
+  if (key === 'FUZZY_VARIATION' || key === 'FUZZY') {
+    return isZh ? '模糊变体' : 'Fuzzy spelling';
+  }
+  if (key === 'PHONETIC_OR_ALIAS' || key === 'ALIAS') {
+    return isZh ? '别名或谐音' : 'Alias / phonetic';
+  }
+  if (key === 'CONTEXTUAL' || key === 'CONTEXT_MATCH') {
+    return isZh ? '语境命中' : 'Context match';
+  }
+  if (key === 'EVASION_DECODED' || key === 'ANTI_EVASION') {
+    return isZh ? '防绕过还原' : 'Obfuscation decoded';
+  }
+  return key
+    .toLowerCase()
+    .split('_')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+}
+
 export default function TrademarkChecker({
   lang,
   turnstileSiteKey = '',
@@ -560,13 +594,25 @@ export default function TrademarkChecker({
                             )}
                           </TableCell>
                           <TableCell className="align-top py-3">
-                            <Badge
-                              variant="outline"
-                              className="border-[#E5E7EB] bg-[#F5F5F7] text-[#111827] text-[11px] font-medium"
-                            >
-                              {item.lawsuit_risk || 'MATCH'}
-                              {item.match_type ? ` · ${item.match_type}` : ''}
-                            </Badge>
+                            <div className="flex flex-col items-start gap-1">
+                              <Badge
+                                variant="outline"
+                                className={`text-[11px] font-medium ${
+                                  (item.lawsuit_risk || '').toUpperCase() === 'EXTREME'
+                                    ? 'border-[var(--risk-danger-border)] bg-[var(--risk-danger-surface)] text-[var(--risk-danger-text)]'
+                                    : (item.lawsuit_risk || '').toUpperCase() === 'HIGH'
+                                      ? 'border-[var(--risk-warning-border)] bg-[var(--risk-warning-surface)] text-[var(--risk-warning-text)]'
+                                      : 'border-[#E5E7EB] bg-[#F5F5F7] text-[#111827]'
+                                }`}
+                              >
+                                {formatLawsuitRiskLabel(item.lawsuit_risk, isZh)}
+                              </Badge>
+                              {item.match_type && (
+                                <span className="text-xs text-[#52525B]">
+                                  {formatMatchTypeLabel(item.match_type, isZh)}
+                                </span>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell className="align-top py-3 text-right font-semibold text-[#111827] tabular-nums">
                             {simPct}
@@ -591,12 +637,13 @@ export default function TrademarkChecker({
                   <div>
                     <Button
                       asChild
-                      className="h-10 px-4 bg-[#111827] hover:bg-[#1F2937] text-white text-xs sm:text-sm font-medium"
+                      className="h-10 px-4 bg-[#111827] hover:bg-[#1F2937] text-white text-xs sm:text-sm font-medium no-underline hover:no-underline"
                     >
                       <a
                         href={buildCwsUrl('trademark_result_danger', 'danger_escalation')}
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="no-underline! hover:no-underline! text-white! hover:text-white!"
                       >
                         {t.dangerCtaButton}
                         <ExternalLink className="size-3.5" />

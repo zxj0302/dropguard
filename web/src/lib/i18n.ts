@@ -33,7 +33,7 @@ export const SITE_COPY = {
     brandName: 'DropGuard',
     switchLabel: '中文',
     switchAria: 'Switch language to Simplified Chinese',
-    headerCta: 'Add to Chrome — Free',
+    headerCta: 'Add to Chrome (Free)',
     mobileToggleAria: 'Toggle navigation menu',
     mobileBrandIndex: 'TRO Brand Index',
     mobilePrivacy: 'Privacy Policy',
@@ -61,7 +61,7 @@ export const SITE_COPY = {
         'Free trademark & TRO infringement checker for Amazon, Etsy, TikTok Shop & Shopify sellers, plus 1688 margin & CPA tools.',
       heroTitle: 'Screen trademark risk before you list.',
       heroSubtitle:
-        'Check 100,000+ USPTO & TRO records and model 1688 margins in seconds — free, no account required.',
+        'Check 100,000+ USPTO & TRO records and model 1688 margins in seconds. Free to use, no account required.',
       tabTrademark: 'Trademark & TRO Checker',
       tabMargin: '1688 Margin & CPA Calculator',
       stats: [
@@ -77,31 +77,63 @@ export const SITE_COPY = {
         {
           title: 'Legal IP Radar',
           body: 'Scores product titles from 0 to 100 against 100,000+ USPTO & TRO records with contextual disambiguation and fuzzy variant matching.',
+          highlights: [
+            'Catches single-letter typos, transpositions, and evasion variants',
+            'Contextual filtering keeps everyday phrases like Apple Cider safe',
+            'Surfaces rights holder, product category, and threat score',
+          ],
+          actionLabel: 'Open Trademark Checker',
+          actionHref: '/trademark-checker/',
+          isExternal: false,
           img: '/assets/ext-radar-en.png',
           alt: 'DropGuard v1.0.7 Legal IP Radar extension preview showing threat score and matched trademark owner',
         },
         {
           title: '1688 Supply Sourcing & Margin',
           body: 'Calculates 18%–28% ex-works factory cost brackets, packet shipping, gross profit margin, and 65% break-even CPA limits across 19 currencies.',
+          highlights: [
+            'Normalizes 19 store currencies to USD before cost & shipping floors',
+            'Estimates 18%–28% factory cost plus $1.80–$4.80 packet air shipping',
+            'One-click deep links to 1688, AliExpress, Taobao, and Google Lens',
+          ],
+          actionLabel: 'Open 1688 Margin Calculator',
+          actionHref: '/margin-calculator/',
+          isExternal: false,
           img: '/assets/ext-sourcing-en.png',
           alt: 'DropGuard v1.0.7 1688 Supply Sourcing preview showing factory cost and break-even CPA',
         },
         {
           title: 'Bonus: Shopify Store Insights',
           body: 'Identifies active Shopify themes, store currency, and newest product drops with 1-click batch screening for 30+ listings.',
+          highlights: [
+            'Auto-detects active Shopify theme, catalog size, and currency',
+            'Batch-screens 30+ product titles in one request',
+            'Flags risky listings inline directly on collection pages',
+          ],
+          actionLabel: 'Install Free Chrome Extension',
+          actionHref: '',
+          isExternal: true,
           img: '/assets/ext-insights-en.png',
           alt: 'DropGuard v1.0.7 Shopify Store Insights preview showing theme detection and catalog batch scan',
         },
       ],
       videoTitle: '30-Second Walkthrough',
       videoDesc:
-        'See how DropGuard flags trademark risks, models 1688 margins, and inspects live Shopify catalogs.',
+        'See how DropGuard flags fuzzy trademark risks, models 1688 margins, and batch-scans live Shopify catalogs.',
+      videoPoster: '/assets/video-poster-en.png',
+      videoPlayLabel: 'Play 30-second walkthrough',
+      videoDuration: '0:30',
+      videoExternalLabel: 'Open on YouTube',
       comparisonHeading: 'Web Workbench vs. Chrome Extension',
       comparisonSubtitle:
         'Both the web workbench and Chrome extension (v1.0.7) run in Free Mode with zero paywalls.',
       comparisonHeaders: ['Capability', 'Free Web Workbench', 'Free Chrome Extension (v1.0.7)'],
       comparisonRows: [
-        ['Access today', '$0 (Free Mode)', '$0 (Free Mode)'],
+        [
+          'Best for',
+          'Quick single-title checks & shareable ?q= links on any device',
+          'Live Shopify browsing, auto-filled prices & 30+ batch scans',
+        ],
         [
           'USPTO & TRO screening',
           'Any marketplace title + shareable ?q= URLs',
@@ -123,29 +155,37 @@ export const SITE_COPY = {
         'Explore verified EXTREME-risk brand guides, dataset-cited TRO law firms, and marketplace pre-listing checklists.',
       libraryCards: [
         {
+          icon: 'scale',
+          countLabel: '4 Law Firms',
           title: 'TRO Law Firms',
           body: 'Reference pages for law firms explicitly cited in DropGuard’s dataset (GBC, Keith, AMS, Sullivan).',
           href: '/tro-law-firms/',
           cta: 'View TRO Law Firms',
         },
         {
+          icon: 'book',
+          countLabel: '9 Guides',
           title: 'Platform & Category Guides',
           body: 'Pre-listing checklists for Amazon, Etsy, TikTok Shop, and Shopify + 1688 sourcing across 5 risk categories.',
           href: '/guides/',
           cta: 'Explore Guides',
         },
         {
-          title: 'EXTREME Risk Brand Index (200)',
+          icon: 'shield',
+          countLabel: '200 Brands',
+          title: 'EXTREME Risk Brand Index',
           body: 'Browse all 200 EXTREME-risk trademarks from DropGuard’s reference dataset with tracked aliases and live checks.',
           href: '/trademark/',
           cta: 'Browse Brand Index',
         },
       ],
       faqHeading: 'Frequently Asked Questions',
+      faqSubtitle:
+        'Quick answers on Free Mode access, fuzzy trademark matching, and 1688 margin formulas.',
       closingHeading: 'Check listings while you browse.',
       closingSubtitle:
         'Add the free DropGuard Chrome Extension (v1.0.7) to screen product titles and batch-scan Shopify catalogs in one click.',
-      closingCta: 'Add to Chrome — Free',
+      closingCta: 'Add to Chrome (Free)',
       faqs: [
         {
           q: 'Is DropGuard free to use right now?',
@@ -183,19 +223,19 @@ export const SITE_COPY = {
       samples: [
         { label: 'Kucci Bag', value: 'Kucci Bag' },
         {
-          label: 'Apple Watch Band Storage Organizer Case',
+          label: 'Apple Watch Case',
           value: 'Apple Watch Band Storage Organizer Case',
         },
-        { label: 'Organic Fresh Apple Cider', value: 'Organic Fresh Apple Cider' },
+        { label: 'Organic Apple Cider', value: 'Organic Fresh Apple Cider' },
       ],
       checkedTitlePrefix: 'Checked title: ',
       copyShare: 'Copy Share Link',
       copiedShare: 'Copied!',
       scoreLabel: 'Threat Score',
       riskLabels: {
-        DANGER: 'DANGER — High TRO / Trademark Risk',
-        WARNING: 'WARNING — Review Trademark Context',
-        SAFE: 'SAFE — No USPTO / TRO Match Found',
+        DANGER: 'High TRO / Trademark Risk',
+        WARNING: 'Review Trademark Context',
+        SAFE: 'No USPTO / TRO Match Found',
       },
       safeFallbackSummary:
         'No high-risk USPTO brand or Illinois TRO trademark hit detected in the product title. Verify packaging photos and domain copy separately.',
@@ -370,7 +410,7 @@ export const SITE_COPY = {
     brandName: 'DropGuard',
     switchLabel: 'English',
     switchAria: 'Switch language to English',
-    headerCta: '安装扩展 — 免费',
+    headerCta: '免费安装扩展',
     mobileToggleAria: '打开导航菜单',
     mobileBrandIndex: '高危商标库索引',
     mobilePrivacy: '隐私政策',
@@ -396,9 +436,9 @@ export const SITE_COPY = {
       metaTitle: 'DropGuard: 免费美国商标 TRO 侵权排查与 1688 利润计算器',
       metaDesc:
         '免费检索 10万+ USPTO 与 TRO 商标库，支持 Amazon/Etsy/TikTok/Shopify，附带 1688 利润与保本 CPA 测算。',
-      heroTitle: '上架前先排查商标与 TRO 风险。',
+      heroTitle: '上架前，先排清商标与 TRO 风险',
       heroSubtitle:
-        '对照 10 万+ USPTO 与 TRO 商标库实时检索，并按 19 种币种测算 1688 利润与保本 CPA —— 免费开放，无需登录。',
+        '实时检索 10 万+ USPTO 与 TRO 商标库，支持 19 种币种测算 1688 利润与保本 CPA，免费开放且无需登录。',
       tabTrademark: '商标与 TRO 排查',
       tabMargin: '1688 利润与 CPA 计算器',
       stats: [
@@ -407,37 +447,69 @@ export const SITE_COPY = {
         { value: '65% 毛利上限', label: 'Meta / TikTok 保本 CPA 测算' },
         { value: '30+ 批量扫描', label: '免费扩展附赠整店透视' },
       ],
-      showcaseHeading: '专为选品上架前快速决策设计。',
+      showcaseHeading: '专为选品上架前快速决策设计',
       showcaseSubtitle:
         '在网页工作台单次排查，或在浏览独立站时使用免费 Chrome 扩展（v1.0.7）一键批量扫店。',
       showcaseItems: [
         {
           title: 'IP 侵权雷达',
           body: '对照 10 万+ USPTO 与高危 TRO 词库执行 0–100 风险评分，并结合类目语境消歧与防绕过模糊拼写检测。',
+          highlights: [
+            '识别单字母错拼、换位与常见防绕过变体词',
+            '结合类目语境消歧，减少日常词条误报',
+            '直接展示商标权利人、所属类目与风险指数',
+          ],
+          actionLabel: '打开商标排查工具',
+          actionHref: '/zh/trademark-checker/',
+          isExternal: false,
           img: '/assets/ext-radar-zh.png',
           alt: 'DropGuard v1.0.7 IP 侵权雷达扩展预览图，展示风险评分与命中商标权利人',
         },
         {
           title: '1688 货源与单位利润',
           body: '支持 19 种币种换算，自动估算 18%–28% 出厂价、跨境小包运费、预估毛利率及 65% 保本 CPA 上限。',
+          highlights: [
+            '19 种外币自动先按美元折算，再套用成本与运费区间',
+            '参考 18%–28% 工厂成本与 1.80–4.80 美元小包运费',
+            '一键跳转 1688、速卖通、淘宝与 Google Lens 搜款',
+          ],
+          actionLabel: '打开 1688 利润计算器',
+          actionHref: '/zh/margin-calculator/',
+          isExternal: false,
           img: '/assets/ext-sourcing-zh.png',
           alt: 'DropGuard v1.0.7 1688 货源与利润计算预览图',
         },
         {
           title: '附赠：Shopify 独立站洞察',
           body: '自动识别独立站模板、站点币种与最新上架商品，并支持一键批量扫描 30+ 商品侵权风险。',
+          highlights: [
+            '自动检测 Shopify 主题模板、在售数量与结算币种',
+            '支持一键批量扫描 30+ 商品标题侵权风险',
+            '浏览集合页时直接在商品卡片上标注风险标签',
+          ],
+          actionLabel: '免费安装 Chrome 扩展',
+          actionHref: '',
+          isExternal: true,
           img: '/assets/ext-insights-zh.png',
           alt: 'DropGuard v1.0.7 独立站洞察预览图，展示主题识别与批量扫描',
         },
       ],
       videoTitle: '30 秒功能演示',
-      videoDesc: '快速了解 DropGuard 如何拦截商标侵权、测算 1688 利润并分析独立站目录。',
+      videoDesc: '快速了解 DropGuard 如何识别变体商标词、测算 1688 利润并批量扫描独立站目录。',
+      videoPoster: '/assets/video-poster-zh.png',
+      videoPlayLabel: '播放 30 秒演示视频',
+      videoDuration: '0:30',
+      videoExternalLabel: '前往 YouTube 观看',
       comparisonHeading: '网页工作台 vs. 免费 Chrome 扩展',
       comparisonSubtitle:
         '网页端与 Chrome 扩展（v1.0.7）当前均处于开放免费模式，零门槛使用。',
       comparisonHeaders: ['核心能力', '免费网页端', '免费 Chrome 扩展 (v1.0.7)'],
       comparisonRows: [
-        ['当前费用', '$0（免费模式）', '$0（免费模式）'],
+        [
+          '适用场景',
+          '任意设备随时粘贴标题单次排查与分享链接',
+          '浏览 Shopify 独立站时自动抓价并一键批量扫店',
+        ],
         [
           'USPTO & TRO 商标排查',
           '任意平台商品标题单次检索 + ?q= 分享链接',
@@ -459,29 +531,37 @@ export const SITE_COPY = {
         '查看 EXTREME 级高危品牌索引、参考库引用的 TRO 律所名录与多平台合规自查清单。',
       libraryCards: [
         {
+          icon: 'scale',
+          countLabel: '4 家律所',
           title: 'TRO 律所名录',
           body: '汇总参考库中有明确引用的 TRO 律所（GBC、Keith、AMS、Sullivan）及关联品牌。',
           href: '/zh/tro-law-firms/',
           cta: '查看 TRO 律所',
         },
         {
+          icon: 'book',
+          countLabel: '9 篇指南',
           title: '平台与类目合规指南',
           body: '涵盖 Amazon、Etsy、TikTok Shop、Shopify 与 1688 选品清单及 5 大类目避坑解析。',
           href: '/zh/guides/',
           cta: '查看合规指南',
         },
         {
-          title: 'EXTREME 级高危商标库 (200)',
+          icon: 'shield',
+          countLabel: '200 个品牌',
+          title: 'EXTREME 级高危商标库',
           body: '浏览 200 个 EXTREME 级高危商标、权利人与追踪别名，支持一键带入排查。',
           href: '/zh/trademark/',
           cta: '浏览高危商标库',
         },
       ],
       faqHeading: '常见问题解答',
+      faqSubtitle:
+        '关于免费模式、商标模糊比对机制与 1688 利润折算规则的常见说明。',
       closingHeading: '边逛独立站，边完成侵权与利润排查。',
       closingSubtitle:
         '免费安装 DropGuard Chrome 扩展（v1.0.7），一键批量扫描 30+ 商品并直达 1688 同款货源。',
-      closingCta: '安装扩展 — 免费',
+      closingCta: '免费安装扩展',
       faqs: [
         {
           q: 'DropGuard 目前是否完全免费？',
@@ -519,19 +599,19 @@ export const SITE_COPY = {
       samples: [
         { label: 'Kucci Bag', value: 'Kucci Bag' },
         {
-          label: 'Apple Watch 表带收纳盒',
+          label: 'Apple Watch 表带盒',
           value: 'Apple Watch Band Storage Organizer Case',
         },
-        { label: 'Organic Fresh Apple Cider', value: 'Organic Fresh Apple Cider' },
+        { label: '有机苹果醋 (Apple Cider)', value: 'Organic Fresh Apple Cider' },
       ],
       checkedTitlePrefix: '已排查标题：',
       copyShare: '复制分享链接',
       copiedShare: '已复制链接',
       scoreLabel: '风险评分',
       riskLabels: {
-        DANGER: 'DANGER — 高危商标 / TRO 侵权风险',
-        WARNING: 'WARNING — 疑似关联商标，请核查语境',
-        SAFE: 'SAFE — 暂未匹配 USPTO / TRO 高危词',
+        DANGER: '高危商标与 TRO 侵权风险',
+        WARNING: '存在关联商标，请核查商品语境',
+        SAFE: '暂未匹配 USPTO / TRO 高危词',
       },
       safeFallbackSummary:
         '当前标题未命中已知高危 USPTO 商标或美国联邦 TRO 权利词，上架前仍建议核查包装图与外观专利。',

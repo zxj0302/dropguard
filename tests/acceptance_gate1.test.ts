@@ -612,6 +612,8 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     'assets/ext-sourcing-zh.png',
     'assets/ext-insights-en.png',
     'assets/ext-insights-zh.png',
+    'assets/video-poster-en.png',
+    'assets/video-poster-zh.png',
   ];
   for (const rel of requiredFiles) {
     assert.ok(fs.existsSync(path.join(DOCS_DIR, rel)), `Missing docs/${rel}`);
@@ -633,6 +635,12 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     const dim = readPngDimensions(path.join(DOCS_DIR, preview));
     assert.equal(dim.width, 1280, `${preview} width must be 1280`);
     assert.equal(dim.height, 800, `${preview} height must be 800`);
+  }
+
+  for (const poster of ['assets/video-poster-en.png', 'assets/video-poster-zh.png']) {
+    const dim = readPngDimensions(path.join(DOCS_DIR, poster));
+    assert.equal(dim.width, 1280, `${poster} width must be 1280`);
+    assert.equal(dim.height, 720, `${poster} height must be 720`);
   }
 
   // 5. Verify exact 442 canonical EN/ZH URL inventory
@@ -1150,6 +1158,25 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
           accSelector,
           expectedAfterFirst
         );
+        await new Promise((r) => setTimeout(r, 260));
+        const accGeom = await ctx.page.evaluate(() => {
+          const openContent = document.querySelector<HTMLElement>(
+            '[data-slot="accordion-content"][data-state="open"]'
+          );
+          if (!openContent) return null;
+          const rect = openContent.getBoundingClientRect();
+          return {
+            height: rect.height,
+            scrollHeight: openContent.scrollHeight,
+            clientHeight: openContent.clientHeight,
+            textLen: (openContent.textContent || '').trim().length,
+          };
+        });
+        assert.ok(accGeom, 'Expected open [data-slot="accordion-content"] after clicking FAQ trigger');
+        assert.ok(
+          accGeom.height >= 40 && accGeom.scrollHeight <= accGeom.clientHeight + 2,
+          `Expanded FAQ AccordionContent appears clipped: height=${accGeom.height}, scrollHeight=${accGeom.scrollHeight}, clientHeight=${accGeom.clientHeight}`
+        );
 
         await firstAcc.click();
         await ctx.page.waitForFunction(
@@ -1159,6 +1186,14 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
           accSelector,
           accBefore.expanded
         );
+
+        // Click-to-play Video Facade mounts YouTube embed cleanly on click
+        await ctx.page.waitForSelector('[data-video-trigger]');
+        await ctx.page.click('[data-video-trigger]');
+        await ctx.page.waitForFunction(() => {
+          const iframe = document.querySelector<HTMLIFrameElement>('[data-video-facade] iframe');
+          return Boolean(iframe && iframe.src.includes('youtube-nocookie.com/embed/tjzyUp2-X0E'));
+        });
 
         // Delegated cws_install_click telemetry on /
         const cwsTracked = await ctx.page.evaluate(() => {
@@ -1428,6 +1463,49 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
         assert.ok(turnstileCheck.scriptInjected, 'Turnstile render() must inject challenges.cloudflare.com script');
       } finally {
         apiBridge.setMode('normal');
+        await ctx.page.close();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4b. Narrow Desktop 820x900: Header stays within viewport with zero overflow
+    // -----------------------------------------------------------------------
+    {
+      const ctx = await setupBrowserPage(browser, apiBridge.baseUrl, {
+        viewport: { width: 820, height: 900 },
+      });
+      try {
+        for (const route of ['/', '/zh/', '/trademark/disney/']) {
+          await ctx.page.goto(`${siteBase}${route}`, { waitUntil: 'networkidle0' });
+          const headerCheck = await ctx.page.evaluate(() => {
+            const header = document.querySelector('header');
+            const items = Array.from(
+              document.querySelectorAll<HTMLElement>('header a, header button')
+            )
+              .filter((el) => el.offsetParent !== null)
+              .map((el) => {
+                const r = el.getBoundingClientRect();
+                return { text: (el.textContent || '').trim(), left: r.left, right: r.right };
+              });
+            return {
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth: window.innerWidth,
+              headerRight: header ? header.getBoundingClientRect().right : 0,
+              items,
+            };
+          });
+          assert.ok(
+            headerCheck.scrollWidth <= headerCheck.innerWidth,
+            `820px horizontal overflow on ${route}: ${headerCheck.scrollWidth} > ${headerCheck.innerWidth}`
+          );
+          for (const item of headerCheck.items) {
+            assert.ok(
+              item.right <= headerCheck.innerWidth + 1,
+              `820px header item "${item.text}" overflows viewport on ${route}: right=${item.right} > ${headerCheck.innerWidth}`
+            );
+          }
+        }
+      } finally {
         await ctx.page.close();
       }
     }

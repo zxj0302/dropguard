@@ -23,7 +23,7 @@ const navLinks = getNavLinks(lang);
 const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
 ---
 
-<header class="sticky top-0 z-40 h-14 w-full border-b border-[#E5E7EB] bg-white/90 backdrop-blur-md">
+<header class="sticky top-0 z-50 h-14 w-full border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
   <div class="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
     <!-- Brand -->
     <a
@@ -45,7 +45,7 @@ const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
     <!-- Desktop Navigation -->
     <nav
       aria-label={isZh ? '主导航' : 'Primary navigation'}
-      class="hidden md:flex items-center gap-6"
+      class="hidden lg:flex items-center gap-6"
     >
       {navLinks.map((item) => {
         const isActive = activeNav === item.key;
@@ -102,7 +102,7 @@ const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
           aria-label={t.mobileToggleAria}
           aria-expanded="false"
           aria-haspopup="dialog"
-          class="md:hidden inline-flex items-center justify-center rounded-lg min-h-[44px] min-w-[44px] text-[#111827] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+          class="lg:hidden inline-flex items-center justify-center rounded-lg min-h-[44px] min-w-[44px] text-[#111827] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

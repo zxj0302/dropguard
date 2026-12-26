@@ -19,7 +19,7 @@ export default function WorkbenchTabs({
   const [activeTab, setActiveTab] = React.useState<'trademark' | 'margin'>('trademark');
 
   return (
-    <Card className="w-full max-w-3xl mx-auto border border-[#E5E7EB] bg-white shadow-xs ring-0 py-0 gap-0">
+    <Card className="w-full max-w-3xl mx-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04),0_10px_28px_-14px_rgba(17,24,39,0.08)] ring-0 py-0 gap-0">
       <Tabs
         value={activeTab}
         onValueChange={(val) =>
@@ -27,18 +27,18 @@ export default function WorkbenchTabs({
         }
         className="w-full gap-0"
       >
-        <div className="border-b border-[#E5E7EB] bg-[#F5F5F7]/70 px-4 sm:px-6 pt-3 pb-3">
-          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 group-data-horizontal/tabs:h-auto h-auto bg-[#E5E7EB]/60 p-1 rounded-lg gap-1">
+        <div className="px-4 sm:px-6 pt-5 pb-1">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 group-data-horizontal/tabs:h-auto h-auto bg-[#F5F5F7] p-1 rounded-xl gap-1">
             <TabsTrigger
               value="trademark"
-              className="h-auto min-h-[40px] px-3 py-2 text-xs sm:text-sm font-medium rounded-md cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#111827] data-[state=active]:shadow-xs data-[state=inactive]:text-[#52525B]"
+              className="h-auto min-h-[40px] px-3 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#111827] data-[state=active]:shadow-xs data-[state=inactive]:text-[#52525B]"
             >
               <ShieldCheck className="size-4" />
               {t.tabTrademark}
             </TabsTrigger>
             <TabsTrigger
               value="margin"
-              className="h-auto min-h-[40px] px-3 py-2 text-xs sm:text-sm font-medium rounded-md cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#111827] data-[state=active]:shadow-xs data-[state=inactive]:text-[#52525B]"
+              className="h-auto min-h-[40px] px-3 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#111827] data-[state=active]:shadow-xs data-[state=inactive]:text-[#52525B]"
             >
               <Calculator className="size-4" />
               {t.tabMargin}
@@ -46,7 +46,7 @@ export default function WorkbenchTabs({
           </TabsList>
         </div>
 
-        <CardContent className="p-4 sm:p-6">
+        <CardContent className="px-4 sm:px-6 pt-4 pb-5 sm:pb-6">
           <TabsContent
             value="trademark"
             forceMount

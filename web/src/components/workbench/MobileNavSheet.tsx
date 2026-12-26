@@ -63,7 +63,7 @@ export function MobileNavSheet({
             aria-label={t.mobileToggleAria}
             aria-expanded={openState}
             aria-haspopup="dialog"
-            className="md:hidden min-h-[44px] min-w-[44px] text-[#111827] hover:bg-[#F5F5F7] cursor-pointer"
+            className="lg:hidden min-h-[44px] min-w-[44px] text-[#111827] hover:bg-[#F5F5F7] cursor-pointer"
           >
             <Menu className="size-5" />
           </Button>
