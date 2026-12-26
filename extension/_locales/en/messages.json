@@ -1,10 +1,10 @@
 {
   "appName": {
-    "message": "DropGuard: Shopify Spy & Trademark IP Radar",
+    "message": "DropGuard: Free Trademark & TRO IP Checker",
     "description": "The extension name."
   },
   "appDesc": {
-    "message": "Shopify spy & trademark IP checker: inspect store themes, detect TRO lawsuit risks across 100K+ brands, and spy factory margins.",
+    "message": "Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.",
     "description": "The extension description."
   }
 }

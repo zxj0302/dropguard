@@ -1,0 +1,43 @@
+# DropGuard
+
+> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.6, bilingual EN / zh-Hans).
+
+DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation, and models 1688 ex-works manufacturing costs (18%-28% of retail) and break-even Meta/TikTok CPA caps (65% of gross profit) across 19 currencies. The free Chrome Extension also includes 1-click Shopify Store Spy and 30+ catalog batch scanning as free bonuses.
+
+## Core Tools (English & Simplified Chinese)
+- [DropGuard Workbench (EN)](https://dropguard.pages.dev/): Free Trademark & TRO Checker and 1688 Margin & Break-even CPA Calculator.
+- [DropGuard 简体中文工作台 (ZH)](https://dropguard.pages.dev/zh/): Bilingual Chinese workbench for Amazon, Etsy, TikTok Shop, Shopify & 1688 sellers.
+- [Trademark & TRO Checker (EN)](https://dropguard.pages.dev/trademark-checker/): Supports ?q= URL auto-scan, 500-char titles, and offline EXTREME TRO fallback.
+- [商标与 TRO 排查工具 (ZH)](https://dropguard.pages.dev/zh/trademark-checker/): Chinese mirror of the live trademark & TRO scanner.
+- [1688 Margin Calculator (EN)](https://dropguard.pages.dev/margin-calculator/): 19 currencies, 2-decimal parity, and 1-click Trademark Risk cross-link.
+- [1688 利润计算器 (ZH)](https://dropguard.pages.dev/zh/margin-calculator/): Chinese 1688 margin and break-even CPA calculator.
+
+## Verified pSEO Reference Guides
+- [EXTREME TRO Brand Index (200 brands)](https://dropguard.pages.dev/trademark/): Verified EXTREME-risk brand pages strictly sourced from DropGuard’s dataset.
+- [TRO Law Firms Reference (4 cited firms)](https://dropguard.pages.dev/tro-law-firms/): Reference guides for GBC, Keith, AMS, and Sullivan based strictly on dataset citations.
+- [E-Commerce Compliance Guides](https://dropguard.pages.dev/guides/): 5 category guides and 4 platform guides (Amazon, Etsy, TikTok Shop, Shopify + 1688).
+- [Amazon Seller Trademark & TRO Pre-Listing Guide](https://dropguard.pages.dev/guides/amazon-tro-trademark-guide/)
+- [Etsy Handmade & POD Trademark Compliance Guide](https://dropguard.pages.dev/guides/etsy-trademark-compliance-guide/)
+- [TikTok Shop IP & Trademark Screening Guide](https://dropguard.pages.dev/guides/tiktok-shop-ip-guide/)
+- [Shopify & 1688 Sourcing IP and Margin Guide](https://dropguard.pages.dev/guides/shopify-1688-sourcing-guide/)
+
+## Featured EXTREME Trademark Risk Guides
+- [Disney (The Walt Disney Company)](https://dropguard.pages.dev/trademark/disney/)
+- [Marvel (Marvel Characters, Inc. (Disney))](https://dropguard.pages.dev/trademark/marvel/)
+- [Star Wars (Lucasfilm Ltd. LLC (Disney))](https://dropguard.pages.dev/trademark/star-wars/)
+- [Pokemon (Nintendo / The Pokémon Company)](https://dropguard.pages.dev/trademark/pokemon/)
+- [Barbie (Mattel, Inc.)](https://dropguard.pages.dev/trademark/barbie/)
+- [Lego (LEGO Juris A/S)](https://dropguard.pages.dev/trademark/lego/)
+- [Care Bears (Those Characters From Cleveland, LLC (Cloudco))](https://dropguard.pages.dev/trademark/care-bears/)
+- [Snoopy (Peanuts Worldwide LLC)](https://dropguard.pages.dev/trademark/snoopy/)
+- [Smiley World (The Smiley Company SPRL)](https://dropguard.pages.dev/trademark/smiley-world/)
+- [Emoji (Emoji Company GmbH)](https://dropguard.pages.dev/trademark/emoji/)
+- [L.O.L. Surprise! (MGA Entertainment, Inc.)](https://dropguard.pages.dev/trademark/l-o-l-surprise/)
+- [Squishmallows (Kelly Toys Holdings, LLC (Jazwares))](https://dropguard.pages.dev/trademark/squishmallows/)
+
+## Policies & Endpoints
+- [Privacy Policy](https://dropguard.pages.dev/privacy/) | [隐私政策](https://dropguard.pages.dev/zh/privacy/)
+- [Terms of Service](https://dropguard.pages.dev/terms/) | [服务条款](https://dropguard.pages.dev/zh/terms/)
+- Chrome Web Store: https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm
+- Source & Support (GitHub Issues): https://github.com/zxj0302/dropguard/issues
+- Public Worker API: https://dropguard-api.dropguard.workers.dev

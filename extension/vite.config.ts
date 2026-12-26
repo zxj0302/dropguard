@@ -10,10 +10,19 @@ const apiBaseUrl = (
   loadEnv(process.env.NODE_ENV || 'production', process.cwd(), 'VITE_').VITE_API_BASE_URL ||
   'http://localhost:8787'
 ).trim().replace(/\/+$/, '');
-const apiBaseDefine = { __DROPGUARD_API_BASE__: JSON.stringify(apiBaseUrl) };
-console.log(`[build] API base URL: ${apiBaseUrl}`);
+const rawFreeMode =
+  process.env.VITE_FREE_MODE ??
+  loadEnv(process.env.NODE_ENV || 'production', process.cwd(), 'VITE_').VITE_FREE_MODE ??
+  'true';
+const freeModeFlag = String(rawFreeMode).trim().toLowerCase() === 'false' ? 'false' : 'true';
+const buildDefines = {
+  __DROPGUARD_API_BASE__: JSON.stringify(apiBaseUrl),
+  __DROPGUARD_FREE_MODE__: JSON.stringify(freeModeFlag),
+};
+console.log(`[build] API base URL: ${apiBaseUrl}, FREE_MODE: ${freeModeFlag}`);
 
 export default defineConfig({
+  publicDir: false,
   plugins: [
     react(),
     {
@@ -32,11 +41,16 @@ export default defineConfig({
         }
         if (fs.existsSync('public/icons')) {
           fs.mkdirSync('dist/icons', { recursive: true });
-          const icons = fs.readdirSync('public/icons');
-          for (const icon of icons) {
-            fs.copyFileSync(`public/icons/${icon}`, `dist/icons/${icon}`);
+          const allowedIcons = ['icon16.png', 'icon48.png', 'icon128.png'];
+          let copiedCount = 0;
+          for (const icon of allowedIcons) {
+            const srcIcon = `public/icons/${icon}`;
+            if (fs.existsSync(srcIcon)) {
+              fs.copyFileSync(srcIcon, `dist/icons/${icon}`);
+              copiedCount++;
+            }
           }
-          console.log(`[build] Copied ${icons.length} icon(s) to dist/icons/`);
+          console.log(`[build] Copied ${copiedCount} icon(s) to dist/icons/`);
         }
         if (fs.existsSync('src/background/index.ts')) {
           buildSync({
@@ -47,7 +61,8 @@ export default defineConfig({
             format: 'iife',
             target: 'es2022',
             sourcemap: false,
-            define: apiBaseDefine,
+            drop: ['console', 'debugger'],
+            define: buildDefines,
           });
           console.log('[build] Bundled background service worker to dist/background.js');
         }
@@ -56,7 +71,7 @@ export default defineConfig({
   ],
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
-    ...apiBaseDefine,
+    ...buildDefines,
   },
   build: {
     outDir: 'dist',
@@ -67,7 +82,7 @@ export default defineConfig({
     terserOptions: {
       compress: {
         drop_debugger: true,
-        drop_console: false, // Keep logs for runtime debugging while obfuscating identifiers
+        drop_console: true,
         passes: 2,
       },
       mangle: {

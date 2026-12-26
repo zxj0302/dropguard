@@ -23,6 +23,7 @@ server/.used_tokens.json*
 # Build output
 dist/
 server/dist/
+server/dist-worker-check/
 extension/dist/
 *.zip
 

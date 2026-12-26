@@ -1,10 +1,10 @@
 {
   "appName": {
-    "message": "DropGuard: Shopify 选品雷达与 TRO 侵权排查",
+    "message": "DropGuard: 免费美国商标与 TRO 侵权排查工具",
     "description": "插件名称"
   },
   "appDesc": {
-    "message": "一键透视 Shopify 独立站主题与上新，秒级排查10万+美国商标与TRO侵权风险，智能反推1688源头出厂底价与保本CPA。",
+    "message": "跨境卖家免费商标与TRO侵权排查助手，支持10万+USPTO商标库检索、1688出厂价与保本CPA测算，附赠Shopify独立站选品洞察与批量扫描。",
     "description": "插件描述"
   }
 }

@@ -25,6 +25,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://127.0.0.1:8787',
   'https://api.dropguard.io',
   'https://dropguard.io',
+  'https://dropguard-api.dropguard.workers.dev',
 ];
 
 const FETCH_TIMEOUT_MS = 15000;

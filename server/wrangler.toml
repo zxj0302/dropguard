@@ -1,22 +1,38 @@
 name = "dropguard-api"
 main = "src/worker.ts"
-compatibility_date = "2024-09-23"
+compatibility_date = "2026-10-30"
 compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [vars]
 NODE_ENV = "production"
 APP_BASE_URL = "https://dropguard-api.dropguard.workers.dev"
+FREE_MODE = "true"
 
-# KV namespace for Pro devices and rate limiting
-# You can generate production & preview IDs using:
+# KV namespace for Pro devices and replay tokens
+# You can generate production IDs using:
 # npx wrangler kv namespace create DROP_GUARD_KV
-# npx wrangler kv namespace create DROP_GUARD_KV --preview
 [[kv_namespaces]]
 binding = "DROP_GUARD_KV"
 id = "d470a7d2fecc4d0e9f4118eaeb18607f"
-preview_id = "dropguard_kv_preview_placeholder"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "dropguard_trademark_db"
 database_id = "65815cb4-0ef6-465f-9a73-734831f9da0e"
+
+[[durable_objects.bindings]]
+name = "QUOTA_LIMITER"
+class_name = "QuotaLimiterDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaLimiterDO"]

@@ -35,6 +35,41 @@ export interface SourceFinderResponse {
   analyzed_at: string;
 }
 
+export const FX_TO_USD: Record<string, number> = {
+  USD: 1,
+  EUR: 1.08,
+  GBP: 1.27,
+  CAD: 0.72,
+  AUD: 0.65,
+  JPY: 0.0067,
+  CNY: 0.14,
+  HKD: 0.128,
+  NZD: 0.60,
+  SGD: 0.74,
+  CHF: 1.13,
+  SEK: 0.095,
+  NOK: 0.092,
+  DKK: 0.145,
+  INR: 0.012,
+  KRW: 0.00072,
+  MXN: 0.05,
+  BRL: 0.18,
+  PLN: 0.25,
+};
+
+export const MAX_RETAIL_PRICE_USD = 1_000_000;
+export const MAX_NOMINAL_RETAIL_PRICE = 100_000_000;
+
+export function getFxRateToUsd(currency?: string): number {
+  const code = typeof currency === 'string' ? currency.trim().toUpperCase() : 'USD';
+  return FX_TO_USD[code] ?? 1;
+}
+
+export function isRetailPriceWithinCap(price: number, currency?: string): boolean {
+  if (!Number.isFinite(price) || price < 0 || price > MAX_NOMINAL_RETAIL_PRICE) return false;
+  return price * getFxRateToUsd(currency) <= MAX_RETAIL_PRICE_USD;
+}
+
 /**
  * Clean product title to extract high-yield supply search keywords.
  * Supports Unicode words (Chinese, Japanese, Latin, etc.) and guards input length.
@@ -64,35 +99,44 @@ function extractSourcingKeywords(title: string): string {
 
 /**
  * Analyze product sourcing potential and calculate margin brackets safely.
+ * Normalizes non-USD retail prices into USD for unit-economics floors/shipping caps,
+ * then converts outputs back into the caller's currency.
  */
 export function analyzeSourcing(input: SourceFinderRequest): SourceFinderResponse {
   const { product_title, retail_price, currency = 'USD', product_image } = input;
-  
-  // Safely validate and clamp retail_price to finite range [0, 1_000_000]
-  let safeRetailPrice = 39.99;
+  const normalizedCurrency =
+    typeof currency === 'string' && /^[A-Za-z]{3}$/.test(currency.trim())
+      ? currency.trim().toUpperCase()
+      : 'USD';
+  const fxRate = getFxRateToUsd(normalizedCurrency);
+
+  // Safely validate and clamp retail_price to finite range within USD ceiling
+  let safeRetailPrice = Number((39.99 / fxRate).toFixed(2));
   if (retail_price !== undefined && retail_price !== null) {
     const parsed = typeof retail_price === 'number' ? retail_price : parseFloat(String(retail_price));
-    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1_000_000) {
+    if (isRetailPriceWithinCap(parsed, normalizedCurrency)) {
       safeRetailPrice = Number(parsed.toFixed(2));
     }
   }
+
   const keywords = extractSourcingKeywords(product_title);
 
-  // Ex-factory unit costs typically range between 18% to 28% of D2C Shopify retail price
-  // Scale minimum floor dynamically so low-ticket items (e.g. $5 - $15) are not artificially pushed into negative profit
-  const minFloor = Math.min(2.0, Number((safeRetailPrice * 0.25).toFixed(2)));
-  const maxFloor = Math.min(4.0, Number((safeRetailPrice * 0.35).toFixed(2)));
-  const costMin = safeRetailPrice > 0 ? Number(Math.max(minFloor, (safeRetailPrice * 0.18)).toFixed(2)) : 0;
-  const costMax = safeRetailPrice > 0 ? Number(Math.max(maxFloor, (safeRetailPrice * 0.28)).toFixed(2)) : 0;
+  // Normalize retail price into USD before applying USD floors & shipping caps
+  const retailUsd = safeRetailPrice * fxRate;
+  const minFloorUsd = Math.min(2.0, retailUsd * 0.25);
+  const maxFloorUsd = Math.min(4.0, retailUsd * 0.35);
+  const costMinUsd = retailUsd > 0 ? Math.max(minFloorUsd, retailUsd * 0.18) : 0;
+  const costMaxUsd = retailUsd > 0 ? Math.max(maxFloorUsd, retailUsd * 0.28) : 0;
+  const shippingUsd = retailUsd > 0 ? Math.min(4.80, Math.max(1.80, retailUsd * 0.30)) : 0;
+
+  // Convert back into requested currency
+  const costMin = safeRetailPrice > 0 ? Number((costMinUsd / fxRate).toFixed(2)) : 0;
+  const costMax = safeRetailPrice > 0 ? Number((costMaxUsd / fxRate).toFixed(2)) : 0;
   const avgCost = Number(((costMin + costMax) / 2).toFixed(2));
-  // Cross-border shipping line scaled appropriately for micro-packet items
-  const estimatedShipping = safeRetailPrice > 0
-    ? Number(Math.min(4.80, Math.max(1.80, safeRetailPrice * 0.30)).toFixed(2))
-    : 0;
+  const estimatedShipping = safeRetailPrice > 0 ? Number((shippingUsd / fxRate).toFixed(2)) : 0;
 
   const grossProfitCalc = Number((safeRetailPrice - avgCost - estimatedShipping).toFixed(2));
   const grossProfit = Number.isFinite(grossProfitCalc) ? grossProfitCalc : 0;
-  // Gross margin percentage properly factoring in factory cost and cross-border shipping
   const grossMarginCalc = safeRetailPrice > 0
     ? Number(((grossProfit / safeRetailPrice) * 100).toFixed(1))
     : 0;
@@ -102,7 +146,6 @@ export function analyzeSourcing(input: SourceFinderRequest): SourceFinderRespons
   const adSpendCapCalc = grossProfit > 0 ? Number((grossProfit * 0.65).toFixed(2)) : 0;
   const adSpendCap = Number.isFinite(adSpendCapCalc) ? adSpendCapCalc : 0;
 
-  // Build deep links
   const encodedKeywords = encodeURIComponent(keywords);
   const sourcingLinks: DirectSourcingLinks = {
     aliexpress: `https://www.aliexpress.com/wholesale?SearchText=${encodedKeywords}`,
@@ -110,7 +153,6 @@ export function analyzeSourcing(input: SourceFinderRequest): SourceFinderRespons
     taobao: `https://s.taobao.com/search?q=${encodedKeywords}`,
   };
 
-  // Support protocol-relative URLs (e.g., //cdn.shopify.com/...)
   let normalizedImageUrl: string | undefined =
     typeof product_image === 'string' ? product_image.trim() : undefined;
   if (normalizedImageUrl && normalizedImageUrl.startsWith('//')) {
@@ -134,7 +176,7 @@ export function analyzeSourcing(input: SourceFinderRequest): SourceFinderRespons
       estimated_shipping_cost: estimatedShipping,
       estimated_gross_profit: grossProfit,
       estimated_gross_margin_percentage: grossMargin,
-      currency,
+      currency: normalizedCurrency,
     },
     direct_sourcing_links: sourcingLinks,
     dropship_insights: {
@@ -146,4 +188,3 @@ export function analyzeSourcing(input: SourceFinderRequest): SourceFinderRespons
     analyzed_at: new Date().toISOString(),
   };
 }
-

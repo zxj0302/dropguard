@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldAlert, Radar, ChevronRight, Sparkles } from 'lucide-react';
+import { BUILD_FREE_MODE } from '../config';
 import { Language, translations } from '../i18n';
 
 interface FloatingButtonProps {
@@ -7,6 +8,7 @@ interface FloatingButtonProps {
   isOpen?: boolean;
   detectedCount?: number;
   isShopify?: boolean;
+  isFreeMode?: boolean;
   lang?: Language;
 }
 
@@ -15,6 +17,7 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
   isOpen = false,
   detectedCount = 0,
   isShopify = true,
+  isFreeMode = BUILD_FREE_MODE,
   lang = 'en',
 }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -57,9 +60,11 @@ export const FloatingButton: React.FC<FloatingButtonProps> = ({
               <span className="text-xs font-bold tracking-wider text-slate-100 uppercase">
                 DropGuard
               </span>
-              <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-semibold tracking-tight text-cyan-300 border border-cyan-500/30">
-                PRO
-              </span>
+              {!isFreeMode && (
+                <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-semibold tracking-tight text-cyan-300 border border-cyan-500/30">
+                  PRO
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-1 text-[10px] text-slate-400 font-medium">
               <Radar className="h-2.5 w-2.5 text-emerald-400 animate-spin" style={{ animationDuration: '6s' }} />

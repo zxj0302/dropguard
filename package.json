@@ -11,6 +11,7 @@
     "build": "npm run build --workspace=extension && npm run build --workspace=server",
     "build:extension": "npm run build --workspace=extension",
     "build:server": "npm run build --workspace=server",
+    "build:docs": "node scripts/build_docs.js",
     "deploy:server": "npm run deploy --workspace=server",
     "preview:server": "npm run preview --workspace=server",
     "dev:server": "npm run dev --workspace=server",

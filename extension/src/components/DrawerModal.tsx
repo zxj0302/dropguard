@@ -16,7 +16,7 @@ import { IpRadarTab } from './IpRadarTab';
 import { SupplySourcingTab } from './SupplySourcingTab';
 import { scrapeActiveProduct } from '../services/shopifyScraper';
 import { fetchQuotaStatus, getPricingUrl, QuotaInfo } from '../services/api';
-import { BUILD_API_BASE_URL } from '../config';
+import { BUILD_API_BASE_URL, BUILD_FREE_MODE } from '../config';
 import { Language, getDefaultLanguage, STORAGE_LANG_KEY, translations } from '../i18n';
 
 interface DrawerModalProps {
@@ -119,10 +119,12 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
 
   // Quota status
   const [quota, setQuota] = useState<QuotaInfo>({
-    limit: 3,
-    remaining: 3,
+    limit: BUILD_FREE_MODE ? 999999 : 3,
+    remaining: BUILD_FREE_MODE ? 999999 : 3,
     isExceeded: false,
+    freeMode: BUILD_FREE_MODE,
   });
+  const isFreeMode = quota.freeMode ?? BUILD_FREE_MODE;
 
   useEffect(() => {
     getPricingUrl(deviceId, 'bottom_bar', lang).then((url) => setBottomUpgradeUrl(url));
@@ -159,10 +161,13 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
         setSelectedPrice(pageProd.price);
         setSelectedCurrency(pageProd.currency);
         setSelectedImage(pageProd.imageUrl);
+        setSelectedIpResult(null);
       } else if (!pageProd.isProductPage && !isProductLockedRef.current) {
         setSelectedTitle('');
         setSelectedPrice(undefined);
+        setSelectedCurrency(undefined);
         setSelectedImage(undefined);
+        setSelectedIpResult(null);
       }
     };
 
@@ -208,10 +213,16 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
     }
   };
 
-  const handleSelectProductForSourcing = (title: string, price?: number, imageUrl?: string) => {
+  const handleSelectProductForSourcing = (
+    title: string,
+    price?: number,
+    imageUrl?: string,
+    currency?: string
+  ) => {
     isProductLockedRef.current = true;
     setSelectedTitle(title);
     setSelectedPrice(price);
+    if (currency) setSelectedCurrency(currency);
     setSelectedImage(imageUrl);
     setActiveTab('sourcing');
     setAutoRunSourcingTrigger((prev) => prev + 1);
@@ -229,7 +240,7 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
         className={`fixed inset-0 bg-slate-950/40 backdrop-blur-[2px] transition-opacity duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
-        aria-label="Close DropGuard Drawer"
+        aria-label={t.global.closeDrawer}
       />
 
       {/* Raycast-style Drawer Container */}
@@ -252,12 +263,14 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
                 <span className="text-xs font-black tracking-wider text-white">
                   {t.global.appName}
                 </span>
-                <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-cyan-300 border border-cyan-500/30">
-                  {t.global.proBadge}
-                </span>
+                {(!isFreeMode || quota.isPro) && (
+                  <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-cyan-300 border border-cyan-500/30">
+                    {t.global.proBadge}
+                  </span>
+                )}
               </div>
               <p className="text-[10px] text-slate-400">
-                Shopify Intelligence & IP Defense
+                {t.global.subtitle}
               </p>
             </div>
           </div>
@@ -268,6 +281,11 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
               <div className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 shadow-sm shadow-cyan-500/20">
                 <Sparkles className="h-2.5 w-2.5 text-cyan-300" />
                 <span>{t.global.proUnlimited}</span>
+              </div>
+            ) : isFreeMode ? (
+              <div className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+                <Zap className="h-2.5 w-2.5" />
+                <span>{t.global.freeOpen}</span>
               </div>
             ) : (
               <div
@@ -345,11 +363,14 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
           <div className={activeTab === 'insights' ? 'block' : 'hidden'}>
             <StoreInsightsTab
+              isOpen={isOpen}
               onSelectProductForRadar={handleSelectProductForRadar}
               onSelectProductForSourcing={handleSelectProductForSourcing}
               isShopify={isShopify}
               lang={lang}
               deviceId={deviceId}
+              quota={quota}
+              upgradeUrl={radarUpgradeUrl}
               onQuotaUpdate={(newQuota) => setQuota(newQuota)}
             />
           </div>
@@ -409,6 +430,11 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
             <div className="flex items-center gap-1 font-semibold text-emerald-400">
               <Sparkles className="h-3 w-3" />
               <span>{t.global.proUnlimited}</span>
+            </div>
+          ) : isFreeMode ? (
+            <div className="flex items-center gap-1 font-semibold text-emerald-400">
+              <Sparkles className="h-3 w-3" />
+              <span>{t.global.freeEdition}</span>
             </div>
           ) : (
             <a
