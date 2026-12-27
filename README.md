@@ -16,6 +16,9 @@
     <img src="https://img.shields.io/badge/Live_Web_Tools-dropguard.pages.dev-2563EB?logo=cloudflare&logoColor=white" alt="DropGuard Live Web Tools" />
   </a>
   <img src="https://img.shields.io/badge/Price-100%25_Free-10B981" alt="100% Free" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License" />
+  </a>
   <a href="https://dropguard.pages.dev/zh/">
     <img src="https://img.shields.io/badge/Language-EN_%7C_%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-111827" alt="English and Simplified Chinese" />
   </a>
@@ -74,5 +77,6 @@ Install the [DropGuard Chrome Extension](https://chromewebstore.google.com/detai
 - **Chrome Web Store**: [Install DropGuard (Free)](https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm)
 - **Bug Reports & Feature Requests**: [GitHub Issues](https://github.com/zxj0302/dropguard/issues)
 - **Policies**: [Privacy Policy](https://dropguard.pages.dev/privacy/) · [Terms of Service](https://dropguard.pages.dev/terms/)
+- **License**: [MIT License](./LICENSE)
 
 > **Not Legal Advice:** DropGuard provides automated informational trademark, TRO, pricing, and technical storefront research only. It does not constitute legal advice or guarantee non-infringement. Consult a licensed intellectual property attorney before listing disputed products or responding to a TRO notice.

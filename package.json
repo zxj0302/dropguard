@@ -1,6 +1,7 @@
 {
   "name": "dropguard-workspace",
   "version": "1.0.7",
+  "license": "MIT",
   "private": true,
   "description": "DropGuard: Shopify & IP Infringement Radar Monorepo",
   "workspaces": [
