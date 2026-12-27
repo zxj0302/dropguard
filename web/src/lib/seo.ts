@@ -176,6 +176,7 @@ export function buildToolJsonLd(params: {
       {
         '@type': 'SoftwareApplication',
         name: params.appName,
+        description: fitDescription(params.description),
         operatingSystem: 'Web, Chrome',
         applicationCategory: 'BusinessApplication',
         softwareVersion: VERSION,

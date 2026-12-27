@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import StaticFaqList from '@/components/astro/StaticFaqList.astro';
 import {
   CATEGORY_GUIDES,
   PLATFORM_GUIDES,
@@ -9,7 +10,7 @@ import {
 } from '@/data/guides';
 import { EXTREME_BRANDS, slugifyTerm } from '@/data/trademarks';
 import { buildCwsUrl } from '@/lib/constants';
-import { buildBasicPageJsonLd } from '@/lib/seo';
+import { buildGuideJsonLd } from '@/lib/guideSeo';
 
 export function getStaticPaths() {
   const catPaths = CATEGORY_GUIDES.map((guide) => ({
@@ -31,8 +32,14 @@ const props = Astro.props;
 const lang = 'zh';
 const canonicalPath = `/zh/guides/${props.guide.slug}/`;
 const mirrorPath = `/guides/${props.guide.slug}/`;
-const title = `${props.guide.titleZh} | DropGuard`;
-const description = props.guide.descZh;
+const title =
+  props.kind === 'platform' && props.guide.metaTitleZh
+    ? props.guide.metaTitleZh
+    : `${props.guide.titleZh} | DropGuard`;
+const description =
+  props.kind === 'platform' && props.guide.metaDescZh
+    ? props.guide.metaDescZh
+    : props.guide.descZh;
 const cwsUrl = buildCwsUrl(
   props.kind === 'category' ? 'pseo_cat_zh' : 'pseo_platform_zh',
   `guide_${props.guide.slug}`
@@ -47,12 +54,23 @@ const breadcrumbs = [
   { name: crumbLabel, path: canonicalPath },
 ];
 
-const jsonLd = buildBasicPageJsonLd({
+const sections = props.kind === 'platform' ? (props.guide.sectionsZh ?? []) : [];
+const faqs = props.kind === 'platform' ? (props.guide.faqsZh ?? []) : [];
+const relatedLinks =
+  props.kind === 'platform' && props.guide.relatedLinksZh?.length
+    ? props.guide.relatedLinksZh
+    : [
+        { label: '打开商标与 TRO 排查器', href: '/zh/trademark-checker/' },
+        { label: '打开 1688 利润计算器', href: '/zh/margin-calculator/' },
+      ];
+
+const jsonLd = buildGuideJsonLd({
   lang,
   title,
   description,
   canonicalPath,
   breadcrumbs,
+  faqs,
 });
 
 const categoryEntries =
@@ -87,9 +105,16 @@ const platformFeatured =
             {props.guide.titleZh}
           </h1>
           <p class="text-base text-[#52525B] leading-[1.65]">
-            {description}
+            {props.guide.descZh}
           </p>
         </div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--risk-warning-border)] bg-[var(--risk-warning-surface)] p-4 text-xs sm:text-sm text-[#111827] leading-relaxed max-w-4xl">
+        <strong class="font-semibold text-[var(--risk-warning-text)]">
+          非法律意见声明：
+        </strong>
+        本合规指南仅整理选品上架前的关键词检索流程与 DropGuard 参考数据库记录，不构成正式法律意见、商标可注册性判断或诉讼代理建议。
       </div>
 
       {props.kind === 'category' ? (
@@ -143,7 +168,29 @@ const platformFeatured =
         </>
       ) : (
         <>
-          <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          {sections.length > 0 && (
+            <div class="space-y-4 max-w-4xl">
+              {sections.map((section) => (
+                <section class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-3">
+                  <h2 class="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#111827]">
+                    {section.heading}
+                  </h2>
+                  <p class="text-sm sm:text-base text-[#111827] leading-[1.65] max-w-[68ch]">
+                    {section.directAnswer}
+                  </p>
+                  {section.bullets && section.bullets.length > 0 && (
+                    <ul class="list-disc pl-5 space-y-1.5 text-sm text-[#52525B] leading-[1.65] max-w-[68ch]">
+                      {section.bullets.map((bullet) => (
+                        <li>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
+
+          <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 max-w-4xl">
             <h2 class="text-xl font-semibold text-[#111827]">上架前自查清单</h2>
             <ul class="list-disc pl-5 space-y-2 text-sm text-[#52525B] leading-[1.65] max-w-[68ch]">
               {props.guide.checklistZh.map((item) => (
@@ -151,18 +198,18 @@ const platformFeatured =
               ))}
             </ul>
             <div class="pt-2 flex flex-wrap gap-3">
-              <a
-                href="/zh/trademark-checker/"
-                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors"
-              >
-                打开商标与 TRO 排查器
-              </a>
-              <a
-                href="/zh/margin-calculator/"
-                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-sm font-medium text-[#111827] transition-colors"
-              >
-                打开 1688 利润计算器
-              </a>
+              {relatedLinks.map((link, idx) => (
+                <a
+                  href={link.href}
+                  class={
+                    idx === 0
+                      ? 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors'
+                      : 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-sm font-medium text-[#111827] transition-colors'
+                  }
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
 
@@ -196,6 +243,12 @@ const platformFeatured =
               })}
             </div>
           </section>
+
+          {faqs.length > 0 && (
+            <div class="max-w-4xl">
+              <StaticFaqList heading="常见问题" faqs={faqs} />
+            </div>
+          )}
         </>
       )}
 
@@ -203,7 +256,7 @@ const platformFeatured =
         <div class="text-sm text-[#52525B]">
           {props.kind === 'category'
             ? '需要一次性核查整个独立站商品列表？'
-            : '搭配 DropGuard 免费扩展，浏览独立站时自动批量扫描 30+ 商品。'}
+            : '搭配 DropGuard 免费扩展（v1.0.7），浏览独立站时自动批量扫描 30+ 商品。'}
         </div>
         <a
           href={cwsUrl}

@@ -176,19 +176,86 @@ async function startEphemeralStaticServer(rootDir: string): Promise<{
 }
 
 type ApiBridgeMode = 'normal' | '429' | '403_turnstile' | 'abort';
+type ThemeDetectBridgeMode = 'passthrough' | 'detected' | 'blocked';
 
 async function startEphemeralApiBridge(): Promise<{
   server: http.Server;
   baseUrl: string;
   setMode: (mode: ApiBridgeMode) => void;
+  setThemeDetectMode: (mode: ThemeDetectBridgeMode) => void;
   getIpCheckCallCount: () => number;
   resetIpCheckCallCount: () => void;
 }> {
   let mode: ApiBridgeMode = 'normal';
+  let themeDetectMode: ThemeDetectBridgeMode = 'passthrough';
   let ipCheckCallCount = 0;
 
   const server = http.createServer(async (req, res) => {
     const reqUrl = req.url || '/';
+    if (reqUrl.startsWith('/api/v1/theme-detect') && req.method === 'POST' && themeDetectMode !== 'passthrough') {
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      let reqUrlStr = 'gymshark.com';
+      try {
+        const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (typeof parsed?.url === 'string' && parsed.url.trim()) {
+          reqUrlStr = parsed.url.trim();
+        }
+      } catch {
+        // ignore
+      }
+      const cleanHost = reqUrlStr.replace(/^https?:\/\//i, '').split('/')[0] || 'gymshark.com';
+      const corsHeaders = {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+      };
+      if (themeDetectMode === 'detected') {
+        res.writeHead(200, corsHeaders);
+        res.end(
+          JSON.stringify({
+            status: 'detected',
+            url: `https://${cleanHost}/`,
+            hostname: cleanHost,
+            is_shopify: true,
+            theme: {
+              name: 'Impulse',
+              id: '132456789012',
+              theme_store_id: 857,
+              is_official_theme_store: true,
+              role: 'main',
+              confidence: 'high',
+            },
+            currency: 'USD',
+            shop_domain: `${cleanHost.replace(/\..*$/, '')}.myshopify.com`,
+            signals: ['Shopify.theme', 'cdn.shopify.com'],
+            http_status: 200,
+            fallback_recommended: false,
+            message: 'Detected Shopify storefront and theme.',
+          })
+        );
+        return;
+      }
+      if (themeDetectMode === 'blocked') {
+        res.writeHead(200, corsHeaders);
+        res.end(
+          JSON.stringify({
+            status: 'blocked',
+            url: `https://${cleanHost}/`,
+            hostname: cleanHost,
+            is_shopify: false,
+            theme: null,
+            currency: null,
+            shop_domain: null,
+            signals: ['cf-mitigated'],
+            http_status: 403,
+            fallback_recommended: true,
+            message: 'Storefront blocked server-side fetch (HTTP 403).',
+          })
+        );
+        return;
+      }
+    }
+
     if (reqUrl.startsWith('/api/v1/ip-check') && req.method === 'POST') {
       ipCheckCallCount += 1;
 
@@ -252,6 +319,9 @@ async function startEphemeralApiBridge(): Promise<{
     baseUrl: `http://127.0.0.1:${port}`,
     setMode: (next) => {
       mode = next;
+    },
+    setThemeDetectMode: (next) => {
+      themeDetectMode = next;
     },
     getIpCheckCallCount: () => ipCheckCallCount,
     resetIpCheckCallCount: () => {
@@ -565,7 +635,7 @@ test('M2: POST /api/v1/source-finder succeeds with 200 in Node app.request() for
 // Gate 1 Part 1: Node Static, SEO/GEO, shadcn/ui & Asset Verification
 // ---------------------------------------------------------------------------
 
-test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shadcn components & zero legacy/duplicate files', () => {
+test('Gate1 Static: 448 canonical pages, 404, GEO/SEO files, PNG assets, 14 shadcn components & zero legacy/duplicate files', () => {
   // 1. Official 14 shadcn/ui components exist in web/src/components/ui/*
   const uiDir = path.join(WEB_DIR, 'src/components/ui');
   for (const fileName of OFFICIAL_SHADCN_UI_FILES) {
@@ -643,7 +713,7 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     assert.equal(dim.height, 720, `${poster} height must be 720`);
   }
 
-  // 5. Verify exact 442 canonical EN/ZH URL inventory
+  // 5. Verify exact 448 canonical EN/ZH URL inventory
   assert.equal(EXTREME_BRANDS.length, 200, 'Expected 200 EXTREME entries in TRADEMARK_BLACKLIST');
   const expectedCanonicalPaths = new Set<string>([
     '/',
@@ -652,6 +722,10 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     '/zh/trademark-checker/',
     '/margin-calculator/',
     '/zh/margin-calculator/',
+    '/breakeven-roas-calculator/',
+    '/zh/breakeven-roas-calculator/',
+    '/shopify-theme-detector/',
+    '/zh/shopify-theme-detector/',
     '/privacy/',
     '/zh/privacy/',
     '/terms/',
@@ -676,11 +750,12 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     expectedCanonicalPaths.add(`/guides/${g.slug}/`);
     expectedCanonicalPaths.add(`/zh/guides/${g.slug}/`);
   }
-  assert.equal(expectedCanonicalPaths.size, 442, 'Expected exact 442 canonical URL inventory');
+  assert.equal(expectedCanonicalPaths.size, 448, 'Expected exact 448 canonical URL inventory');
 
   const htmlFiles = allDocsFiles.filter((f) => f.endsWith('.html'));
+  assert.equal(htmlFiles.length, 449, `Expected 449 total HTML files in docs/ (including 404.html), got ${htmlFiles.length}`);
   const canonicalHtmlFiles = htmlFiles.filter((f) => f !== '404.html');
-  assert.equal(canonicalHtmlFiles.length, 442, `Expected 442 canonical HTML files, got ${canonicalHtmlFiles.length}`);
+  assert.equal(canonicalHtmlFiles.length, 448, `Expected 448 canonical HTML files, got ${canonicalHtmlFiles.length}`);
 
   for (const p of expectedCanonicalPaths) {
     assert.ok(fs.existsSync(path.join(DOCS_DIR, urlPathToHtmlRel(p))), `Missing canonical page on disk: ${p}`);
@@ -704,8 +779,19 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
 
   const sitemapXml = fs.readFileSync(path.join(DOCS_DIR, 'sitemap.xml'), 'utf8');
   const locMatches = [...sitemapXml.matchAll(/<loc>(https:\/\/dropguard\.pages\.dev[^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 442, `sitemap.xml must contain exactly 442 <loc> URLs, got ${locMatches.length}`);
+  assert.equal(locMatches.length, 448, `sitemap.xml must contain exactly 448 <loc> URLs, got ${locMatches.length}`);
   assert.ok(!sitemapXml.includes('/tro-law-firms/tme'), 'sitemap.xml must not reference /tro-law-firms/tme');
+  const sitemapPathSet = new Set(locMatches.map((loc) => new URL(loc).pathname));
+  for (const reqNewPath of [
+    '/breakeven-roas-calculator/',
+    '/zh/breakeven-roas-calculator/',
+    '/shopify-theme-detector/',
+    '/zh/shopify-theme-detector/',
+    '/guides/shopify-trademark-infringement-guide/',
+    '/zh/guides/shopify-trademark-infringement-guide/',
+  ]) {
+    assert.ok(sitemapPathSet.has(reqNewPath), `sitemap.xml missing required URL: ${reqNewPath}`);
+  }
   for (const loc of locMatches) {
     const pathname = new URL(loc).pathname;
     assert.ok(expectedCanonicalPaths.has(pathname), `Unexpected URL in sitemap.xml: ${pathname}`);
@@ -716,8 +802,20 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
   assert.ok(llmsTxt.includes('/zh/'));
   assert.ok(llmsTxt.includes('/guides/'));
   assert.ok(llmsTxt.includes('/tro-law-firms/'));
+  assert.ok(llmsTxt.includes('/breakeven-roas-calculator/'), 'llms.txt missing /breakeven-roas-calculator/');
+  assert.ok(llmsTxt.includes('/zh/breakeven-roas-calculator/'), 'llms.txt missing /zh/breakeven-roas-calculator/');
+  assert.ok(llmsTxt.includes('/shopify-theme-detector/'), 'llms.txt missing /shopify-theme-detector/');
+  assert.ok(llmsTxt.includes('/zh/shopify-theme-detector/'), 'llms.txt missing /zh/shopify-theme-detector/');
   assert.ok(!/1,200\+\s*TRO|DropGuard Spy PRO|3\/3 Free Daily|support@dropguard\.io|\/tro-law-firms\/tme/i.test(llmsTxt));
   assert.ok(!/shopify\s*spy/i.test(llmsTxt.split('\n')[0] || ''), 'llms.txt title must not lead with Shopify Spy');
+
+  // Verify Footer links include new tools in EN & ZH builds
+  const enHomeHtml = fs.readFileSync(path.join(DOCS_DIR, 'index.html'), 'utf8');
+  assert.ok(enHomeHtml.includes('href="/breakeven-roas-calculator/"'), 'EN footer missing /breakeven-roas-calculator/');
+  assert.ok(enHomeHtml.includes('href="/shopify-theme-detector/"'), 'EN footer missing /shopify-theme-detector/');
+  const zhHomeHtml = fs.readFileSync(path.join(DOCS_DIR, 'zh/index.html'), 'utf8');
+  assert.ok(zhHomeHtml.includes('href="/zh/breakeven-roas-calculator/"'), 'ZH footer missing /zh/breakeven-roas-calculator/');
+  assert.ok(zhHomeHtml.includes('href="/zh/shopify-theme-detector/"'), 'ZH footer missing /zh/shopify-theme-detector/');
 
   // Check generated CSS files have zero dark-neon #030712 or .glow-radial
   for (const cssRel of allDocsFiles.filter((f) => f.endsWith('.css'))) {
@@ -725,9 +823,47 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     assert.ok(!/#030712|\.glow-radial/i.test(css), `CSS file ${cssRel} contains banned dark-neon tokens`);
   }
 
-  // 7. Per-page SEO, GEO, Hreflang, Telemetry, CWS UTM & JSON-LD checks across all 443 HTML files
+  // 7. Per-page SEO, GEO, Hreflang, Telemetry, CWS UTM & JSON-LD checks across all 449 HTML files
   const bannedHtmlRegex =
     /1,200\+\s*TRO|35\+|installed apps|DropGuard Spy PRO|3\/3 Free Daily|support@dropguard\.io|aggregateRating|\/tro-law-firms\/tme|cdn\.tailwindcss\.com|#030712|\.glow-radial/i;
+  const bannedAiVoiceRegex =
+    /速赢|断层领先|阵营|沉淀|cutting-edge|seamless|delve into|game-changer|tapestry/i;
+  const refreshedAndNewPages = new Set([
+    'margin-calculator/index.html',
+    'zh/margin-calculator/index.html',
+    'breakeven-roas-calculator/index.html',
+    'zh/breakeven-roas-calculator/index.html',
+    'shopify-theme-detector/index.html',
+    'zh/shopify-theme-detector/index.html',
+    'trademark-checker/index.html',
+    'zh/trademark-checker/index.html',
+    'guides/amazon-tro-trademark-guide/index.html',
+    'zh/guides/amazon-tro-trademark-guide/index.html',
+    'guides/shopify-trademark-infringement-guide/index.html',
+    'zh/guides/shopify-trademark-infringement-guide/index.html',
+    'guides/shopify-1688-sourcing-guide/index.html',
+    'zh/guides/shopify-1688-sourcing-guide/index.html',
+    'guides/etsy-trademark-compliance-guide/index.html',
+    'zh/guides/etsy-trademark-compliance-guide/index.html',
+  ]);
+  const toolSchemaPages = new Set([
+    'margin-calculator/index.html',
+    'zh/margin-calculator/index.html',
+    'breakeven-roas-calculator/index.html',
+    'zh/breakeven-roas-calculator/index.html',
+    'shopify-theme-detector/index.html',
+    'zh/shopify-theme-detector/index.html',
+  ]);
+  const guideFaqPages = new Set([
+    'guides/amazon-tro-trademark-guide/index.html',
+    'zh/guides/amazon-tro-trademark-guide/index.html',
+    'guides/shopify-trademark-infringement-guide/index.html',
+    'zh/guides/shopify-trademark-infringement-guide/index.html',
+    'guides/shopify-1688-sourcing-guide/index.html',
+    'zh/guides/shopify-1688-sourcing-guide/index.html',
+    'guides/etsy-trademark-compliance-guide/index.html',
+    'zh/guides/etsy-trademark-compliance-guide/index.html',
+  ]);
 
   let pSeoDetailFaqCount = 0;
 
@@ -846,15 +982,34 @@ test('Gate1 Static: 442 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
       assert.ok(String(video.embedUrl).includes('youtube-nocookie.com/embed/tjzyUp2-X0E'));
     }
 
-    // Turnstile slot on home & trademark-checker pages
+    // Turnstile slot on home, trademark-checker & shopify-theme-detector pages
     if (
       rel === 'index.html' ||
       rel === 'zh/index.html' ||
       rel === 'trademark-checker/index.html' ||
-      rel === 'zh/trademark-checker/index.html'
+      rel === 'zh/trademark-checker/index.html' ||
+      rel === 'shopify-theme-detector/index.html' ||
+      rel === 'zh/shopify-theme-detector/index.html'
     ) {
       assert.ok(html.includes('id="turnstile-slot"'), `${rel} missing #turnstile-slot`);
       assert.ok(html.includes('data-turnstile-sitekey='), `${rel} missing data-turnstile-sitekey`);
+    }
+
+    if (refreshedAndNewPages.has(rel)) {
+      assert.ok(
+        !bannedAiVoiceRegex.test(html),
+        `${rel} contains banned EN/ZH AI-voice token`
+      );
+    }
+
+    if (toolSchemaPages.has(rel)) {
+      for (const reqType of ['FAQPage', 'SoftwareApplication', 'BreadcrumbList']) {
+        assert.ok(types.has(reqType), `${rel} JSON-LD @graph missing ${reqType}`);
+      }
+    }
+
+    if (guideFaqPages.has(rel)) {
+      assert.ok(types.has('FAQPage'), `${rel} guide JSON-LD @graph missing FAQPage`);
     }
 
     // 408 pSEO detail pages: FAQPage with 3 Q&As
@@ -954,10 +1109,18 @@ test('Gate1 Static HTTP: Ephemeral server returns 200 on core/pSEO routes, 404 o
       '/zh/trademark-checker/',
       '/margin-calculator/',
       '/zh/margin-calculator/',
+      '/breakeven-roas-calculator/',
+      '/zh/breakeven-roas-calculator/',
+      '/shopify-theme-detector/',
+      '/zh/shopify-theme-detector/',
       '/trademark/',
       '/trademark/disney/',
       '/tro-law-firms/gbc/',
       '/guides/amazon-tro-trademark-guide/',
+      '/guides/shopify-trademark-infringement-guide/',
+      '/zh/guides/shopify-trademark-infringement-guide/',
+      '/guides/shopify-1688-sourcing-guide/',
+      '/guides/etsy-trademark-compliance-guide/',
       '/privacy/',
       '/terms/',
     ];
@@ -1021,7 +1184,14 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
           '/',
           '/zh/',
           '/trademark-checker/',
+          '/zh/trademark-checker/',
           '/margin-calculator/',
+          '/breakeven-roas-calculator/',
+          '/zh/breakeven-roas-calculator/',
+          '/shopify-theme-detector/',
+          '/zh/shopify-theme-detector/',
+          '/guides/shopify-trademark-infringement-guide/',
+          '/zh/guides/shopify-trademark-infringement-guide/',
           '/trademark/disney/',
           '/tro-law-firms/gbc/',
         ];
@@ -1522,7 +1692,18 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
         viewport: { width: 820, height: 900 },
       });
       try {
-        for (const route of ['/', '/zh/', '/trademark/disney/']) {
+        for (const route of [
+          '/',
+          '/zh/',
+          '/trademark/disney/',
+          '/breakeven-roas-calculator/',
+          '/zh/breakeven-roas-calculator/',
+          '/shopify-theme-detector/',
+          '/zh/shopify-theme-detector/',
+          '/trademark-checker/',
+          '/zh/trademark-checker/',
+          '/guides/shopify-trademark-infringement-guide/',
+        ]) {
           await ctx.page.goto(`${siteBase}${route}`, { waitUntil: 'networkidle0' });
           const headerCheck = await ctx.page.evaluate(() => {
             const header = document.querySelector('header');
@@ -1558,6 +1739,142 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
     }
 
     // -----------------------------------------------------------------------
+    // 4c. Break-Even ROAS Calculator (/breakeven-roas-calculator/ & /zh/)
+    //     + Shopify Theme Detector (/shopify-theme-detector/ & /zh/) E2E
+    // -----------------------------------------------------------------------
+    {
+      const ctx = await setupBrowserPage(browser, apiBridge.baseUrl, {
+        viewport: { width: 1440, height: 900 },
+      });
+      try {
+        for (const roasRoute of ['/breakeven-roas-calculator/', '/zh/breakeven-roas-calculator/']) {
+          const isZh = roasRoute.startsWith('/zh/');
+          ctx.clearTelemetry();
+          await ctx.page.goto(`${siteBase}${roasRoute}`, { waitUntil: 'networkidle0' });
+
+          await ctx.page.waitForFunction(() => {
+            const roas = document.getElementById('margin-roas')?.textContent || '';
+            const pure = document.getElementById('margin-pure-roas')?.textContent || '';
+            return roas.includes('2.37') && pure.includes('1.54x');
+          });
+
+          const roasSnap = await ctx.page.evaluate(() => {
+            const requiredIds = [
+              'margin-title-input',
+              'margin-price-input',
+              'margin-currency-select',
+              'margin-cost-range',
+              'margin-shipping',
+              'margin-profit',
+              'margin-pct',
+              'margin-cpa',
+              'margin-roas',
+              'margin-pure-roas',
+              'margin-advice',
+              'margin-keywords',
+              'link-1688',
+              'link-aliexpress',
+              'link-taobao',
+              'margin-check-trademark-link',
+            ];
+            const missingIds = requiredIds.filter((id) => !document.getElementById(id));
+            const bodyText = document.body.textContent || '';
+            const hrefs = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).map(
+              (a) => a.getAttribute('href') || ''
+            );
+            const tableText = Array.from(document.querySelectorAll('table'))
+              .map((t) => t.textContent || '')
+              .join(' ');
+            return {
+              missingIds,
+              roasText: document.getElementById('margin-roas')?.textContent || '',
+              pureRoasText: document.getElementById('margin-pure-roas')?.textContent || '',
+              currencyLabel: (document.getElementById('margin-currency-select')?.textContent || '').trim(),
+              hrefs,
+              tableText,
+              bodyLen: bodyText.length,
+            };
+          });
+
+          assert.deepEqual(roasSnap.missingIds, [], `${roasRoute} missing #margin-* IDs`);
+          assert.ok(roasSnap.roasText.includes('2.37'), `${roasRoute} #margin-roas expected 2.37, got ${roasSnap.roasText}`);
+          assert.ok(roasSnap.pureRoasText.includes('1.54x'), `${roasRoute} #margin-pure-roas expected 1.54x, got ${roasSnap.pureRoasText}`);
+          assert.ok(roasSnap.currencyLabel.includes('USD'), `${roasRoute} expected USD label`);
+
+          const expectedMarginHref = isZh ? '/zh/margin-calculator/' : '/margin-calculator/';
+          const expectedTrademarkHref = isZh ? '/zh/trademark-checker/' : '/trademark-checker/';
+          assert.ok(roasSnap.hrefs.includes(expectedMarginHref), `${roasRoute} missing link to ${expectedMarginHref}`);
+          assert.ok(
+            roasSnap.hrefs.some((h) => h.startsWith(expectedTrademarkHref)),
+            `${roasRoute} missing link to ${expectedTrademarkHref}`
+          );
+
+          for (const pct of ['20%', '30%', '40%', '50%', '60%', '65%', '70%']) {
+            assert.ok(roasSnap.tableText.includes(pct), `${roasRoute} Margin-to-ROAS table missing ${pct}`);
+          }
+
+          await ctx.page.click('#margin-currency-select');
+          await ctx.page.waitForSelector('[role="option"]');
+          const currencyCount = await ctx.page.evaluate(
+            () => document.querySelectorAll('[role="option"]').length
+          );
+          assert.equal(currencyCount, 19, `${roasRoute} expected 19 currencies`);
+          await ctx.page.keyboard.press('Escape');
+
+          assert.deepEqual(ctx.consoleErrors, [], `Console errors on ${roasRoute}`);
+          assert.deepEqual(ctx.pageErrors, [], `Page errors on ${roasRoute}`);
+        }
+
+        // Shopify Theme Detector (EN + ZH) with mocked API bridge
+        for (const themeRoute of ['/shopify-theme-detector/', '/zh/shopify-theme-detector/']) {
+          ctx.clearTelemetry();
+          apiBridge.setThemeDetectMode('detected');
+          await ctx.page.goto(`${siteBase}${themeRoute}`, { waitUntil: 'networkidle0' });
+
+          await ctx.page.waitForSelector('#theme-url-input');
+          await ctx.page.waitForSelector('#theme-submit-btn');
+          await ctx.page.waitForSelector('#theme-result');
+
+          // Click example button (gymshark.com) -> detected state
+          const clickedExample = await ctx.page.evaluate(() => {
+            const btn = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+              (b) => (b.textContent || '').trim() === 'gymshark.com'
+            );
+            if (!btn) return false;
+            btn.click();
+            return true;
+          });
+          assert.ok(clickedExample, `${themeRoute} missing gymshark.com example button`);
+
+          await ctx.page.waitForFunction(() => {
+            const r = document.getElementById('theme-result')?.textContent || '';
+            return r.includes('Impulse') && r.includes('857') && r.includes('gymshark.myshopify.com');
+          });
+
+          // Blocked state -> Chrome Extension fallback CTA
+          apiBridge.setThemeDetectMode('blocked');
+          await ctx.page.click('#theme-url-input', { count: 3 });
+          await ctx.page.keyboard.press('Backspace');
+          await ctx.page.type('#theme-url-input', 'allbirds.com');
+          await ctx.page.click('#theme-submit-btn');
+
+          await ctx.page.waitForFunction(() => {
+            const resEl = document.getElementById('theme-result');
+            if (!resEl) return false;
+            const cws = resEl.querySelector<HTMLAnchorElement>('a[href*="chromewebstore.google.com"]');
+            return Boolean(cws && cws.href.includes('theme_detector_fallback'));
+          });
+
+          assert.deepEqual(ctx.consoleErrors, [], `Console errors on ${themeRoute}`);
+          assert.deepEqual(ctx.pageErrors, [], `Page errors on ${themeRoute}`);
+        }
+      } finally {
+        apiBridge.setThemeDetectMode('passthrough');
+        await ctx.page.close();
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // 5. Mobile 390x844: shadcn Sheet (island / vs lazy static /trademark/disney/),
     //    delegated cws_install_click on static page, overflow & mobile screenshots
     // -----------------------------------------------------------------------
@@ -1567,7 +1884,18 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
       });
       try {
         // Check overflow across key mobile pages
-        for (const route of ['/', '/zh/', '/trademark-checker/', '/margin-calculator/']) {
+        for (const route of [
+          '/',
+          '/zh/',
+          '/trademark-checker/',
+          '/zh/trademark-checker/',
+          '/margin-calculator/',
+          '/breakeven-roas-calculator/',
+          '/zh/breakeven-roas-calculator/',
+          '/shopify-theme-detector/',
+          '/zh/shopify-theme-detector/',
+          '/guides/shopify-trademark-infringement-guide/',
+        ]) {
           ctx.clearTelemetry();
           await ctx.page.goto(`${siteBase}${route}`, { waitUntil: 'networkidle0' });
           const overflow = await ctx.page.evaluate(() => ({
@@ -1609,6 +1937,19 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
         assert.equal(islandSheetOpen.hasDialog, true);
         assert.equal(islandSheetOpen.expanded, 'true');
         assert.equal(islandSheetOpen.opacity, '1');
+        const drawerLinks = await ctx.page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLAnchorElement>('[role="dialog"] a[href]')).map(
+            (a) => a.getAttribute('href') || ''
+          )
+        );
+        assert.ok(
+          drawerLinks.includes('/breakeven-roas-calculator/'),
+          'MobileNavSheet missing /breakeven-roas-calculator/'
+        );
+        assert.ok(
+          drawerLinks.includes('/shopify-theme-detector/'),
+          'MobileNavSheet missing /shopify-theme-detector/'
+        );
         await ctx.page.screenshot({ path: path.join(screenshotDir, 'mobile-sheet-open.png'), fullPage: false });
 
         await ctx.page.keyboard.press('Escape');

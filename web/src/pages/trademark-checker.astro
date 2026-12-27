@@ -68,9 +68,26 @@ const jsonLd = buildToolJsonLd({
         <TrademarkChecker client:load lang={lang} turnstileSiteKey={turnstileSiteKey} />
       </div>
 
-      <div class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-2">
-        <h2 class="text-lg font-semibold text-[#111827]">{t.explainHeading}</h2>
-        <p class="text-sm text-[#52525B] leading-[1.65]">{t.explainBody}</p>
+      <div class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-4">
+        <div class="space-y-2">
+          <h2 class="text-lg font-semibold text-[#111827]">{t.directAnswerHeading}</h2>
+          <p class="text-sm text-[#52525B] leading-[1.65]">{t.directAnswerBody}</p>
+        </div>
+        <div class="space-y-2 pt-3 border-t border-[#E5E7EB]">
+          <h2 class="text-base font-semibold text-[#111827]">{t.explainHeading}</h2>
+          <p class="text-sm text-[#52525B] leading-[1.65]">{t.explainBody}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-[#52525B]">
+          <a href="/tro-law-firms/" class="font-medium text-[#2563EB] hover:underline">
+            Browse Cited TRO Law Firms &rarr;
+          </a>
+          <a href="/margin-calculator/" class="font-medium text-[#2563EB] hover:underline">
+            1688 Margin Calculator &rarr;
+          </a>
+          <a href="/breakeven-roas-calculator/" class="font-medium text-[#2563EB] hover:underline">
+            Break-Even ROAS Calculator &rarr;
+          </a>
+        </div>
       </div>
 
       <div class="space-y-4 pt-2">

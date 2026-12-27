@@ -43,6 +43,8 @@ export const SITE_COPY = {
     footerLinks: {
       trademark: 'Trademark Checker',
       margin: 'Margin Calculator',
+      roas: 'Break-even ROAS Calculator',
+      themeDetector: 'Shopify Theme Detector',
       brandIndex: 'Brand Index',
       guides: 'Guides',
       firms: 'TRO Law Firms',
@@ -164,7 +166,7 @@ export const SITE_COPY = {
         },
         {
           icon: 'book',
-          countLabel: '9 Guides',
+          countLabel: '10 Guides',
           title: 'Platform & Category Guides',
           body: 'Pre-listing checklists for Amazon, Etsy, TikTok Shop, and Shopify + 1688 sourcing across 5 risk categories.',
           href: '/guides/',
@@ -207,13 +209,16 @@ export const SITE_COPY = {
     },
 
     trademarkTool: {
-      metaTitle: 'Free Trademark & TRO Infringement Checker | DropGuard',
+      metaTitle: 'Free USPTO Trademark Search: Infringement Tool | DropGuard',
       metaDesc:
-        'Check product titles against 100,000+ USPTO and Illinois TRO records with fuzzy matching and ?q= shareable links free.',
-      pageHeading: 'Free Trademark & Illinois TRO Checker',
+        'Free USPTO trademark search and infringement checker. Screen product titles against 100,000+ USPTO and TRO records to check if a product is trademarked.',
+      pageHeading: 'Free USPTO Trademark Search & Infringement Checker',
       pageSubtitle:
-        'Verify Amazon, Etsy, TikTok Shop, and Shopify product titles against 100,000+ USPTO and TRO trademark records in seconds. Share any scan via ?q= URLs.',
-      cardTitle: 'Trademark & TRO Checker',
+        'Check if a product is trademarked before listing on Amazon, Etsy, TikTok Shop, or Shopify. Screen product titles against 100,000+ USPTO and Illinois TRO records in seconds.',
+      directAnswerHeading: 'How to check if a product is trademarked for free',
+      directAnswerBody:
+        'Paste your product title or brand keyword into the trademark infringement checker above. DropGuard screens 100,000+ USPTO and Illinois TRO reference records using Damerau-Levenshtein fuzzy matching and category context in seconds, with shareable ?q= scan links and no account required.',
+      cardTitle: 'USPTO Trademark & TRO Checker',
       cardSubtitle: '100,000+ USPTO & TRO records',
       inputLabel: 'Product title or brand keywords',
       inputPlaceholder: 'e.g., Kucci Bag or Apple Watch Band Storage Organizer Case',
@@ -264,10 +269,14 @@ export const SITE_COPY = {
       explainHeading: 'What does each risk level mean?',
       explainBody:
         'SAFE indicates no USPTO or TRO keyword match was found in the submitted title. WARNING signals a medium-risk or contextual match that requires inspecting packaging and brand imagery. DANGER indicates a direct or fuzzy match against a heavily enforced trademark or TRO target.',
-      faqHeading: 'Trademark Checker FAQ',
+      faqHeading: 'USPTO Trademark Search & Infringement FAQ',
       faqs: [
         {
-          q: 'Why does DropGuard use fuzzy matching on trademark checks?',
+          q: 'How to check if a product is trademarked before selling online?',
+          a: 'Enter the full product title, brand name, and packaging keywords in the free USPTO trademark search tool above, then inspect both exact and fuzzy matches. For logos or product shapes not captured in text titles, verify image records directly on USPTO.gov before ordering inventory.',
+        },
+        {
+          q: 'Why does DropGuard use fuzzy matching on trademark infringement checks?',
           a: 'Suppliers frequently alter brand names by one transposed letter or substitution such as Nkie or Kucci Bag. Damerau-Levenshtein matching catches adjacent transpositions and single-character typos without flagging unrelated everyday words.',
         },
         {
@@ -282,13 +291,16 @@ export const SITE_COPY = {
     },
 
     marginTool: {
-      metaTitle: 'Free 1688 Margin & CPA Calculator | DropGuard',
+      metaTitle: 'Shopify Profit Margin Calculator & 1688 Tool | DropGuard',
       metaDesc:
-        'Estimate 1688 factory costs, packet shipping, gross margin, and break-even CPA across 19 currencies with 1-click IP check.',
-      pageHeading: 'Free 1688 Margin & Break-even CPA Calculator',
+        'Free Shopify profit margin calculator and dropshipping profit tool. Estimate 1688 factory cost, shipping, gross margin, and CPA across 19 currencies.',
+      pageHeading: 'Free Shopify Profit Margin & Dropshipping Calculator',
       pageSubtitle:
-        'Model factory ex-works cost (18%–28% of retail), packet air shipping, gross profit percentage, and maximum Meta/TikTok CPA across 19 currencies before sourcing inventory on 1688 or AliExpress.',
-      cardTitle: '1688 Margin & CPA Calculator',
+        'Model 1688 ex-works factory cost (18%–28% of retail), packet air shipping, gross profit percentage, and Meta/TikTok break-even CPA ceilings across 19 store currencies.',
+      directAnswerHeading: 'How Shopify & dropshipping profit margins work',
+      directAnswerBody:
+        'Gross profit margin equals (Retail Price minus Factory Cost minus Shipping) divided by Retail Price. DropGuard normalizes 19 store currencies to USD before applying 18%–28% 1688 factory benchmarks and $1.80–$4.80 packet air shipping floors, then caps break-even ad CPA at 65% of gross profit.',
+      cardTitle: 'Shopify Profit Margin & 1688 Calculator',
       cardSubtitle: '18%–28% factory benchmark',
       titleLabel: 'Product keyword or store title',
       titlePlaceholder: 'e.g., Wireless Magnetic Car Charger',
@@ -304,6 +316,7 @@ export const SITE_COPY = {
       metricCostSub: '18%–28% estimate',
       metricCpaLabel: 'Break-even CPA Cap',
       metricRoasSuffix: 'x ROAS floor',
+      metricPureRoasLabel: 'Pure BE ROAS (1 / Margin):',
       metricProfitLabel: 'Est. Gross Profit',
       metricMarginSuffix: '% margin',
       metricShipLabel: 'Packet Shipping',
@@ -315,6 +328,8 @@ export const SITE_COPY = {
       btnCheckTrademark: 'Check Trademark Risk for This Product',
       footerPrompt: 'Want auto-scraped Shopify prices & Google Lens lookup?',
       footerLink: 'Open on Shopify via free Extension',
+      roasCrossLinkPrompt: 'Want to model target ROAS and pure ad-spend break-even?',
+      roasCrossLinkCta: 'Open Break-even ROAS Calculator',
       formulaHeading: 'Formula Breakdown',
       formulaHeaders: ['Metric', 'DropGuard Rule (USD-Normalized)'],
       formulaRows: [
@@ -326,19 +341,99 @@ export const SITE_COPY = {
         ],
         ['Break-even CPA cap', '65% of gross profit (0 if gross profit is negative)'],
       ],
-      faqHeading: 'Margin Calculator FAQ',
+      faqHeading: 'Shopify Profit Margin Calculator FAQ',
       faqs: [
         {
-          q: 'Why does the calculator normalize non-USD prices first?',
-          a: 'Applying a fixed $1.80–$4.80 shipping floor directly to 5,980 JPY without FX conversion would distort margins. DropGuard converts all 19 supported currencies to USD before applying cost and shipping floors, then converts outputs back to 2 decimals.',
+          q: 'What is the profit margin for Shopify?',
+          a: 'In Shopify dropshipping and DTC ecommerce, sellers typically target a 50% to 70% gross margin before ad spend so paid acquisition and payment fees still leave positive net margin. At $39.99 USD with $9.20 midpoint 1688 cost and $4.80 packet shipping, gross profit is $25.99 (65.0% gross margin).',
         },
         {
-          q: 'Why is the break-even CPA cap set to 65% of gross profit?',
-          a: 'Reserving 35% of gross profit helps absorb payment processing fees, minor return rates, and currency conversion spread so Meta or TikTok ad campaigns do not lose money at scale.',
+          q: 'Does 20% margin mean 20% profit?',
+          a: 'Not always. A 20% gross margin means 20% of revenue remains after COGS and shipping—before ad spend, payment fees, and refunds. Margin also differs from markup: a 20% markup on cost equals only a 16.7% gross margin on retail price.',
         },
         {
-          q: 'Can DropGuard pull product prices automatically from Shopify?',
-          a: 'Yes. The free Chrome Extension reads the active Shopify product title, store currency, retail price, and image directly from the page and opens 1688, Taobao, AliExpress, and Google Lens searches in one click.',
+          q: 'What is a 30% margin on $100?',
+          a: 'A 30% gross margin on a $100 retail order equals $30 in gross profit, leaving $70 for product cost and shipping combined. If you allocate 65% of that $30 gross profit to ads, your conservative break-even CPA cap is $19.50.',
+        },
+        {
+          q: 'Why does the calculator normalize non-USD prices and cap CPA at 65%?',
+          a: 'Applying a fixed $1.80–$4.80 shipping floor directly to 5,980 JPY without FX conversion would distort margins. DropGuard converts 19 currencies to USD first, and reserves 35% of gross profit to cover payment fees, minor returns, and currency spread.',
+        },
+      ] satisfies FaqItem[],
+    },
+
+    roasTool: {
+      metaTitle: 'Free Breakeven ROAS Calculator (Break-Even ROAS) | DropGuard',
+      metaDesc:
+        'Free break-even ROAS calculator for Shopify and dropshipping. Compute exact BE ROAS (1 / margin), 65% CPA cap, and 1688 unit economics in 19 currencies.',
+      pageHeading: 'Free Break-Even ROAS Calculator (BE ROAS & CPA)',
+      pageSubtitle:
+        'Calculate your exact break-even ROAS (1 / Gross Margin %) and DropGuard’s conservative 65% gross-profit CPA floor across 19 currencies before launching Meta or TikTok ads.',
+      directAnswerHeading: 'What is break-even ROAS and how do you calculate it?',
+      directAnswerBody:
+        'Break-even ROAS is the minimum Return on Ad Spend where ad revenue covers product cost, shipping, and ad spend with zero net profit: Break-even ROAS = 1 / Gross Margin %. For example, a 50% gross margin gives a 2.00x pure BE ROAS. DropGuard also computes a conservative 65% CPA ROAS floor to keep campaigns safe after fees and returns.',
+      cardTitle: 'Break-Even ROAS & CPA Calculator',
+      cardSubtitle: 'Pure BE ROAS + 65% CPA floor',
+      formulaHeading: 'Break-Even ROAS Formula & 65% CPA Floor',
+      formulaHeaders: ['Metric', 'Formula', 'When to Use'],
+      formulaRows: [
+        [
+          'Pure Break-Even ROAS (BE ROAS)',
+          '1 / Gross Margin % (or Retail Price / Gross Profit)',
+          'Theoretical zero-profit ROAS threshold before payment fees and refunds',
+        ],
+        [
+          '65% Gross Profit CPA Cap',
+          '0.65 × Gross Profit',
+          'Conservative ad acquisition ceiling reserving 35% buffer for fees & returns',
+        ],
+        [
+          'DropGuard ROAS Floor',
+          '1 / (0.65 × Gross Margin %)',
+          'Conservative scaling ROAS floor displayed in #margin-roas',
+        ],
+      ],
+      tableHeading: 'Gross Margin to Break-Even ROAS Reference Table',
+      tableSubtitle:
+        'Quickly convert common 20% to 70% ecommerce gross margins into pure break-even ROAS and conservative 65% CPA ROAS floors.',
+      tableHeaders: [
+        'Gross Margin %',
+        'Pure Break-Even ROAS',
+        '65% CPA ROAS Floor',
+        'Max Ad Spend Share (65% Cap)',
+      ],
+      tableRows: [
+        ['20%', '5.00x', '7.69x', '13.0% of revenue'],
+        ['25%', '4.00x', '6.15x', '16.3% of revenue'],
+        ['30%', '3.33x', '5.13x', '19.5% of revenue'],
+        ['35%', '2.86x', '4.40x', '22.8% of revenue'],
+        ['40%', '2.50x', '3.85x', '26.0% of revenue'],
+        ['50%', '2.00x', '3.08x', '32.5% of revenue'],
+        ['60%', '1.67x', '2.56x', '39.0% of revenue'],
+        ['65%', '1.54x', '2.37x', '42.3% of revenue'],
+        ['70%', '1.43x', '2.20x', '45.5% of revenue'],
+      ],
+      marginCrossLinkPrompt: 'Need full 1688 factory cost brackets and sourcing links?',
+      marginCrossLinkCta: 'Open 1688 Margin Calculator',
+      trademarkCrossLinkPrompt: 'Check brand & TRO risk before spending on ads:',
+      trademarkCrossLinkCta: 'Open USPTO Trademark Checker',
+      faqHeading: 'Break-Even ROAS Calculator FAQ',
+      faqs: [
+        {
+          q: 'How do you calculate break-even ROAS?',
+          a: 'Divide 1 by your gross profit margin percentage (expressed as a decimal), or divide Retail Price by Gross Profit per order. If a $40 product yields $20 in gross profit (50% margin), pure break-even ROAS is 1 / 0.50 = 2.00x.',
+        },
+        {
+          q: 'What is a good break-even ROAS for dropshipping?',
+          a: 'Most profitable Shopify and dropshipping products aim for a pure break-even ROAS below 2.00x (gross margin of 50% or higher). That gives Meta or TikTok campaigns room to stay profitable around 2.2x–3.0x delivered ROAS.',
+        },
+        {
+          q: 'Why does DropGuard show both Pure BE ROAS and a 65% CPA ROAS floor?',
+          a: 'Pure BE ROAS (1 / Margin) assumes zero refunds, zero payment processing fees, and zero FX spread. DropGuard’s 65% CPA floor reserves 35% of gross profit for real-world ecommerce friction so ad accounts do not over-spend.',
+        },
+        {
+          q: 'Does this ROAS calculator work for EUR, GBP, JPY, and other currencies?',
+          a: 'Yes. Select any of the 19 supported store currencies in the calculator above; DropGuard normalizes prices to USD for factory and shipping floors and computes exact 2-decimal local CPA and ROAS targets.',
         },
       ] satisfies FaqItem[],
     },
@@ -421,6 +516,8 @@ export const SITE_COPY = {
     footerLinks: {
       trademark: '商标排查',
       margin: '利润计算器',
+      roas: '保本 ROAS 计算器',
+      themeDetector: 'Shopify 主题检测',
       brandIndex: '高危商标库',
       guides: '合规指南',
       firms: 'TRO 律所',
@@ -541,7 +638,7 @@ export const SITE_COPY = {
         },
         {
           icon: 'book',
-          countLabel: '9 篇指南',
+          countLabel: '10 篇指南',
           title: '平台与类目合规指南',
           body: '涵盖 Amazon、Etsy、TikTok Shop、Shopify 与 1688 选品清单及 5 大类目避坑解析。',
           href: '/zh/guides/',
@@ -584,13 +681,16 @@ export const SITE_COPY = {
     },
 
     trademarkTool: {
-      metaTitle: '免费美国商标与 TRO 侵权排查工具 | DropGuard',
+      metaTitle: '免费美国商标查询与 TRO 侵权风险排查工具 | DropGuard',
       metaDesc:
-        '支持 Amazon/Etsy/TikTok/Shopify 标题在线检索 10万+ USPTO 与 TRO 商标库，支持 ?q= 分享链接与模糊变体比对。',
-      pageHeading: '免费跨境商标与美国 TRO 侵权排查工具',
+        '免费美国商标查询与 TRO 侵权检测工具，支持检索 10万+ USPTO 与美国 TRO 案件高危品牌库，通过模糊拼写匹配与 ?q= 链接快速自查侵权风险。',
+      pageHeading: '免费美国商标查询与 TRO 侵权排查工具',
       pageSubtitle:
-        '支持通过 URL 参数 ?q= 直接带入排查词并生成可分享的核查链接，覆盖 Amazon、Etsy、TikTok Shop 与 Shopify 商品标题。',
-      cardTitle: '免费美国商标与 TRO 侵权排查',
+        '面向 Amazon、Etsy、TikTok Shop 与 Shopify 卖家的美国商标查询与 TRO 侵权检测工具：秒级检索 10 万+ USPTO 及美国 TRO 案件关联高危品牌库，支持 ?q= 参数直达排查。',
+      directAnswerHeading: '如何免费做美国商标查询与 TRO 侵权自查',
+      directAnswerBody:
+        '在上方输入完整商品标题或品牌关键词即可发起检索。系统会对照 10 万+ USPTO 注册商标与美国 TRO 案件关联高危品牌库执行防绕过解码与模糊拼写匹配，并结合上下文语境降低日用词误报；所有排查结果供上架前研究参考。',
+      cardTitle: '免费美国商标查询与 TRO 排查',
       cardSubtitle: '10万+ USPTO & TRO 商标库',
       inputLabel: '粘贴商品标题或品牌词',
       inputPlaceholder: '例如：Kucci Bag 或 Apple Watch Band Storage Organizer Case',
@@ -640,14 +740,18 @@ export const SITE_COPY = {
       explainHeading: '如何解读风险等级？',
       explainBody:
         'SAFE 表示未命中已知 USPTO 或 TRO 词库；WARNING 表示存在近似拼写或需要结合类目语境人工复核；DANGER 表示命中高危注册商标或活跃 TRO 品牌，建议立即核查授权链路后再上架。',
-      faqHeading: '常见问题',
+      faqHeading: '美国商标查询与 TRO 侵权常见问题',
       faqs: [
+        {
+          q: '上架前怎么查询产品有没有美国商标或 TRO 侵权风险？',
+          a: '将完整英文商品标题、品牌词或包装描述粘贴到上方美国商标查询框即可排查精确匹配与近似变体；对于纯图形 LOGO 或产品外观专利，仍需前往 USPTO.gov 配合图像检索或委托知识产权律师核验。',
+        },
         {
           q: '为什么支持模糊匹配与防绕过解码？',
           a: '部分供应链标题会通过换位或数字替代来规避检测（如 Nkie、Kucci Bag 或 P0kemon）。DropGuard 使用 Damerau-Levenshtein 与字符还原识别这类变体，同时避免误伤正常日用词。',
         },
         {
-          q: '上下文消歧如何降低误报？',
+          q: '上下文消歧如何降低美国 TRO 案件排查的误报？',
           a: '像 Apple、Ring、1989、Toad 这类词在不同品类中含义不同。系统会结合周边词判定语境：例如 Organic Fresh Apple Cider、Vintage 1989 Poster、Garden Toad Ceramic Statue 会保持 SAFE，而 Apple Watch 配件或 Mario Toad 周边会触发提醒。',
         },
         {
@@ -658,13 +762,16 @@ export const SITE_COPY = {
     },
 
     marginTool: {
-      metaTitle: '免费 1688 利润与保本 CPA 计算器 | DropGuard',
+      metaTitle: '免费 Shopify 利润计算器与 1688 毛利 CPA 测算 | DropGuard',
       metaDesc:
-        '支持 19 种币种，估算 1688 出厂成本、运费、毛利率与 Meta/TikTok 保本 CPA 上限，并支持一键排查商标风险。',
-      pageHeading: '免费 1688 利润与保本 CPA 计算器',
+        '免费 Shopify 利润计算器，支持 19 种币种换算，自动估算 1688 出厂成本、跨境小包运费、毛利率与保本 CPA 上限，一键排查商标风险。',
+      pageHeading: '免费 Shopify 利润计算器（1688 成本与保本 CPA）',
       pageSubtitle:
-        '覆盖 19 种跨境货币，按零售价估算 1688 出厂成本区间、小包运费、毛利率与 Meta/TikTok 保本广告出价上限。',
-      cardTitle: '免费 1688 利润与保本 CPA 计算器',
+        '支持 19 种独立站结算币种，按零售价自动估算 1688 出厂成本区间（18%–28%）、跨境小包运费、单件毛利率与 Meta/TikTok 保本广告出价上限。',
+      directAnswerHeading: 'Shopify 与 1688 独立站毛利怎么计算',
+      directAnswerBody:
+        '单件毛利率等于（零售价 − 1688 出厂成本 − 跨境运费）/ 零售价 × 100%。DropGuard 先把 19 种外币按汇率折算为美元，套用 18%–28% 出厂价与 1.80–4.80 美元小包运费基准，再将保本广告 CPA 上限设为单件毛利的 65%。',
+      cardTitle: 'Shopify 利润与 1688 CPA 计算器',
       cardSubtitle: '18%–28% 出厂价基准',
       titleLabel: '商品关键词或店铺标题',
       titlePlaceholder: '例如：Wireless Magnetic Car Charger',
@@ -680,6 +787,7 @@ export const SITE_COPY = {
       metricCostSub: '18%–28% 区间估算',
       metricCpaLabel: '广告保本 CPA 上限',
       metricRoasSuffix: 'x 保本 ROAS',
+      metricPureRoasLabel: '纯保本 ROAS（1 / 毛利率）：',
       metricProfitLabel: '预估单件毛利',
       metricMarginSuffix: '% 毛利率',
       metricShipLabel: '跨境小包运费',
@@ -691,6 +799,8 @@ export const SITE_COPY = {
       btnCheckTrademark: '一键排查该商品商标 / TRO 风险',
       footerPrompt: '想自动抓取独立站售价与 Google Lens 搜图？',
       footerLink: '安装免费 Chrome 扩展一键提取',
+      roasCrossLinkPrompt: '想单独测算纯保本 ROAS 与各毛利率投产比门槛？',
+      roasCrossLinkCta: '打开保本 ROAS 计算器',
       formulaHeading: '计算规则说明',
       formulaHeaders: ['指标', 'DropGuard 计算口径（美元基准折算）'],
       formulaRows: [
@@ -699,19 +809,94 @@ export const SITE_COPY = {
         ['预估毛利', '零售价减去出厂成本均值与运费，全部币种保留两位小数'],
         ['保本 CPA 上限', '单件毛利的 65%（毛利为负时归零）'],
       ],
-      faqHeading: '常见问题',
+      faqHeading: 'Shopify 利润计算器常见问题',
       faqs: [
         {
-          q: '为什么非美元售价要先按汇率换算成美元再计算？',
-          a: '如果直接对 5,980 日元或韩元套用 $1.80–$4.80 的美元固定运费区间，会导致利润率严重失真。DropGuard 会先将 19 种币种折算为美元，套用出厂价与运费规则后再折算回目标币种并保留两位小数。',
+          q: 'Shopify 独立站做到多少毛利率比较稳妥？',
+          a: '跨境独立站投流品通常建议先测算到 50%–70% 左右的售前毛利率，以覆盖广告获客成本与支付通道费率。例如售价 $39.99 美元、出厂均价 $9.20 与小包运费 $4.80 时，单件毛利为 $25.99（毛利率 65.0%）。',
         },
         {
-          q: '为什么将保本 CPA 上限设为毛利的 65%？',
-          a: '预留 35% 的毛利空间可用于对冲支付通道手续费、常规退换货损耗与汇兑点差，避免广告放量时出现账面保本却实际亏损的情况。',
+          q: '20% 的毛利率等于赚了 20% 吗？',
+          a: '不完全一样。20% 毛利率表示扣除采购与运费后还剩 20% 营收毛利，尚未扣除广告费、收款手续费和退货损耗。此外，成本加价 20%（Markup）换算成售价毛利率只有约 16.7%。',
         },
         {
-          q: '测算完利润后如何检查产品是否侵权？',
-          a: '点击计算器下方的「一键排查该商品商标 / TRO 风险」按钮，即可把当前商品标题直接带入 DropGuard 商标排查页面。',
+          q: '100 美元售价做到 30% 毛利率是什么概念？',
+          a: '100 美元订单达到 30% 毛利率意味着采购加运费需控制在 70 美元以内，单件毛利为 30 美元。若按 DropGuard 毛利 65% 上限投放广告，保本广告 CPA 控制在 19.50 美元以内。',
+        },
+        {
+          q: '为什么非美元售价要先折算美元，并将 CPA 上限设为毛利的 65%？',
+          a: '如果直接对 5,980 日元套用 1.80–4.80 美元运费门槛会导致算账失真，因此必须先折算美元再换回本地币种。预留 35% 毛利缓冲则可用于对冲支付手续费、退换货和汇兑点差。',
+        },
+      ] satisfies FaqItem[],
+    },
+
+    roasTool: {
+      metaTitle: '免费保本 ROAS 计算器（广告盈亏平衡与 CPA 测算）| DropGuard',
+      metaDesc:
+        '免费保本 ROAS 计算器，支持 19 种币种与 1688 成本建模。快速计算纯保本 ROAS（1 / 毛利率）与 65% 毛利保守广告 CPA 上限。',
+      pageHeading: '免费保本 ROAS 计算器（广告盈亏平衡与 CPA）',
+      pageSubtitle:
+        '支持 19 种独立站结算币种，同时展示纯保本 ROAS（1 / 毛利率）与按 65% 毛利折算的保守广告 CPA 安全线，帮你在投 Meta 与 TikTok 广告前核准盈亏边界。',
+      directAnswerHeading: '什么是保本 ROAS，广告盈亏平衡怎么算？',
+      directAnswerBody:
+        '保本 ROAS（Break-even ROAS）指广告销售额刚好抵消货值、运费与广告支出时的最低投产比，计算公式为：纯保本 ROAS = 1 / 毛利率。以 50% 毛利率为例，纯保本 ROAS 为 2.00x；考虑到收款费率与退货损耗，DropGuard 同时给出毛利 65% 对应的保守 ROAS 安全线。',
+      cardTitle: '保本 ROAS 与 CPA 计算器',
+      cardSubtitle: '纯保本 ROAS + 65% 保守安全线',
+      formulaHeading: '保本 ROAS 公式与 65% 保守 CPA 安全线',
+      formulaHeaders: ['指标名称', '计算公式', '实际用途'],
+      formulaRows: [
+        [
+          '纯保本 ROAS（BE ROAS）',
+          '1 / 毛利率（或 零售价 / 单件毛利）',
+          '不计退货与收款手续费时的理论盈亏平衡阈值',
+        ],
+        [
+          '65% 保守 CPA 上限',
+          '单件毛利 × 65%',
+          '预留 35% 毛利缓冲，避免账面持平但实际亏损',
+        ],
+        [
+          'DropGuard 保守 ROAS 线',
+          '1 / (0.65 × 毛利率)',
+          '计算器中 #margin-roas 显示的广告安全投产比底线',
+        ],
+      ],
+      tableHeading: '常见毛利率与保本 ROAS 速查对照表',
+      tableSubtitle:
+        '对照 20% 到 70% 的常见独立站毛利率，查看纯保本 ROAS 与按 65% 毛利折算的保守 ROAS 下限。',
+      tableHeaders: ['单件毛利率', '纯保本 ROAS', '保守 ROAS 下限（65% 上限）', '广告费占营收比上限'],
+      tableRows: [
+        ['20%', '5.00x', '7.69x', '营收的 13.0%'],
+        ['25%', '4.00x', '6.15x', '营收的 16.3%'],
+        ['30%', '3.33x', '5.13x', '营收的 19.5%'],
+        ['35%', '2.86x', '4.40x', '营收的 22.8%'],
+        ['40%', '2.50x', '3.85x', '营收的 26.0%'],
+        ['50%', '2.00x', '3.08x', '营收的 32.5%'],
+        ['60%', '1.67x', '2.56x', '营收的 39.0%'],
+        ['65%', '1.54x', '2.37x', '营收的 42.3%'],
+        ['70%', '1.43x', '2.20x', '营收的 45.5%'],
+      ],
+      marginCrossLinkPrompt: '需要查看 1688 出厂价估算与搜款比价入口？',
+      marginCrossLinkCta: '打开 1688 利润计算器',
+      trademarkCrossLinkPrompt: '投放广告前先自查产品标题是否侵权：',
+      trademarkCrossLinkCta: '打开免费美国商标查询',
+      faqHeading: '保本 ROAS 计算器常见问题',
+      faqs: [
+        {
+          q: '如何根据产品毛利率快速算出保本 ROAS？',
+          a: '用 1 除以毛利率小数即可得到纯保本 ROAS。例如售价 40 美元、扣除采购和运费后毛利 20 美元（毛利率 50%），纯保本 ROAS 就是 1 / 0.50 = 2.00x。',
+        },
+        {
+          q: 'Shopify 独立站广告投产比做到多少能赚钱？',
+          a: '这取决于毛利率。若纯保本 ROAS 能控制在 2.00x 以下（毛利率 50% 以上），广告账户在 2.3x–3.0x ROAS 区间通常更有放量余地。',
+        },
+        {
+          q: '为什么计算器同时显示纯保本 ROAS 和 65% CPA 对应 ROAS？',
+          a: '纯保本 ROAS 没有计入退款率、支付通道费和汇兑损耗。按毛利 65% 设定的保守 ROAS 线能帮你预留 35% 安全垫，避免跑量后回款亏损。',
+        },
+        {
+          q: '支持欧元、英镑或日元站点测算保本 ROAS 吗？',
+          a: '支持。在上方切换任意 19 种常用跨境币种，计算器会先按美元基准核算工厂成本与小包运费，再输出对应的当地币种保本 CPA 与 ROAS。',
         },
       ] satisfies FaqItem[],
     },

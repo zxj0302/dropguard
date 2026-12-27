@@ -23,13 +23,17 @@ DropGuard screens product titles against 100,000+ USPTO and TRO trademark record
 - [DropGuard 简体中文工作台 (ZH)](${SITE_URL}/zh/): Bilingual Chinese workbench for Amazon, Etsy, TikTok Shop, Shopify & 1688 sellers.
 - [Trademark & TRO Checker (EN)](${SITE_URL}/trademark-checker/): Supports ?q= URL auto-scan, 500-char titles, and offline EXTREME TRO fallback.
 - [商标与 TRO 排查工具 (ZH)](${SITE_URL}/zh/trademark-checker/): Chinese mirror of the live trademark & TRO scanner.
-- [1688 Margin Calculator (EN)](${SITE_URL}/margin-calculator/): 19 currencies, 2-decimal parity, and 1-click Trademark Risk cross-link.
-- [1688 利润计算器 (ZH)](${SITE_URL}/zh/margin-calculator/): Chinese 1688 margin and break-even CPA calculator.
+- [Shopify Profit Margin Calculator (EN)](${SITE_URL}/margin-calculator/): 19 currencies, 2-decimal parity, and 1-click Trademark Risk cross-link.
+- [Shopify 利润计算器 (ZH)](${SITE_URL}/zh/margin-calculator/): Chinese 1688 margin and break-even CPA calculator.
+- [Break-Even ROAS Calculator (EN)](${SITE_URL}/breakeven-roas-calculator/): Pure BE ROAS (1 / Gross Margin %) and 65% gross-profit CPA floor across 19 currencies.
+- [保本 ROAS 计算器 (ZH)](${SITE_URL}/zh/breakeven-roas-calculator/): Chinese break-even ROAS and conservative CPA floor calculator.
+- [Shopify Theme Detector (EN)](${SITE_URL}/shopify-theme-detector/): Free Shopify storefront theme, currency, and platform detector with Extension v1.0.7 batch scan fallback.
+- [Shopify 主题检测器 (ZH)](${SITE_URL}/zh/shopify-theme-detector/): Chinese Shopify theme and store currency detector.
 
 ## Verified pSEO Reference Guides
 - [EXTREME TRO Brand Index (${EXTREME_BRANDS.length} brands)](${SITE_URL}/trademark/): Verified EXTREME-risk brand pages strictly sourced from DropGuard’s dataset.
 - [TRO Law Firms Reference (${VERIFIED_LAW_FIRMS.length} cited firms)](${SITE_URL}/tro-law-firms/): Reference guides for GBC, Keith, AMS, and Sullivan based strictly on dataset citations.
-- [E-Commerce Compliance Guides](${SITE_URL}/guides/): 5 category guides and 4 platform guides (Amazon, Etsy, TikTok Shop, Shopify + 1688).
+- [E-Commerce Compliance Guides](${SITE_URL}/guides/): 5 category guides and 5 platform guides (Amazon, Etsy, TikTok Shop, Shopify IP, Shopify + 1688).
 ${PLATFORM_GUIDES.map((g) => `- [${g.titleEn}](${SITE_URL}/guides/${g.slug}/)`).join('\n')}
 
 ## Featured EXTREME Trademark Risk Guides

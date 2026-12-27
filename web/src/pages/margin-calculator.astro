@@ -13,7 +13,7 @@ const mirrorPath = '/zh/margin-calculator/';
 
 const breadcrumbs = [
   { name: 'Home', path: '/' },
-  { name: 'Margin Calculator', path: canonicalPath },
+  { name: 'Shopify Profit Margin Calculator', path: canonicalPath },
 ];
 
 const jsonLd = buildToolJsonLd({
@@ -57,7 +57,21 @@ const jsonLd = buildToolJsonLd({
           <h2 class="text-base font-semibold text-[#111827]">{t.cardTitle}</h2>
           <span class="text-xs text-[#52525B]">{t.cardSubtitle}</span>
         </div>
-        <MarginCalculator client:load lang={lang} />
+        <MarginCalculator client:load lang={lang} focus="margin" />
+      </div>
+
+      <div class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-3">
+        <h2 class="text-lg font-semibold text-[#111827]">{t.directAnswerHeading}</h2>
+        <p class="text-sm text-[#52525B] leading-[1.65]">{t.directAnswerBody}</p>
+        <p class="text-xs text-[#52525B] pt-1">
+          {t.roasCrossLinkPrompt}{' '}
+          <a
+            href="/breakeven-roas-calculator/"
+            class="font-medium text-[#2563EB] hover:underline"
+          >
+            {t.roasCrossLinkCta} &rarr;
+          </a>
+        </p>
       </div>
 
       <div class="space-y-3">

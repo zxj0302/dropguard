@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import StaticFaqList from '@/components/astro/StaticFaqList.astro';
+import ShopifyThemeDetector from '@/components/workbench/ShopifyThemeDetector';
+import { THEME_DETECTOR_COPY } from '@/lib/themeDetectorCopy';
+import { buildToolJsonLd } from '@/lib/seo';
+
+const lang = 'en';
+const t = THEME_DETECTOR_COPY[lang];
+const canonicalPath = '/shopify-theme-detector/';
+const mirrorPath = '/zh/shopify-theme-detector/';
+
+const procEnv = (
+  globalThis as { process?: { env?: Record<string, string | undefined> } }
+).process?.env;
+const turnstileSiteKey = (
+  import.meta.env.TURNSTILE_SITE_KEY ||
+  procEnv?.TURNSTILE_SITE_KEY ||
+  ''
+).trim();
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: t.breadcrumbCurrent, path: canonicalPath },
+];
+
+const jsonLd = buildToolJsonLd({
+  lang,
+  title: t.metaTitle,
+  description: t.metaDesc,
+  canonicalPath,
+  appName: t.cardTitle,
+  breadcrumbs,
+  faqs: t.faqs,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.metaTitle}
+  description={t.metaDesc}
+  canonicalPath={canonicalPath}
+  mirrorPath={mirrorPath}
+  jsonLd={jsonLd}
+  hasReactIslands={true}
+>
+  <section class="bg-white py-10 sm:py-14">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="max-w-4xl space-y-8">
+        <div>
+          <BreadcrumbNav items={breadcrumbs} />
+          <div class="space-y-3">
+            <h1 class="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111827]">
+              {t.pageHeading}
+            </h1>
+            <p class="max-w-2xl text-base text-[#52525B] leading-[1.65]">
+              {t.pageSubtitle}
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+            <h2 class="text-base font-semibold text-[#111827]">{t.cardTitle}</h2>
+            <span class="text-xs text-[#52525B]">{t.cardSubtitle}</span>
+          </div>
+          <ShopifyThemeDetector
+            client:load
+            lang={lang}
+            turnstileSiteKey={turnstileSiteKey}
+          />
+        </div>
+
+        <div class="space-y-4">
+          {t.sections.map((section) => (
+            <div class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-3">
+              <h2 class="text-lg font-semibold text-[#111827]">
+                {section.heading}
+              </h2>
+              <p class="text-sm text-[#52525B] leading-[1.65]">
+                {section.directAnswer}
+              </p>
+              <ul class="space-y-1.5 text-sm text-[#52525B] list-disc pl-5 leading-[1.6]">
+                {section.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[#111827]">
+              {t.crossLinksHeading}
+            </h2>
+            <p class="text-sm text-[#52525B]">{t.crossLinksSubtitle}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {t.crossLinks.map((link) => (
+              <a
+                href={link.href}
+                class="group rounded-xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-3 hover:border-[#111827]/30 hover:bg-[#F5F5F7]/50 transition-colors"
+              >
+                <div class="space-y-1.5">
+                  <h3 class="text-sm font-semibold text-[#111827] group-hover:text-[#2563EB] transition-colors">
+                    {link.title}
+                  </h3>
+                  <p class="text-xs text-[#52525B] leading-relaxed">
+                    {link.description}
+                  </p>
+                </div>
+                <span class="text-xs font-medium text-[#2563EB] group-hover:underline">
+                  {link.cta} →
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[#E5E7EB] bg-[#F5F5F7]/70 px-4 py-3 text-xs text-[#52525B] leading-relaxed">
+          {t.disclaimerNotice}
+        </div>
+
+        <div class="pt-2">
+          <StaticFaqList heading={t.faqHeading} faqs={t.faqs} />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

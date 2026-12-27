@@ -22,6 +22,10 @@ import {
   isRetailPriceWithinCap,
   type SourceFinderRequest,
 } from './services/sourceFinder.js';
+import {
+  detectShopifyTheme,
+  validateThemeTargetUrl,
+} from './services/themeDetector.js';
 import { verifyTurnstileIfConfigured } from './services/turnstile.js';
 
 export type CloudflareBindings = {
@@ -339,6 +343,7 @@ for (const publicRoute of [
   '/api/v1/ip-check',
   '/api/v1/ip-check-batch',
   '/api/v1/source-finder',
+  '/api/v1/theme-detect',
   '/api/v1/quota-status',
   '/api/v1/create-stripe-checkout',
   '/api/v1/checkout-token',
@@ -1776,6 +1781,62 @@ async function preValidateSourceFinder(c: Context<{ Bindings: CloudflareBindings
   await next();
 }
 
+async function preValidateThemeDetect(c: Context<{ Bindings: CloudflareBindings; Variables: AppVariables }>, next: () => Promise<void>) {
+  const body = await c.req
+    .json<{
+      url?: unknown;
+      store_url?: unknown;
+      cf_turnstile_response?: unknown;
+    }>()
+    .catch(() => null);
+
+  if (!body || typeof body !== 'object') {
+    return c.json(
+      {
+        error: 'INVALID_REQUEST',
+        message: 'Field "url" (or "store_url") is required in request body and must be a non-empty string.',
+      },
+      400
+    );
+  }
+
+  const rawCandidate =
+    typeof body.url === 'string' && body.url.trim().length > 0
+      ? body.url
+      : typeof body.store_url === 'string' && body.store_url.trim().length > 0
+        ? body.store_url
+        : '';
+
+  if (!rawCandidate || rawCandidate.trim().length > 2048) {
+    return c.json(
+      {
+        error: 'INVALID_REQUEST',
+        message: 'Field "url" (or "store_url") must be a non-empty string up to 2048 characters.',
+      },
+      400
+    );
+  }
+
+  const validation = validateThemeTargetUrl(rawCandidate);
+  if (!validation.ok) {
+    return c.json(
+      {
+        error: validation.error,
+        message: validation.message,
+      },
+      400
+    );
+  }
+
+  const ts = await verifyTurnstileIfConfigured(c, body as Record<string, unknown>);
+  if (!ts.ok) {
+    return c.json({ error: ts.error, message: ts.message }, 403);
+  }
+
+  c.set('parsedBody', { targetUrl: validation.url });
+  await next();
+}
+
 // 6. IP Infringement Radar Check (Validated + Turnstile BEFORE Quota Middleware)
 app.post('/api/v1/ip-check', preValidateIpCheck, quotaMiddleware, async (c) => {
   try {
@@ -1871,6 +1932,27 @@ app.post('/api/v1/source-finder', preValidateSourceFinder, quotaMiddleware, asyn
       {
         error: 'SERVER_ERROR',
         message: err?.message || 'Failed to analyze sourcing parameters',
+      },
+      500
+    );
+  }
+});
+
+// 8. Shopify Theme Detector (Validated + SSRF-Checked + Turnstile BEFORE Quota Middleware)
+app.post('/api/v1/theme-detect', preValidateThemeDetect, quotaMiddleware, async (c) => {
+  try {
+    const parsed = c.get('parsedBody') as { targetUrl: URL };
+    const fetchImpl = (c.env as any)?.__THEME_FETCH_IMPL as typeof fetch | undefined;
+    const result = await detectShopifyTheme(parsed.targetUrl, { fetchImpl });
+    if (!result.ok) {
+      return c.json({ error: result.error, message: result.message }, result.status);
+    }
+    return c.json(result.data);
+  } catch (err: any) {
+    return c.json(
+      {
+        error: 'SERVER_ERROR',
+        message: err?.message || 'Failed to inspect storefront theme',
       },
       500
     );

@@ -102,6 +102,21 @@ export function MobileNavSheet({
             );
           })}
 
+          <a
+            href={isZh ? '/zh/breakeven-roas-calculator/' : '/breakeven-roas-calculator/'}
+            onClick={() => handleOpenChange(false)}
+            className="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-[#52525B] hover:bg-[#F5F5F7] hover:text-[#111827]"
+          >
+            {t.footerLinks.roas}
+          </a>
+          <a
+            href={isZh ? '/zh/shopify-theme-detector/' : '/shopify-theme-detector/'}
+            onClick={() => handleOpenChange(false)}
+            className="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-[#52525B] hover:bg-[#F5F5F7] hover:text-[#111827]"
+          >
+            {t.footerLinks.themeDetector}
+          </a>
+
           <Separator className="my-3 bg-[#E5E7EB]" />
 
           <a

@@ -23,11 +23,16 @@ import {
 
 interface MarginCalculatorProps {
   lang: Lang;
+  focus?: 'margin' | 'roas';
 }
 
-export default function MarginCalculator({ lang }: MarginCalculatorProps) {
+export default function MarginCalculator({
+  lang,
+  focus = 'margin',
+}: MarginCalculatorProps) {
   const t = SITE_COPY[lang].marginTool;
   const isZh = lang === 'zh';
+  const isRoasFocus = focus === 'roas';
 
   const [title, setTitle] = React.useState('Wireless Magnetic Car Charger');
   const [price, setPrice] = React.useState('39.99');
@@ -46,6 +51,11 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
     () => computeMarginMetrics(title, price, currency),
     [title, price, currency]
   );
+
+  const pureBreakevenRoas = React.useMemo(() => {
+    if (metrics.grossProfit <= 0 || metrics.retailPrice <= 0) return 0;
+    return Number((metrics.retailPrice / metrics.grossProfit).toFixed(2));
+  }, [metrics.grossProfit, metrics.retailPrice]);
 
   const advice = React.useMemo(
     () => getMarginAdvice(metrics, lang),
@@ -240,9 +250,22 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-3.5 space-y-1">
-          <div className="text-xs font-medium text-[#52525B]">
-            {t.metricCpaLabel}
+        <div
+          className={`rounded-xl border p-3.5 space-y-1 ${
+            isRoasFocus
+              ? 'border-[#2563EB]/45 bg-[#EFF6FF]/70 ring-1 ring-[#2563EB]/20'
+              : 'border-[#E5E7EB] bg-[#F5F5F7]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#52525B]">
+              {t.metricCpaLabel}
+            </span>
+            {isRoasFocus && (
+              <span className="rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
+                ROAS
+              </span>
+            )}
           </div>
           <div
             id="margin-cpa"
@@ -254,6 +277,14 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
             {metrics.breakevenRoas.toFixed(2)}
             {t.metricRoasSuffix}
           </div>
+          {isRoasFocus && (
+            <div
+              id="margin-pure-roas"
+              className="pt-1 mt-1 border-t border-[#2563EB]/20 text-xs font-semibold text-[#1E40AF] tabular-nums"
+            >
+              {t.metricPureRoasLabel} {pureBreakevenRoas.toFixed(2)}x
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BreadcrumbNav from '@/components/astro/BreadcrumbNav.astro';
+import StaticFaqList from '@/components/astro/StaticFaqList.astro';
 import {
   CATEGORY_GUIDES,
   PLATFORM_GUIDES,
@@ -9,7 +10,7 @@ import {
 } from '@/data/guides';
 import { EXTREME_BRANDS, slugifyTerm } from '@/data/trademarks';
 import { buildCwsUrl } from '@/lib/constants';
-import { buildBasicPageJsonLd } from '@/lib/seo';
+import { buildGuideJsonLd } from '@/lib/guideSeo';
 
 export function getStaticPaths() {
   const catPaths = CATEGORY_GUIDES.map((guide) => ({
@@ -31,8 +32,14 @@ const props = Astro.props;
 const lang = 'en';
 const canonicalPath = `/guides/${props.guide.slug}/`;
 const mirrorPath = `/zh/guides/${props.guide.slug}/`;
-const title = `${props.guide.titleEn} | DropGuard`;
-const description = props.guide.descEn;
+const title =
+  props.kind === 'platform' && props.guide.metaTitleEn
+    ? props.guide.metaTitleEn
+    : `${props.guide.titleEn} | DropGuard`;
+const description =
+  props.kind === 'platform' && props.guide.metaDescEn
+    ? props.guide.metaDescEn
+    : props.guide.descEn;
 const cwsUrl = buildCwsUrl(
   props.kind === 'category' ? 'pseo_cat' : 'pseo_platform',
   `guide_${props.guide.slug}`
@@ -47,12 +54,23 @@ const breadcrumbs = [
   { name: crumbLabel, path: canonicalPath },
 ];
 
-const jsonLd = buildBasicPageJsonLd({
+const sections = props.kind === 'platform' ? (props.guide.sectionsEn ?? []) : [];
+const faqs = props.kind === 'platform' ? (props.guide.faqsEn ?? []) : [];
+const relatedLinks =
+  props.kind === 'platform' && props.guide.relatedLinksEn?.length
+    ? props.guide.relatedLinksEn
+    : [
+        { label: 'Open Trademark & TRO Checker', href: '/trademark-checker/' },
+        { label: 'Open 1688 Margin Calculator', href: '/margin-calculator/' },
+      ];
+
+const jsonLd = buildGuideJsonLd({
   lang,
   title,
   description,
   canonicalPath,
   breadcrumbs,
+  faqs,
 });
 
 const categoryEntries =
@@ -87,9 +105,16 @@ const platformFeatured =
             {props.guide.titleEn}
           </h1>
           <p class="text-base text-[#52525B] leading-[1.65]">
-            {description}
+            {props.guide.descEn}
           </p>
         </div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--risk-warning-border)] bg-[var(--risk-warning-surface)] p-4 text-xs sm:text-sm text-[#111827] leading-relaxed max-w-4xl">
+        <strong class="font-semibold text-[var(--risk-warning-text)]">
+          Not Legal Advice:
+        </strong>{' '}
+        This compliance guide summarizes pre-listing keyword screening workflows and DropGuard reference dataset entries for research only. It does not constitute legal clearance or formal trademark counsel.
       </div>
 
       {props.kind === 'category' ? (
@@ -143,7 +168,29 @@ const platformFeatured =
         </>
       ) : (
         <>
-          <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          {sections.length > 0 && (
+            <div class="space-y-4 max-w-4xl">
+              {sections.map((section) => (
+                <section class="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-6 space-y-3">
+                  <h2 class="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#111827]">
+                    {section.heading}
+                  </h2>
+                  <p class="text-sm sm:text-base text-[#111827] leading-[1.65] max-w-[68ch]">
+                    {section.directAnswer}
+                  </p>
+                  {section.bullets && section.bullets.length > 0 && (
+                    <ul class="list-disc pl-5 space-y-1.5 text-sm text-[#52525B] leading-[1.65] max-w-[68ch]">
+                      {section.bullets.map((bullet) => (
+                        <li>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
+
+          <div class="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 max-w-4xl">
             <h2 class="text-xl font-semibold text-[#111827]">
               Pre-Listing Compliance Checklist
             </h2>
@@ -153,18 +200,18 @@ const platformFeatured =
               ))}
             </ul>
             <div class="pt-2 flex flex-wrap gap-3">
-              <a
-                href="/trademark-checker/"
-                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors"
-              >
-                Open Trademark &amp; TRO Checker
-              </a>
-              <a
-                href="/margin-calculator/"
-                class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-sm font-medium text-[#111827] transition-colors"
-              >
-                Open 1688 Margin Calculator
-              </a>
+              {relatedLinks.map((link, idx) => (
+                <a
+                  href={link.href}
+                  class={
+                    idx === 0
+                      ? 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-sm font-medium text-white transition-colors'
+                      : 'inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-sm font-medium text-[#111827] transition-colors'
+                  }
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
 
@@ -198,6 +245,15 @@ const platformFeatured =
               })}
             </div>
           </section>
+
+          {faqs.length > 0 && (
+            <div class="max-w-4xl">
+              <StaticFaqList
+                heading="Frequently Asked Questions"
+                faqs={faqs}
+              />
+            </div>
+          )}
         </>
       )}
 
@@ -205,7 +261,7 @@ const platformFeatured =
         <div class="text-sm text-[#52525B]">
           {props.kind === 'category'
             ? 'Need to screen 30+ product titles in one click?'
-            : 'Pair with the free DropGuard Chrome Extension for 1-click 30+ Shopify catalog scans.'}
+            : 'Pair with the free DropGuard Chrome Extension (v1.0.7) for 1-click 30+ Shopify catalog scans.'}
         </div>
         <a
           href={cwsUrl}

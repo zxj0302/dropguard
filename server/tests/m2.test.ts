@@ -862,3 +862,439 @@ test('QA Regression: Disney Mickey Mouse avoids Tokyo Revengers (mikey) false po
     `Multi-hit summary must use plural "entities", got: ${multi.summary}`
   );
 });
+
+test('POST /api/v1/theme-detect: CORS and pre-quota SSRF + Turnstile validation', async () => {
+  const corsRes = await app.request('/api/v1/theme-detect', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://dropguard.pages.dev',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'Content-Type, X-Device-Id, X-Turnstile-Token, X-DropGuard-Client',
+    },
+  });
+  assert.equal(corsRes.headers.get('Access-Control-Allow-Origin'), '*');
+  const allowHeaders = (corsRes.headers.get('Access-Control-Allow-Headers') || '').toLowerCase();
+  assert.ok(allowHeaders.includes('x-turnstile-token'));
+  assert.ok(allowHeaders.includes('x-dropguard-client'));
+
+  const limiter = createMockLimiter();
+  const env = { FREE_MODE: 'false', QUOTA_LIMITER: limiter.namespace };
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Device-Id': 'dg-m1-ssrf-test-001',
+    'CF-Connecting-IP': '198.51.100.88',
+  };
+
+  // Invalid requests (missing, >2048 chars, whitespace/control chars)
+  for (const badBody of [
+    {},
+    { url: '' },
+    { url: `https://example.com/${'a'.repeat(2040)}` },
+  ]) {
+    const r = await app.request('/api/v1/theme-detect', { method: 'POST', headers, body: JSON.stringify(badBody) }, env);
+    assert.equal(r.status, 400);
+    assert.equal(((await r.json()) as any).error, 'INVALID_REQUEST');
+  }
+
+  for (const badFormatUrl of ['https://exa mple.com', 'https://example.com/\x00test', 'https://example.com/\nfoo']) {
+    const r = await app.request(
+      '/api/v1/theme-detect',
+      { method: 'POST', headers, body: JSON.stringify({ url: badFormatUrl }) },
+      env
+    );
+    assert.equal(r.status, 400, `Expected 400 for ${JSON.stringify(badFormatUrl)}`);
+    assert.equal(((await r.json()) as any).error, 'INVALID_URL');
+  }
+
+  // Comprehensive SSRF targets -> all must return 400 UNSAFE_URL before quotaMiddleware
+  const unsafeTargets = [
+    // Schemes
+    'file:///etc/passwd',
+    'ftp://example.com/file',
+    'gopher://127.0.0.1:6379/_INFO',
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    // Embedded credentials
+    'https://user:pass@allbirds.com',
+    'https://admin@allbirds.com',
+    // Non-standard ports
+    'https://allbirds.com:8443',
+    'http://allbirds.com:8080',
+    'https://allbirds.com:80',
+    'http://allbirds.com:443',
+    'allbirds.com:22',
+    'allbirds.com:8787',
+    // Single-label & internal hostnames
+    'http://localhost/',
+    'localhost',
+    'metadata',
+    'redis',
+    'intranet',
+    'https://api.localhost',
+    'https://printer.local',
+    'https://service.internal',
+    'https://host.localdomain',
+    'https://nas.home.arpa',
+    'https://router.lan',
+    'https://app.corp',
+    'https://wiki.intranet',
+    'http://metadata.google.internal/computeMetadata/v1/',
+    'http://metadata.goog/',
+    'http://instance-data/',
+    // Non-dotted-quad numeric hosts
+    'http://2130706433/',
+    'http://0x7f000001/',
+    'http://0177.0.0.1/',
+    'http://127.1/',
+    // Blocked IPv4 ranges
+    'http://0.0.0.0/',
+    'http://10.0.0.1/',
+    'http://100.64.0.1/',
+    'http://100.127.255.254/',
+    'http://127.0.0.1/',
+    'http://169.254.169.254/latest/meta-data/',
+    'http://172.16.0.1/',
+    'http://172.31.255.254/',
+    'http://192.0.0.1/',
+    'http://192.0.2.1/',
+    'http://192.168.1.1/',
+    'http://198.18.0.1/',
+    'http://198.51.100.1/',
+    'http://203.0.113.1/',
+    'http://224.0.0.1/',
+    'http://255.255.255.255/',
+    // IPv6 zone IDs & blocked IPv6 ranges
+    'http://[fe80::1%eth0]/',
+    'http://[fe80::1%25eth0]/',
+    'http://[::]/',
+    'http://[::1]/',
+    'http://[::ffff:127.0.0.1]/',
+    'http://[::ffff:7f00:1]/',
+    'http://[::ffff:169.254.169.254]/',
+    'http://[::127.0.0.1]/',
+    'http://[64:ff9b::127.0.0.1]/',
+    'http://[64:ff9b:1::1]/',
+    'http://[2002:7f00:0001::]/',
+    'http://[2001::1]/',
+    'http://[100::1]/',
+    'http://[2001:db8::1]/',
+    'http://[fc00::1]/',
+    'http://[fd12:3456::1]/',
+    'http://[fe80::1]/',
+    'http://[ff02::1]/',
+  ];
+
+  for (const target of unsafeTargets) {
+    const r = await app.request(
+      '/api/v1/theme-detect',
+      { method: 'POST', headers, body: JSON.stringify({ url: target }) },
+      env
+    );
+    assert.equal(r.status, 400, `Expected 400 UNSAFE_URL for "${target}", got ${r.status}`);
+    const json = (await r.json()) as any;
+    assert.equal(json.error, 'UNSAFE_URL', `Expected UNSAFE_URL for "${target}", got ${json.error}`);
+  }
+
+  // Turnstile rejection runs BEFORE quota consumption
+  const tsRes = await app.request(
+    '/api/v1/theme-detect',
+    {
+      method: 'POST',
+      headers: { ...headers, Origin: 'https://dropguard.pages.dev' },
+      body: JSON.stringify({ url: 'https://allbirds.com' }),
+    },
+    { ...env, TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' }
+  );
+  assert.equal(tsRes.status, 403);
+  assert.equal(((await tsRes.json()) as any).error, 'TURNSTILE_FAILED');
+
+  assert.equal(limiter.consumeCalls.length, 0, 'SSRF and Turnstile rejections must happen before quotaMiddleware');
+});
+
+test('POST /api/v1/theme-detect: redirects, extraction, binary guard, 512KB cap, blocked & unreachable', async () => {
+  const baseEnv = { FREE_MODE: 'true' };
+  const headers = { 'Content-Type': 'application/json', 'X-Device-Id': 'dg-m1-theme-extract-001' };
+
+  // 1. OS 2.0 Shopify.theme with nested braces + store_url alias + safe 301 redirect + single shared AbortSignal
+  const seenSignals: Array<AbortSignal | null | undefined> = [];
+  const redirectEnv = {
+    ...baseEnv,
+    __THEME_FETCH_IMPL: async (url: string, init?: RequestInit) => {
+      seenSignals.push(init?.signal);
+      if (url === 'https://allbirds.com/') {
+        return new Response(null, {
+          status: 301,
+          headers: { Location: 'https://www.allbirds.com/' },
+        });
+      }
+      return new Response(
+        `<!doctype html><html><head>
+          <link rel="stylesheet" href="https://cdn.shopify.com/s/files/1/0001/assets/theme.css">
+          <script>
+            window.Shopify = window.Shopify || {};
+            Shopify.shop = "allbirds-demo.myshopify.com";
+            Shopify.currency = {"active":"USD","rate":"1.0"};
+            Shopify.theme = {"name":"Dawn OS2","id":145001234,"theme_store_id":887,"role":"main","presets":{"default":{"colors":{"bg":"#ffffff"}}}};
+          </script>
+        </head><body class="shopify-section"></body></html>`,
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'x-shopid': '99887766',
+          },
+        }
+      );
+    },
+  };
+
+  const okRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ store_url: 'allbirds.com' }) },
+    redirectEnv
+  );
+  assert.equal(okRes.status, 200);
+  assert.equal(seenSignals.length, 2);
+  assert.ok(seenSignals[0] instanceof AbortSignal);
+  assert.equal(seenSignals[0], seenSignals[1], 'Redirect chain must share a single AbortController signal');
+  const okJson = (await okRes.json()) as any;
+  assert.equal(okJson.status, 'detected');
+  assert.equal(okJson.url, 'https://www.allbirds.com/');
+  assert.equal(okJson.hostname, 'www.allbirds.com');
+  assert.equal(okJson.is_shopify, true);
+  assert.equal(okJson.theme.name, 'Dawn OS2');
+  assert.equal(okJson.theme.id, '145001234');
+  assert.equal(okJson.theme.theme_store_id, 887);
+  assert.equal(okJson.theme.is_official_theme_store, true);
+  assert.equal(okJson.theme.role, 'main');
+  assert.equal(okJson.theme.confidence, 'high');
+  assert.equal(okJson.currency, 'USD');
+  assert.equal(okJson.shop_domain, 'allbirds-demo.myshopify.com');
+  assert.equal(okJson.fallback_recommended, false);
+  assert.ok(okJson.signals.includes('x-shopid'));
+  assert.ok(okJson.signals.includes('Shopify.theme'));
+
+  // 2. Unquoted JS object literal with nested braces in Shopify.theme
+  const unquotedRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://unquoted.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        new Response(
+          `<script>Shopify.theme = {name: 'Prestige Custom', id: 777111, theme_store_id: 855, role: 'main', config: {nested: "{brace}"}};</script>`,
+          { status: 200, headers: { 'Content-Type': 'text/html' } }
+        ),
+    }
+  );
+  assert.equal(unquotedRes.status, 200);
+  const unquotedJson = (await unquotedRes.json()) as any;
+  assert.equal(unquotedJson.status, 'detected');
+  assert.equal(unquotedJson.theme.name, 'Prestige Custom');
+  assert.equal(unquotedJson.theme.theme_store_id, 855);
+  assert.equal(unquotedJson.theme.confidence, 'high');
+
+  // 3. Stylesheet fallback (medium confidence)
+  const cssRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://impulse-store.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        new Response(
+          `<head><link rel="stylesheet" href="https://cdn.shopify.com/cdn/shop/t/12/assets/impulse.min.css"></head>`,
+          { status: 200, headers: { 'Content-Type': 'text/html' } }
+        ),
+    }
+  );
+  assert.equal(cssRes.status, 200);
+  const cssJson = (await cssRes.json()) as any;
+  assert.equal(cssJson.status, 'detected');
+  assert.equal(cssJson.theme.name, 'Impulse');
+  assert.equal(cssJson.theme.confidence, 'medium');
+
+  // 4. Unsafe redirect target (302 -> 169.254.169.254) -> 400 UNSAFE_URL and quota rolled back
+  const ssrfLimiter = createMockLimiter();
+  const unsafeRedirectRes = await app.request(
+    '/api/v1/theme-detect',
+    {
+      method: 'POST',
+      headers: { ...headers, 'CF-Connecting-IP': '198.51.100.91' },
+      body: JSON.stringify({ url: 'https://redirect-ssrf.example.com' }),
+    },
+    {
+      FREE_MODE: 'false',
+      QUOTA_LIMITER: ssrfLimiter.namespace,
+      __THEME_FETCH_IMPL: async () =>
+        new Response(null, {
+          status: 302,
+          headers: { Location: 'http://169.254.169.254/latest/meta-data/' },
+        }),
+    }
+  );
+  assert.equal(unsafeRedirectRes.status, 400);
+  assert.equal(((await unsafeRedirectRes.json()) as any).error, 'UNSAFE_URL');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const devStub = ssrfLimiter.namespace.getByName('dev:dg-m1-theme-extract-001');
+  assert.equal(await devStub.getCount('dev:dg-m1-theme-extract-001', todayStr), 0, '400 redirect rejection must roll back quota');
+
+  // 5. Missing Location on 302 -> graceful 200 unreachable
+  const missingLocRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://missing-loc.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () => new Response(null, { status: 302 }),
+    }
+  );
+  assert.equal(missingLocRes.status, 200);
+  const missingLocJson = (await missingLocRes.json()) as any;
+  assert.equal(missingLocJson.status, 'unreachable');
+  assert.equal(missingLocJson.fallback_recommended, true);
+
+  // 6. >3 redirects -> graceful 200 unreachable
+  let hopCount = 0;
+  const loopRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://loop.example.com/start' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () => {
+        hopCount += 1;
+        return new Response(null, {
+          status: 302,
+          headers: { Location: `https://loop.example.com/hop-${hopCount}` },
+        });
+      },
+    }
+  );
+  assert.equal(loopRes.status, 200);
+  const loopJson = (await loopRes.json()) as any;
+  assert.equal(loopJson.status, 'unreachable');
+  assert.equal(loopJson.fallback_recommended, true);
+  assert.equal(hopCount, 4);
+
+  // 7. Non-Shopify HTML -> not_shopify
+  const nonShopifyRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://wordpress.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        new Response('<html><body><h1>Hello WordPress</h1></body></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+    }
+  );
+  assert.equal(nonShopifyRes.status, 200);
+  const nonShopifyJson = (await nonShopifyRes.json()) as any;
+  assert.equal(nonShopifyJson.status, 'not_shopify');
+  assert.equal(nonShopifyJson.is_shopify, false);
+  assert.equal(nonShopifyJson.theme, null);
+  assert.equal(nonShopifyJson.fallback_recommended, false);
+
+  // 8. Binary Content-Type (application/pdf & image/png) skips regex scanning
+  for (const mime of ['application/pdf', 'image/png']) {
+    const binRes = await app.request(
+      '/api/v1/theme-detect',
+      { method: 'POST', headers, body: JSON.stringify({ url: 'https://cdn.example.com/file' }) },
+      {
+        ...baseEnv,
+        __THEME_FETCH_IMPL: async () =>
+          new Response('Shopify.theme = {"name":"Dawn"};', {
+            status: 200,
+            headers: { 'Content-Type': mime },
+          }),
+      }
+    );
+    assert.equal(binRes.status, 200);
+    const binJson = (await binRes.json()) as any;
+    assert.equal(binJson.status, 'not_shopify');
+    assert.equal(binJson.is_shopify, false);
+    assert.equal(binJson.fallback_recommended, false);
+  }
+
+  // 9. res.body === null fallback works safely
+  const nullBodyRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://null-body.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        ({
+          status: 200,
+          headers: new Headers({ 'Content-Type': 'text/html' }),
+          body: null,
+          text: async () => '<script>Shopify.theme = {"name":"Sense","id":11,"theme_store_id":1356,"role":"main"};</script>',
+        }) as unknown as Response,
+    }
+  );
+  assert.equal(nullBodyRes.status, 200);
+  const nullBodyJson = (await nullBodyRes.json()) as any;
+  assert.equal(nullBodyJson.status, 'detected');
+  assert.equal(nullBodyJson.theme.name, 'Sense');
+
+  // 10. 512 KB streaming body cap cancels reader and ignores markers beyond 512 KB
+  let readerCancelled = false;
+  const paddedStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const chunk = new Uint8Array(256 * 1024).fill(0x20); // spaces
+      controller.enqueue(chunk);
+      controller.enqueue(chunk);
+      controller.enqueue(new TextEncoder().encode('<script>Shopify.theme = {"name":"HiddenBeyondCap"};</script>'));
+      controller.close();
+    },
+    cancel() {
+      readerCancelled = true;
+    },
+  });
+  const capRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://huge.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        new Response(paddedStream, { status: 200, headers: { 'Content-Type': 'text/html' } }),
+    }
+  );
+  assert.equal(capRes.status, 200);
+  const capJson = (await capRes.json()) as any;
+  assert.equal(capJson.status, 'not_shopify');
+  assert.equal(readerCancelled, true);
+
+  // 11. 403 / Cloudflare challenge -> blocked
+  const blockedRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://protected.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () =>
+        new Response('<html><title>Just a moment...</title></html>', {
+          status: 403,
+          headers: { 'Content-Type': 'text/html', 'cf-mitigated': 'challenge' },
+        }),
+    }
+  );
+  assert.equal(blockedRes.status, 200);
+  const blockedJson = (await blockedRes.json()) as any;
+  assert.equal(blockedJson.status, 'blocked');
+  assert.equal(blockedJson.http_status, 403);
+  assert.equal(blockedJson.fallback_recommended, true);
+
+  // 12. Network error / timeout -> unreachable
+  const netErrRes = await app.request(
+    '/api/v1/theme-detect',
+    { method: 'POST', headers, body: JSON.stringify({ url: 'https://offline.example.com' }) },
+    {
+      ...baseEnv,
+      __THEME_FETCH_IMPL: async () => {
+        throw new Error('ECONNREFUSED');
+      },
+    }
+  );
+  assert.equal(netErrRes.status, 200);
+  const netErrJson = (await netErrRes.json()) as any;
+  assert.equal(netErrJson.status, 'unreachable');
+  assert.equal(netErrJson.fallback_recommended, true);
+});
