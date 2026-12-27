@@ -107,6 +107,87 @@ function normalizeThemeDetectResponse(
   };
 }
 
+function formatThemeDetectMessage(
+  data: ThemeDetectResponse,
+  isZh: boolean
+): string {
+  if (!isZh) return data.message;
+
+  if (data.status === 'detected') {
+    if (data.theme?.name) {
+      if (data.theme.confidence === 'high') {
+        return `已识别到 Shopify 主题「${data.theme.name}」。`;
+      }
+      return `已识别为 Shopify 独立站，推测当前主题为「${data.theme.name}」。`;
+    }
+    return '已识别为 Shopify 独立站，但主题元数据已隐藏或采用无头架构。建议在浏览器中使用免费 Chrome 扩展实时查看页面信息。';
+  }
+
+  if (data.status === 'not_shopify') {
+    if (/binary/i.test(data.message)) {
+      return '目标链接返回的是媒体或文档文件，而非 Shopify 独立站网页。';
+    }
+    return '未在该网址检出明显的 Shopify 独立站技术标记。';
+  }
+
+  if (data.status === 'blocked') {
+    return '目标站点拦截了服务端自动检测（启用了人机防护或防火墙）。请安装免费 DropGuard Chrome 扩展，直接在浏览器标签页实时识别。';
+  }
+
+  if (/redirect limit/i.test(data.message)) {
+    return '目标站点跳转次数超过上限。请在浏览器打开该站点后使用免费 Chrome 扩展实时识别。';
+  }
+  if (/invalid redirect|incomplete redirect/i.test(data.message)) {
+    return '目标站点返回了无效或不完整的跳转响应。请改用免费 Chrome 扩展在实时标签页检测。';
+  }
+  return '目标站点响应超时或暂时无法访问。请安装免费 DropGuard Chrome 扩展进行本地客户端检测。';
+}
+
+function formatThemeRole(role: string | null | undefined, isZh: boolean): string | null {
+  if (!role) return null;
+  if (!isZh) return role;
+  const lower = role.toLowerCase();
+  if (lower === 'main') return '主发布主题 (main)';
+  if (lower === 'unpublished') return '未发布草稿 (unpublished)';
+  if (lower === 'demo') return '演示主题 (demo)';
+  return role;
+}
+
+function formatBadUrlMessage(
+  errorCode: string | undefined,
+  rawMessage: string | undefined,
+  isZh: boolean,
+  fallback: string
+): string {
+  if (!isZh) return rawMessage || fallback;
+  const msg = rawMessage || '';
+  if (/redirect target/i.test(msg)) {
+    return '目标站点跳转到了非公开的 HTTP/HTTPS 地址，已出于安全限制拦截。';
+  }
+  if (/only public http/i.test(msg)) {
+    return '仅支持检测公开的 HTTP 或 HTTPS 独立站网址。';
+  }
+  if (/non-standard ports/i.test(msg)) {
+    return '出于安全限制，暂不支持检测非标准端口网址。';
+  }
+  if (/credentials/i.test(msg)) {
+    return '网址中不能包含内嵌账号密码信息。';
+  }
+  if (/whitespace|control/i.test(msg)) {
+    return '网址中不能包含空格或不可见控制字符。';
+  }
+  if (
+    errorCode === 'UNSAFE_URL' ||
+    /private network|blocked|ipv6|numeric/i.test(msg)
+  ) {
+    return '目标地址属于受限、内网或本地网段，出于 SSRF 安全边界限制禁止服务端请求。';
+  }
+  if (/single-label|localhost|internal/i.test(msg)) {
+    return '不支持检测 localhost、单段主机名或内网地址，请输入公开独立站域名。';
+  }
+  return '请输入有效的公开独立站域名或链接（例如 gymshark.com 或 allbirds.com）。';
+}
+
 export default function ShopifyThemeDetector({
   lang,
   turnstileSiteKey = '',
@@ -196,7 +277,7 @@ export default function ShopifyThemeDetector({
           setUiState({
             kind: 'error',
             heading: t.errRateLimitHeading,
-            message: data?.message || t.errRateLimitMsg,
+            message: isZh ? t.errRateLimitMsg : data?.message || t.errRateLimitMsg,
             showFallback: true,
           });
           return;
@@ -206,7 +287,7 @@ export default function ShopifyThemeDetector({
           setUiState({
             kind: 'error',
             heading: t.errInvalidUrlHeading,
-            message: data?.message || t.errEmpty,
+            message: formatBadUrlMessage(data?.error, data?.message, isZh, t.errEmpty),
             showFallback: false,
           });
           return;
@@ -216,7 +297,7 @@ export default function ShopifyThemeDetector({
           setUiState({
             kind: 'error',
             heading: t.errGenericHeading,
-            message: data?.message || t.errNetworkMsg,
+            message: isZh ? t.errNetworkMsg : data?.message || t.errNetworkMsg,
             showFallback: true,
           });
           return;
@@ -241,7 +322,7 @@ export default function ShopifyThemeDetector({
         }
       }
     },
-    [getActiveSiteKey, t]
+    [getActiveSiteKey, isZh, t]
   );
 
   React.useEffect(() => {
@@ -585,7 +666,7 @@ export default function ShopifyThemeDetector({
                       {t.fieldLabels.role}
                     </div>
                     <div className="text-sm font-semibold text-[#111827] break-words">
-                      {uiState.data.theme?.role || t.notAvailable}
+                      {formatThemeRole(uiState.data.theme?.role, isZh) || t.notAvailable}
                     </div>
                   </div>
 
@@ -622,7 +703,7 @@ export default function ShopifyThemeDetector({
 
                 {uiState.data.message && (
                   <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
-                    {uiState.data.message}
+                    {formatThemeDetectMessage(uiState.data, isZh)}
                   </p>
                 )}
 
@@ -689,7 +770,7 @@ export default function ShopifyThemeDetector({
                 </AlertTitle>
                 <AlertDescription className="text-[#52525B] space-y-2 mt-1">
                   <p className="text-xs sm:text-sm leading-relaxed break-words">
-                    {uiState.data.message}
+                    {formatThemeDetectMessage(uiState.data, isZh)}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <Badge

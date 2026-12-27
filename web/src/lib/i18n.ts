@@ -390,7 +390,7 @@ export const SITE_COPY = {
         [
           'DropGuard ROAS Floor',
           '1 / (0.65 × Gross Margin %)',
-          'Conservative scaling ROAS floor displayed in #margin-roas',
+          'Conservative scaling ROAS floor shown in the calculator above',
         ],
       ],
       tableHeading: 'Gross Margin to Break-Even ROAS Reference Table',
@@ -858,7 +858,7 @@ export const SITE_COPY = {
         [
           'DropGuard 保守 ROAS 线',
           '1 / (0.65 × 毛利率)',
-          '计算器中 #margin-roas 显示的广告安全投产比底线',
+          '上方计算器输出的保守广告安全投产比底线',
         ],
       ],
       tableHeading: '常见毛利率与保本 ROAS 速查对照表',

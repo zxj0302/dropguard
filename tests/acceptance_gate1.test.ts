@@ -1797,6 +1797,10 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
           });
 
           assert.deepEqual(roasSnap.missingIds, [], `${roasRoute} missing #margin-* IDs`);
+          assert.ok(
+            !roasSnap.tableText.includes('#margin-roas'),
+            `${roasRoute} must not leak internal DOM ID #margin-roas in visible table copy`
+          );
           assert.ok(roasSnap.roasText.includes('2.37'), `${roasRoute} #margin-roas expected 2.37, got ${roasSnap.roasText}`);
           assert.ok(roasSnap.pureRoasText.includes('1.54x'), `${roasRoute} #margin-pure-roas expected 1.54x, got ${roasSnap.pureRoasText}`);
           assert.ok(roasSnap.currencyLabel.includes('USD'), `${roasRoute} expected USD label`);
@@ -1850,6 +1854,19 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
             const r = document.getElementById('theme-result')?.textContent || '';
             return r.includes('Impulse') && r.includes('857') && r.includes('gymshark.myshopify.com');
           });
+          if (themeRoute.startsWith('/zh/')) {
+            const zhThemeRes = await ctx.page.evaluate(
+              () => document.getElementById('theme-result')?.textContent || ''
+            );
+            assert.ok(
+              zhThemeRes.includes('主题 ID') && zhThemeRes.includes('已识别到 Shopify 主题'),
+              `Expected localized ZH labels & summary on ${themeRoute}, got: ${zhThemeRes}`
+            );
+            assert.ok(
+              !zhThemeRes.includes('Theme ID') && !zhThemeRes.includes('Detected Shopify storefront'),
+              `Found untranslated English string in ${themeRoute}: ${zhThemeRes}`
+            );
+          }
 
           // Blocked state -> Chrome Extension fallback CTA
           apiBridge.setThemeDetectMode('blocked');

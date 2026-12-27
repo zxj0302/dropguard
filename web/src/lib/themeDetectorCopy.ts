@@ -114,11 +114,11 @@ export interface ThemeDetectorLocaleCopy {
 
 export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
   en: {
-    metaTitle: 'Free Shopify Theme Detector | Store Detector | DropGuard',
+    metaTitle: 'Free Shopify Theme & Store Detector | DropGuard',
     metaDesc:
       'Free Shopify theme detector and store detector. Check Shopify.theme name, Theme Store ID, currency, and signals, or batch-scan 30+ items in Chrome.',
     breadcrumbCurrent: 'Shopify Theme Detector',
-    pageHeading: 'Free Shopify Theme Detector & Store Detector',
+    pageHeading: 'Free Shopify Theme Detector',
     pageSubtitle:
       'Inspect any public Shopify storefront URL for its active theme name, official Theme Store ID, active currency, myshopify domain, and technical storefront signals.',
     cardTitle: 'Shopify Theme Detector',
@@ -310,7 +310,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
       low: '低置信度',
     },
     fieldLabels: {
-      themeId: 'Theme ID',
+      themeId: '主题 ID',
       themeStoreId: '主题商店 ID',
       role: '模板角色',
       currency: '站点币种',
