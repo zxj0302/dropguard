@@ -72,6 +72,19 @@ export function getHreflangUrls(
   };
 }
 
+export function buildOrganizationNode() {
+  return {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: 'DropGuard',
+    description:
+      'Free trademark & Illinois TRO compliance screening, Shopify theme detection, and 1688 margin & break-even ROAS tools for cross-border sellers.',
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/assets/icon_128x128.png`,
+    sameAs: [GITHUB_URL, CWS_BASE_URL],
+  };
+}
+
 export function buildHomeJsonLd(params: {
   lang: 'en' | 'zh';
   title: string;
@@ -83,16 +96,7 @@ export function buildHomeJsonLd(params: {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: 'DropGuard',
-        description:
-          'Open-access trademark & TRO compliance screening and 1688 unit-economics research tools for cross-border sellers.',
-        url: `${SITE_URL}/`,
-        logo: `${SITE_URL}/assets/icon_128x128.png`,
-        sameAs: [GITHUB_URL, CWS_BASE_URL],
-      },
+      buildOrganizationNode(),
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
@@ -116,7 +120,7 @@ export function buildHomeJsonLd(params: {
         '@id': `${SITE_URL}/#software`,
         name: 'DropGuard: Free Trademark & TRO IP Checker',
         description:
-          'Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.',
+          'Free trademark & TRO infringement checker for cross-border sellers, plus Shopify theme detector, 30+ batch scan, and 1688 margin & break-even ROAS tools.',
         operatingSystem: 'Chrome, Web',
         applicationCategory: 'BusinessApplication',
         softwareVersion: VERSION,
@@ -165,6 +169,7 @@ export function buildToolJsonLd(params: {
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      buildOrganizationNode(),
       {
         '@type': 'WebPage',
         '@id': `${SITE_URL}${params.canonicalPath}#webpage`,
@@ -172,6 +177,8 @@ export function buildToolJsonLd(params: {
         name: fitTitle(params.title),
         description: fitDescription(params.description),
         inLanguage: isZh ? 'zh-Hans' : 'en',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        publisher: { '@id': `${SITE_URL}/#organization` },
       },
       {
         '@type': 'SoftwareApplication',
@@ -182,6 +189,7 @@ export function buildToolJsonLd(params: {
         softwareVersion: VERSION,
         url: `${SITE_URL}${params.canonicalPath}`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        publisher: { '@id': `${SITE_URL}/#organization` },
       },
       {
         '@type': 'BreadcrumbList',

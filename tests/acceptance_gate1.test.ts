@@ -1003,12 +1003,20 @@ test('Gate1 Static: 448 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
     }
 
     if (toolSchemaPages.has(rel)) {
-      for (const reqType of ['FAQPage', 'SoftwareApplication', 'BreadcrumbList']) {
+      for (const reqType of ['Organization', 'FAQPage', 'SoftwareApplication', 'BreadcrumbList']) {
         assert.ok(types.has(reqType), `${rel} JSON-LD @graph missing ${reqType}`);
       }
+      const org = ld['@graph'].find((n: any) => n['@type'] === 'Organization');
+      assert.ok(
+        Array.isArray(org?.sameAs) &&
+          org.sameAs.includes('https://github.com/zxj0302/dropguard') &&
+          org.sameAs.includes(EXPECTED_CWS_BASE),
+        `${rel} Organization.sameAs must include verified GitHub and Chrome Web Store URLs`
+      );
     }
 
     if (guideFaqPages.has(rel)) {
+      assert.ok(types.has('Organization'), `${rel} guide JSON-LD @graph missing Organization`);
       assert.ok(types.has('FAQPage'), `${rel} guide JSON-LD @graph missing FAQPage`);
     }
 
@@ -1024,6 +1032,19 @@ test('Gate1 Static: 448 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
   }
 
   assert.equal(pSeoDetailFaqCount, 408, `Expected 408 pSEO detail pages (400 brand + 8 firm), got ${pSeoDetailFaqCount}`);
+
+  // README entity hygiene: no dead Product Hunt 404 link or stale Freemium badge; links all 4 web tools
+  const readmeTxt = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  assert.ok(!readmeTxt.includes('producthunt.com/posts/dropguard'), 'README.md must not contain dead 404 Product Hunt link');
+  assert.ok(!readmeTxt.includes('License-Freemium'), 'README.md must not show outdated Freemium badge');
+  for (const toolPath of [
+    'https://dropguard.pages.dev/trademark-checker/',
+    'https://dropguard.pages.dev/margin-calculator/',
+    'https://dropguard.pages.dev/breakeven-roas-calculator/',
+    'https://dropguard.pages.dev/shopify-theme-detector/',
+  ]) {
+    assert.ok(readmeTxt.includes(toolPath), `README.md missing link to ${toolPath}`);
+  }
 });
 
 test('Gate1 Node Modules: ipFallback.ts & marginCalc.ts parity (19 currencies, 2-dec JPY, $1M cap, $16.89 CPA & disambiguation)', () => {

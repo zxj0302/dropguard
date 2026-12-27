@@ -1,5 +1,6 @@
 import { SITE_URL } from './constants';
 import {
+  buildOrganizationNode,
   fitDescription,
   fitTitle,
   type BreadcrumbItem,
@@ -16,6 +17,7 @@ export function buildGuideJsonLd(params: {
 }) {
   const isZh = params.lang === 'zh';
   const graph: Array<Record<string, unknown>> = [
+    buildOrganizationNode(),
     {
       '@type': 'WebPage',
       '@id': `${SITE_URL}${params.canonicalPath}#webpage`,
@@ -23,6 +25,9 @@ export function buildGuideJsonLd(params: {
       name: fitTitle(params.title),
       description: fitDescription(params.description),
       inLanguage: isZh ? 'zh-Hans' : 'en',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      author: { '@id': `${SITE_URL}/#organization` },
     },
     {
       '@type': 'BreadcrumbList',
