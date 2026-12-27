@@ -1227,6 +1227,15 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
       try {
         await ctx.page.goto(`${siteBase}/margin-calculator/`, { waitUntil: 'networkidle0' });
 
+        // Regression guard: currency combobox must NOT render blank on initial SSR/load
+        const initialCurrencyText = await ctx.page.evaluate(
+          () => (document.getElementById('margin-currency-select')?.textContent || '').trim()
+        );
+        assert.ok(
+          initialCurrencyText.includes('USD'),
+          `Expected initial #margin-currency-select label to show USD on /margin-calculator/, got "${initialCurrencyText}"`
+        );
+
         // Open shadcn Select [role="combobox"]
         await ctx.page.click('#margin-currency-select');
         await ctx.page.waitForSelector('[role="option"]');
@@ -1295,8 +1304,15 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
         });
         assert.ok(Number.isFinite(capProfit) && capProfit <= 1_000_000, `Profit must clamp under $1M: ${capProfit}`);
 
-        // ZH Margin Calculator cross-link
+        // ZH Margin Calculator initial currency label & cross-link
         await ctx.page.goto(`${siteBase}/zh/margin-calculator/`, { waitUntil: 'networkidle0' });
+        const zhInitialCurrencyText = await ctx.page.evaluate(
+          () => (document.getElementById('margin-currency-select')?.textContent || '').trim()
+        );
+        assert.ok(
+          zhInitialCurrencyText.includes('USD'),
+          `Expected initial #margin-currency-select label to show USD on /zh/margin-calculator/, got "${zhInitialCurrencyText}"`
+        );
         await ctx.page.click('#margin-title-input', { count: 3 });
         await ctx.page.keyboard.press('Backspace');
         await ctx.page.type('#margin-title-input', '无线车载磁吸支架');
@@ -1436,7 +1452,38 @@ test('Gate1 Browser (puppeteer-core): Tabs forceMount, 19-currency Select, ?q= s
           );
         }
 
+        // ZH Trademark Checker localization regression guard (no English summary leak on /zh/)
+        apiBridge.setMode('normal');
+        await ctx.page.goto(`${siteBase}/zh/`, { waitUntil: 'networkidle0' });
+        await ctx.page.click('#ip-title-input', { count: 3 });
+        await ctx.page.keyboard.press('Backspace');
+        await ctx.page.type('#ip-title-input', 'Kucci Bag');
+        await ctx.page.click('#ip-submit-btn');
+        await ctx.page.waitForFunction(() =>
+          (document.getElementById('ip-result')?.textContent || '').includes('Gucci')
+        );
+        const zhScanText = await ctx.page.evaluate(
+          () => document.getElementById('ip-result')?.textContent || ''
+        );
+        assert.ok(
+          zhScanText.includes('检出高危商标风险') && zhScanText.includes('奢侈品与生活方式'),
+          `Expected localized ZH summary & category on /zh/, got: ${zhScanText}`
+        );
+        assert.ok(
+          !zhScanText.includes('Critical IP infringement risk detected'),
+          `Found untranslated English summary on /zh/: ${zhScanText}`
+        );
+
+        const zhFooterText = await ctx.page.evaluate(
+          () => document.querySelector('footer')?.textContent || ''
+        );
+        assert.ok(
+          zhFooterText.includes('问题反馈 (GitHub Issues)') && !zhFooterText.includes('Support (GitHub Issues)'),
+          'ZH footer support link must be localized in Chinese'
+        );
+
         // Turnstile globals & render() check (run after un-gated API probes)
+        await ctx.page.goto(`${siteBase}/trademark-checker/`, { waitUntil: 'networkidle0' });
         const turnstileCheck = await ctx.page.evaluate(() => {
           const ts = (window as any).dropguardTurnstile;
           const slot = document.getElementById('turnstile-slot');

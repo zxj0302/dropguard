@@ -75,18 +75,20 @@ function summarizeCombinedMatches(
       (m) => m.similarity === 1.0 && (m.lawsuit_risk === 'EXTREME' || m.lawsuit_risk === 'HIGH')
     );
 
+  const matchCount = allMatches.length;
+
   if (hasDangerMatch) {
     return {
       risk_level: 'DANGER',
-      risk_score: Math.min(100, Math.max(baseResult.risk_score, 88 + allMatches.length * 2)),
-      summary: `Critical IP infringement risk detected! Matched ${allMatches.length} registered trademark entity from USPTO Federal Register & TRO Database.`,
+      risk_score: Math.min(100, Math.max(baseResult.risk_score, 88 + matchCount * 2)),
+      summary: `Critical IP infringement risk detected! Matched ${matchCount} registered trademark ${matchCount === 1 ? 'entity' : 'entities'} from USPTO Federal Register & TRO Database.`,
     };
   }
 
   return {
     risk_level: 'WARNING',
-    risk_score: Math.min(69, Math.max(baseResult.risk_score, 58 + allMatches.length * 2)),
-    summary: `Potential trademark overlap detected (${allMatches.length} medium-risk USPTO record). Verify supplier authorization before scaling.`,
+    risk_score: Math.min(69, Math.max(baseResult.risk_score, 58 + matchCount * 2)),
+    summary: `Potential trademark overlap detected (${matchCount} medium-risk USPTO ${matchCount === 1 ? 'record' : 'records'}). Verify supplier authorization before scaling.`,
   };
 }
 

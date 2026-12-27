@@ -4,9 +4,11 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Loader2,
   Search,
   ShieldAlert,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { formatCategoryLabel } from '@/lib/categories';
 import { buildCwsUrl, getApiBase } from '@/lib/constants';
 import { SITE_COPY, type Lang } from '@/lib/i18n';
 import { runLocalTroFallback } from '@/lib/ipFallback';
@@ -105,6 +108,56 @@ function formatMatchTypeLabel(matchType: string | undefined, isZh: boolean): str
     .join(' ');
 }
 
+function formatMatchedText(matchedText: string, isZh: boolean): string {
+  const fuzzyMatch = matchedText.match(/^(.+?)\s*\(fuzzy match for\s+(.+?)\)$/i);
+  if (fuzzyMatch) {
+    const [, token, target] = fuzzyMatch;
+    const prettyTarget = target.charAt(0).toUpperCase() + target.slice(1);
+    return isZh
+      ? `${token}（近似拼写匹配 ${prettyTarget}）`
+      : `${token} (fuzzy match for ${prettyTarget})`;
+  }
+  return matchedText;
+}
+
+function formatVerdictSummary(
+  data: IpScanResult,
+  isZh: boolean,
+  safeFallbackSummary: string
+): string {
+  if (data.is_offline_fallback && data.summary) {
+    return data.summary;
+  }
+
+  const count = data.detected_terms.length;
+
+  if (isZh) {
+    if (data.risk_level === 'DANGER') {
+      return `检出高危商标风险，共命中 ${count} 个已注册品牌或 TRO 重点词条。直接上架或投放广告可能导致链接下架、收款受限或触发美国 TRO 临时禁令。`;
+    }
+    if (data.risk_level === 'WARNING') {
+      return `检测到 ${count} 条疑似关联商标记录，请结合商品图、包装及实际类目人工核查品牌授权后再放量。`;
+    }
+    return '未在当前 10 万+ USPTO 与高危 TRO 词库中检出匹配词条。上架前仍建议单独核查产品外观、LOGO 图案及包装细节。';
+  }
+
+  if (data.summary) {
+    return data.summary
+      .replace(/\b([2-9]|\d{2,})\s+registered trademark\/patent entity\b/g, '$1 registered trademark/patent entities')
+      .replace(/\b([2-9]|\d{2,})\s+registered trademark entity\b/g, '$1 registered trademark entities')
+      .replace(/\b([2-9]|\d{2,})\s+medium-risk USPTO record\b/g, '$1 medium-risk USPTO records')
+      .replace(/\b([2-9]|\d{2,})\s+near-match variant\b/g, '$1 near-match variants');
+  }
+
+  if (data.risk_level === 'DANGER') {
+    return `Matched ${count} registered trademark ${count === 1 ? 'entity' : 'entities'} from USPTO & TRO records. Listing or advertising this item carries account suspension and TRO freeze risk.`;
+  }
+  if (data.risk_level === 'WARNING') {
+    return `Detected ${count} potential trademark ${count === 1 ? 'overlap' : 'overlaps'}. Verify packaging, logos, and supplier authorization before scaling.`;
+  }
+  return safeFallbackSummary;
+}
+
 export default function TrademarkChecker({
   lang,
   turnstileSiteKey = '',
@@ -119,6 +172,7 @@ export default function TrademarkChecker({
   const [uiState, setUiState] = React.useState<UiState>({ kind: 'idle' });
   const copyTimerRef = React.useRef<number | null>(null);
   const slotRef = React.useRef<HTMLDivElement | null>(null);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const getActiveSiteKey = React.useCallback((): string => {
     const attrKey = slotRef.current?.getAttribute('data-turnstile-sitekey') || '';
@@ -131,9 +185,10 @@ export default function TrademarkChecker({
       if (!cleanTitle) {
         setUiState({
           kind: 'error',
-          heading: t.errGeneric,
+          heading: t.errEmptyHeading,
           message: t.errEmpty,
         });
+        inputRef.current?.focus();
         return;
       }
 
@@ -297,6 +352,14 @@ export default function TrademarkChecker({
     void executeScan(sampleValue);
   };
 
+  const handleClearInput = () => {
+    setTitleInput('');
+    if (uiState.kind === 'error') {
+      setUiState({ kind: 'idle' });
+    }
+    inputRef.current?.focus();
+  };
+
   const handleCopyShareLink = async (analyzedTitle: string) => {
     if (typeof window === 'undefined') return;
     const checkerPath = isZh ? '/zh/trademark-checker/' : '/trademark-checker/';
@@ -309,7 +372,6 @@ export default function TrademarkChecker({
       }
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback copy via temporary input if clipboard API is unavailable
       const el = document.createElement('input');
       el.value = shareUrl;
       document.body.appendChild(el);
@@ -374,7 +436,7 @@ export default function TrademarkChecker({
           >
             {t.inputLabel}
           </label>
-          {!compact && (
+          {(!compact || titleInput.length > 250) && (
             <span className="text-xs text-[#52525B] tabular-nums">
               {titleInput.length}/500
             </span>
@@ -385,14 +447,25 @@ export default function TrademarkChecker({
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#52525B]" />
             <Input
+              ref={inputRef}
               id="ip-title-input"
               type="text"
               maxLength={500}
               value={titleInput}
               onChange={(e) => setTitleInput(e.target.value)}
               placeholder={t.inputPlaceholder}
-              className="h-11 pl-9 pr-3 bg-white border-[#E5E7EB] text-sm text-[#111827] placeholder:text-[#52525B]/70"
+              className="h-11 pl-9 pr-9 bg-white border-[#E5E7EB] text-sm text-[#111827] placeholder:text-[#52525B]/70"
             />
+            {titleInput.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearInput}
+                aria-label={isZh ? '清空输入' : 'Clear input'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-6 items-center justify-center rounded-md text-[#71717A] hover:text-[#111827] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
           <Button
             id="ip-submit-btn"
@@ -400,6 +473,7 @@ export default function TrademarkChecker({
             disabled={isLoading}
             className="h-11 px-5 bg-[#111827] hover:bg-[#1F2937] text-white font-medium text-sm shrink-0 cursor-pointer"
           >
+            {isLoading && <Loader2 className="size-4 animate-spin" />}
             {isLoading ? t.scanningLabel : t.submitLabel}
           </Button>
         </div>
@@ -432,6 +506,17 @@ export default function TrademarkChecker({
 
       {/* Live Scan Results Container */}
       <div id="ip-result" aria-live="polite" className="space-y-4">
+        {isLoading && uiState.kind === 'idle' && (
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7]/70 px-4 py-3.5 flex items-center gap-2.5 text-xs sm:text-sm text-[#52525B]">
+            <Loader2 className="size-4 animate-spin text-[#2563EB]" />
+            <span>
+              {isZh
+                ? '正在检索 10 万+ USPTO 与高危 TRO 词库...'
+                : 'Screening against 100,000+ USPTO & TRO records...'}
+            </span>
+          </div>
+        )}
+
         {uiState.kind === 'turnstile_wait' && (
           <Alert className="border-[#E5E7EB] bg-[#F5F5F7] text-[#111827]">
             <AlertTriangle className="size-4 text-[#B45309]" />
@@ -455,9 +540,9 @@ export default function TrademarkChecker({
         )}
 
         {uiState.kind === 'error' && (
-          <Alert variant="destructive" className="border-[var(--risk-danger-border)] bg-[var(--risk-danger-surface)]">
-            <ShieldAlert className="size-4 text-[var(--risk-danger-text)]" />
-            <AlertTitle className="font-semibold text-[var(--risk-danger-text)]">
+          <Alert className="border-[var(--risk-warning-border)] bg-[var(--risk-warning-surface)] text-[#111827]">
+            <AlertTriangle className="size-4 text-[var(--risk-warning-text)]" />
+            <AlertTitle className="font-semibold text-[var(--risk-warning-text)]">
               {uiState.heading}
             </AlertTitle>
             <AlertDescription className="text-[#52525B]">
@@ -531,7 +616,7 @@ export default function TrademarkChecker({
             </div>
 
             <p className="text-sm text-[#52525B] leading-relaxed">
-              {uiState.data.summary || t.safeFallbackSummary}
+              {formatVerdictSummary(uiState.data, isZh, t.safeFallbackSummary)}
             </p>
 
             {/* Matched terms table */}
@@ -547,7 +632,7 @@ export default function TrademarkChecker({
                         {isZh ? '权利人 / 类目' : 'Owner / Category'}
                       </TableHead>
                       <TableHead className="text-xs font-semibold text-[#111827]">
-                        {isZh ? '匹配方式' : 'Match'}
+                        {isZh ? '风险与匹配' : 'Match'}
                       </TableHead>
                       <TableHead className="text-xs font-semibold text-[#111827] text-right">
                         {isZh ? '相似度' : 'Similarity'}
@@ -560,6 +645,7 @@ export default function TrademarkChecker({
                         typeof item.similarity === 'number'
                           ? `${Math.round(item.similarity * 100)}%`
                           : '100%';
+                      const localizedCat = formatCategoryLabel(item.category, isZh);
                       return (
                         <TableRow
                           key={`${item.term}-${index}`}
@@ -571,14 +657,15 @@ export default function TrademarkChecker({
                             </div>
                             {item.matched_text && item.matched_text !== item.term && (
                               <div className="text-xs text-[#52525B] mt-0.5">
-                                {isZh ? '命中文本：' : 'Hit: '}
+                                {isZh ? '命中词：' : 'Hit: '}
                                 <span className="font-medium text-[#111827]">
-                                  {item.matched_text}
+                                  {formatMatchedText(item.matched_text, isZh)}
                                 </span>
                               </div>
                             )}
                             {item.description && (
                               <p className="text-xs text-[#52525B] mt-1 leading-relaxed max-w-md">
+                                {isZh ? '商标特征参考（EN）：' : ''}
                                 {item.description}
                               </p>
                             )}
@@ -587,9 +674,9 @@ export default function TrademarkChecker({
                             <div className="text-xs font-medium text-[#111827]">
                               {item.owner || '—'}
                             </div>
-                            {item.category && (
+                            {localizedCat && (
                               <div className="text-xs text-[#52525B] mt-0.5">
-                                {item.category}
+                                {localizedCat}
                               </div>
                             )}
                           </TableCell>

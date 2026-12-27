@@ -67,16 +67,16 @@ export const SITE_COPY = {
       stats: [
         { value: '100,000+', label: 'USPTO & TRO records' },
         { value: '19 Currencies', label: '18%–28% 1688 cost model' },
-        { value: '65% Profit', label: 'Break-even CPA ceiling' },
+        { value: '65% CPA Cap', label: 'Conservative ad spend ceiling' },
         { value: '30+ Batch Scan', label: 'Included in Chrome Extension' },
       ],
       showcaseHeading: 'Built for fast pre-listing decisions.',
       showcaseSubtitle:
-        'Inspect titles in the browser workbench or run the free Chrome extension (v1.0.7) directly on live Shopify storefronts.',
+        'Check individual titles in the web workbench, or install the free Chrome extension (v1.0.7) to scan live Shopify storefronts as you browse.',
       showcaseItems: [
         {
           title: 'Legal IP Radar',
-          body: 'Scores product titles from 0 to 100 against 100,000+ USPTO & TRO records with contextual disambiguation and fuzzy variant matching.',
+          body: 'Scores product titles from 0 to 100 against 100,000+ USPTO & TRO records with fuzzy spelling detection and category-aware disambiguation.',
           highlights: [
             'Catches single-letter typos, transpositions, and evasion variants',
             'Contextual filtering keeps everyday phrases like Apple Cider safe',
@@ -90,7 +90,7 @@ export const SITE_COPY = {
         },
         {
           title: '1688 Supply Sourcing & Margin',
-          body: 'Calculates 18%–28% ex-works factory cost brackets, packet shipping, gross profit margin, and 65% break-even CPA limits across 19 currencies.',
+          body: 'Estimates 18%–28% ex-works factory cost brackets, packet shipping, gross profit margin, and 65% break-even CPA ceilings across 19 currencies.',
           highlights: [
             'Normalizes 19 store currencies to USD before cost & shipping floors',
             'Estimates 18%–28% factory cost plus $1.80–$4.80 packet air shipping',
@@ -103,8 +103,8 @@ export const SITE_COPY = {
           alt: 'DropGuard v1.0.7 1688 Supply Sourcing preview showing factory cost and break-even CPA',
         },
         {
-          title: 'Bonus: Shopify Store Insights',
-          body: 'Identifies active Shopify themes, store currency, and newest product drops with 1-click batch screening for 30+ listings.',
+          title: 'Shopify Store Insights',
+          body: 'Included free in the Chrome extension: detects active Shopify themes, store currency, and newest product drops with 1-click batch screening for 30+ listings.',
           highlights: [
             'Auto-detects active Shopify theme, catalog size, and currency',
             'Batch-screens 30+ product titles in one request',
@@ -182,9 +182,9 @@ export const SITE_COPY = {
       faqHeading: 'Frequently Asked Questions',
       faqSubtitle:
         'Quick answers on Free Mode access, fuzzy trademark matching, and 1688 margin formulas.',
-      closingHeading: 'Check listings while you browse.',
+      closingHeading: 'Screen every product as you browse.',
       closingSubtitle:
-        'Add the free DropGuard Chrome Extension (v1.0.7) to screen product titles and batch-scan Shopify catalogs in one click.',
+        'Install the free DropGuard Chrome extension (v1.0.7) to flag trademark risks, estimate 1688 margins, and batch-scan 30+ Shopify listings in one click.',
       closingCta: 'Add to Chrome (Free)',
       faqs: [
         {
@@ -215,7 +215,7 @@ export const SITE_COPY = {
         'Verify Amazon, Etsy, TikTok Shop, and Shopify product titles against 100,000+ USPTO and TRO trademark records in seconds. Share any scan via ?q= URLs.',
       cardTitle: 'Trademark & TRO Checker',
       cardSubtitle: '100,000+ USPTO & TRO records',
-      inputLabel: 'Product title or brand phrase (up to 500 chars)',
+      inputLabel: 'Product title or brand keywords',
       inputPlaceholder: 'e.g., Kucci Bag or Apple Watch Band Storage Organizer Case',
       submitLabel: 'Check Risk',
       scanningLabel: 'Scanning...',
@@ -247,14 +247,15 @@ export const SITE_COPY = {
         'Cloudflare Turnstile verification expired or could not be verified. Please complete the check above and retry.',
       turnstileWaitMsg: (title: string) =>
         `Complete the Cloudflare security check above to run your scan for "${title}".`,
-      errEmpty: 'Enter a product title or brand phrase to run a trademark check.',
+      errEmptyHeading: 'Enter a product title first',
+      errEmpty: 'Paste a product title or brand keyword above, or click one of the sample titles to test.',
       errRateLimit: 'Daily Web Limit Reached',
       errGeneric: 'Check Could Not Complete',
       errNetwork:
         'Unable to reach the DropGuard API right now. Check your network connection or try the free Chrome Extension.',
-      dangerCtaTitle: 'High-Risk Alert: Screen Variants & Store Catalogs Before Listing',
+      dangerCtaTitle: 'Before you launch: screen store variants automatically',
       dangerCtaBody:
-        'Install the free DropGuard Chrome extension to catch hidden variants and batch-scan 30+ store listings before launching ads or checkout.',
+        'Install the free DropGuard Chrome extension to catch hidden spelling variants and batch-scan 30+ Shopify listings before running ads.',
       dangerCtaButton: 'Install Free Chrome Extension',
       footerPrompt: 'Scanning a full Shopify competitor store?',
       footerLink: 'Batch-scan 30+ items with free Chrome Extension',
@@ -425,8 +426,8 @@ export const SITE_COPY = {
       firms: 'TRO 律所',
       privacy: '隐私政策',
       terms: '服务条款',
-      cws: 'Chrome Web Store',
-      support: 'Support (GitHub Issues)',
+      cws: 'Chrome 应用商店',
+      support: '问题反馈 (GitHub Issues)',
     },
     notLegalAdviceLabel: '非法律意见声明（Not Legal Advice）：',
     notLegalAdviceBody:
@@ -442,21 +443,21 @@ export const SITE_COPY = {
       tabTrademark: '商标与 TRO 排查',
       tabMargin: '1688 利润与 CPA 计算器',
       stats: [
-        { value: '100,000+', label: 'USPTO & TRO 商标记录' },
-        { value: '19 种币种', label: '1688 出厂成本与运费折算' },
-        { value: '65% 毛利上限', label: 'Meta / TikTok 保本 CPA 测算' },
-        { value: '30+ 批量扫描', label: '免费扩展附赠整店透视' },
+        { value: '10 万+ 词条', label: 'USPTO 与美国 TRO 商标库' },
+        { value: '19 种币种', label: '按美元基准折算工厂成本' },
+        { value: '65% 保本线', label: '以单件毛利 65% 为 CPA 上限' },
+        { value: '30+ 整店扫', label: 'Chrome 扩展免费支持批量查' },
       ],
-      showcaseHeading: '专为选品上架前快速决策设计',
+      showcaseHeading: '把侵权核验与选品算账压缩到几秒内',
       showcaseSubtitle:
-        '在网页工作台单次排查，或在浏览独立站时使用免费 Chrome 扩展（v1.0.7）一键批量扫店。',
+        '在网页工作台单次排查标题，或在逛独立站时用免费 Chrome 扩展（v1.0.7）自动抓价并一键批量扫店。',
       showcaseItems: [
         {
           title: 'IP 侵权雷达',
-          body: '对照 10 万+ USPTO 与高危 TRO 词库执行 0–100 风险评分，并结合类目语境消歧与防绕过模糊拼写检测。',
+          body: '对照 10 万+ USPTO 与高危 TRO 记录给出 0–100 风险分，自动识别错拼绕过与类目语境，减少日常词汇误报。',
           highlights: [
             '识别单字母错拼、换位与常见防绕过变体词',
-            '结合类目语境消歧，减少日常词条误报',
+            '结合类目语境消歧，降低日常词条误报',
             '直接展示商标权利人、所属类目与风险指数',
           ],
           actionLabel: '打开商标排查工具',
@@ -467,7 +468,7 @@ export const SITE_COPY = {
         },
         {
           title: '1688 货源与单位利润',
-          body: '支持 19 种币种换算，自动估算 18%–28% 出厂价、跨境小包运费、预估毛利率及 65% 保本 CPA 上限。',
+          body: '覆盖 19 种币种折算，自动估算 18%–28% 工厂出厂价、跨境小包运费、预估毛利率及 65% 保本广告 CPA 上限。',
           highlights: [
             '19 种外币自动先按美元折算，再套用成本与运费区间',
             '参考 18%–28% 工厂成本与 1.80–4.80 美元小包运费',
@@ -480,8 +481,8 @@ export const SITE_COPY = {
           alt: 'DropGuard v1.0.7 1688 货源与利润计算预览图',
         },
         {
-          title: '附赠：Shopify 独立站洞察',
-          body: '自动识别独立站模板、站点币种与最新上架商品，并支持一键批量扫描 30+ 商品侵权风险。',
+          title: 'Shopify 独立站透视',
+          body: 'Chrome 扩展免费内置：自动识别独立站模板、结算币种与最新上架商品，支持一键批量扫描 30+ 商品侵权风险。',
           highlights: [
             '自动检测 Shopify 主题模板、在售数量与结算币种',
             '支持一键批量扫描 30+ 商品标题侵权风险',
@@ -558,9 +559,9 @@ export const SITE_COPY = {
       faqHeading: '常见问题解答',
       faqSubtitle:
         '关于免费模式、商标模糊比对机制与 1688 利润折算规则的常见说明。',
-      closingHeading: '边逛独立站，边完成侵权与利润排查。',
+      closingHeading: '边逛竞品店，边排清侵权与利润账',
       closingSubtitle:
-        '免费安装 DropGuard Chrome 扩展（v1.0.7），一键批量扫描 30+ 商品并直达 1688 同款货源。',
+        '免费安装 DropGuard Chrome 扩展（v1.0.7），逛 Shopify 独立站时自动抓价、一键批量扫 30+ 商品并直达 1688 同款。',
       closingCta: '免费安装扩展',
       faqs: [
         {
@@ -591,7 +592,7 @@ export const SITE_COPY = {
         '支持通过 URL 参数 ?q= 直接带入排查词并生成可分享的核查链接，覆盖 Amazon、Etsy、TikTok Shop 与 Shopify 商品标题。',
       cardTitle: '免费美国商标与 TRO 侵权排查',
       cardSubtitle: '10万+ USPTO & TRO 商标库',
-      inputLabel: '输入商品标题或品牌关键词（最多 500 字符）',
+      inputLabel: '粘贴商品标题或品牌词',
       inputPlaceholder: '例如：Kucci Bag 或 Apple Watch Band Storage Organizer Case',
       submitLabel: '立即排查',
       scanningLabel: '排查中...',
@@ -614,7 +615,7 @@ export const SITE_COPY = {
         SAFE: '暂未匹配 USPTO / TRO 高危词',
       },
       safeFallbackSummary:
-        '当前标题未命中已知高危 USPTO 商标或美国联邦 TRO 权利词，上架前仍建议核查包装图与外观专利。',
+        '未在当前 10 万+ USPTO 与高危 TRO 词库中检出匹配词条。上架前仍建议单独核查产品外观、LOGO 图案及包装细节。',
       offlineRateLimit:
         '实时 API 限流（HTTP 429）— 已切换本地 EXTREME TRO 精选库预览',
       offlineNetwork: '网络离线或 API 不可达 — 已切换本地 EXTREME TRO 精选库预览',
@@ -623,14 +624,15 @@ export const SITE_COPY = {
         '人机验证未通过或已过期，请完成上方的 Cloudflare Turnstile 验证后再提交检索。',
       turnstileWaitMsg: (title: string) =>
         `请先完成上方的 Cloudflare 安全验证，验证通过后将自动排查「${title}」。`,
-      errEmpty: '请输入商品标题或品牌关键词后再开始排查。',
+      errEmptyHeading: '请先输入排查标题',
+      errEmpty: '请在上方粘贴商品标题或品牌关键词，或直接点击下方示例词测试。',
       errRateLimit: '已达今日网页端免费限额',
       errGeneric: '未能完成本次检索',
       errNetwork: '当前无法连接 DropGuard 实时 API，请检查网络或使用 Chrome 扩展。',
-      dangerCtaTitle: '高危预警：请勿直接投放广告或上架高风险 SKU',
+      dangerCtaTitle: '避免漏网词：逛店时自动拦截高危变体',
       dangerCtaBody:
-        '安装免费 DropGuard Chrome 插件，在选品或浏览独立站时自动拦截变体拼写、隐藏词并一键批量排查 30+ 商品。',
-      dangerCtaButton: '免费安装 Chrome 防侵权插件',
+        '免费安装 DropGuard Chrome 扩展，浏览 Shopify 独立站时自动标出变体拼写与隐藏词，一键批量排查 30+ 商品。',
+      dangerCtaButton: '免费安装 Chrome 防侵权扩展',
       footerPrompt: '想直接扫描竞品独立站整店目录？',
       footerLink: '免费安装 Chrome 扩展一键批量扫 30+ 商品',
       resultBarPrompt: '想 1 键批量扫描竞品全店 30+ 商品侵权风险？',

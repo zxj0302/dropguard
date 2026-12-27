@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/separator';
 import { buildCwsUrl } from '@/lib/constants';
 import { SITE_COPY, type Lang } from '@/lib/i18n';
 import {
+  CURRENCY_SYMBOLS,
   SUPPORTED_CURRENCIES,
   computeMarginMetrics,
   formatMoney,
@@ -26,10 +27,20 @@ interface MarginCalculatorProps {
 
 export default function MarginCalculator({ lang }: MarginCalculatorProps) {
   const t = SITE_COPY[lang].marginTool;
+  const isZh = lang === 'zh';
 
   const [title, setTitle] = React.useState('Wireless Magnetic Car Charger');
   const [price, setPrice] = React.useState('39.99');
   const [currency, setCurrency] = React.useState('USD');
+  const titleInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const selectedCurrencyLabel = React.useMemo(
+    () => SUPPORTED_CURRENCIES.find(([code]) => code === currency)?.[1] || 'USD ($)',
+    [currency]
+  );
+
+  const currencyPrefix = (CURRENCY_SYMBOLS[currency] || '$').trim();
+  const priceInputPadding = currencyPrefix.length > 2 ? 'pl-11' : currencyPrefix.length > 1 ? 'pl-9' : 'pl-7';
 
   const metrics = React.useMemo(
     () => computeMarginMetrics(title, price, currency),
@@ -66,15 +77,31 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
           >
             {t.titleLabel}
           </label>
-          <Input
-            id="margin-title-input"
-            type="text"
-            maxLength={500}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t.titlePlaceholder}
-            className="h-11 bg-white border-[#E5E7EB] text-sm text-[#111827]"
-          />
+          <div className="relative">
+            <Input
+              ref={titleInputRef}
+              id="margin-title-input"
+              type="text"
+              maxLength={500}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t.titlePlaceholder}
+              className="h-11 pr-9 bg-white border-[#E5E7EB] text-sm text-[#111827]"
+            />
+            {title.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTitle('');
+                  titleInputRef.current?.focus();
+                }}
+                aria-label={isZh ? '清空商品标题' : 'Clear product title'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-6 items-center justify-center rounded-md text-[#71717A] hover:text-[#111827] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="md:col-span-3 space-y-1.5">
@@ -84,16 +111,24 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
           >
             {t.priceLabel}
           </label>
-          <Input
-            id="margin-price-input"
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            min="0"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className="h-11 bg-white border-[#E5E7EB] text-sm text-[#111827] tabular-nums"
-          />
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#71717A] select-none"
+            >
+              {currencyPrefix}
+            </span>
+            <Input
+              id="margin-price-input"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className={`h-11 ${priceInputPadding} bg-white border-[#E5E7EB] text-sm text-[#111827] tabular-nums`}
+            />
+          </div>
         </div>
 
         <div className="md:col-span-3 space-y-1.5">
@@ -109,7 +144,9 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
               aria-label={t.currencyLabel}
               className="w-full h-11 bg-white border-[#E5E7EB] text-sm text-[#111827] cursor-pointer data-[size=default]:h-11"
             >
-              <SelectValue placeholder="USD ($)" />
+              <SelectValue placeholder="USD ($)">
+                {selectedCurrencyLabel}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-white border-[#E5E7EB] text-[#111827]">
               {SUPPORTED_CURRENCIES.map(([code, label]) => (
@@ -125,22 +162,29 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
       {/* Inline lightweight presets */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-[#52525B]">
         <span>{t.presetPrefix}</span>
-        {t.presets.map((preset, idx) => (
-          <React.Fragment key={preset.label}>
-            {idx > 0 && (
-              <span aria-hidden="true" className="text-[#D1D5DB]">
-                ·
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => handlePreset(preset)}
-              className="text-[#2563EB] hover:underline font-medium cursor-pointer py-0.5 tabular-nums"
-            >
-              {preset.label}
-            </button>
-          </React.Fragment>
-        ))}
+        {t.presets.map((preset, idx) => {
+          const isActive = price === preset.price && currency === preset.currency;
+          return (
+            <React.Fragment key={preset.label}>
+              {idx > 0 && (
+                <span aria-hidden="true" className="text-[#D1D5DB]">
+                  ·
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => handlePreset(preset)}
+                className={`cursor-pointer py-0.5 tabular-nums transition-colors ${
+                  isActive
+                    ? 'font-semibold text-[#111827] underline decoration-[#2563EB] underline-offset-4'
+                    : 'text-[#2563EB] hover:underline font-medium'
+                }`}
+              >
+                {preset.label}
+              </button>
+            </React.Fragment>
+          );
+        })}
       </div>
 
       {/* 4-cell metrics grid */}
@@ -172,7 +216,13 @@ export default function MarginCalculator({ lang }: MarginCalculatorProps) {
           <div className="text-xs text-[#52525B]">{t.metricShipSub}</div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-3.5 space-y-1">
+        <div
+          className={`rounded-xl border p-3.5 space-y-1 ${
+            metrics.grossProfit > 0
+              ? 'border-[#A7F3D0]/80 bg-[#ECFDF5]/60'
+              : 'border-[#FECACA] bg-[#FEF2F2]/70'
+          }`}
+        >
           <div className="text-xs font-medium text-[#52525B]">
             {t.metricProfitLabel}
           </div>

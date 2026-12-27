@@ -836,3 +836,29 @@ test('M1: /api/v1/ip-check-batch rejects >500-char items before quota consumptio
   assert.deepEqual(Object.keys(paddedJson.results), ['Kucci Bag']);
   assert.equal(paddedJson.results['Kucci Bag'].risk_level, 'DANGER');
 });
+
+test('QA Regression: Disney Mickey Mouse avoids Tokyo Revengers (mikey) false positive and multi-hit summary uses plural entities', async () => {
+  const mickey = analyzeProductTitleForIP('Disney Mickey Mouse T-Shirt');
+  assert.equal(mickey.risk_level, 'DANGER');
+  assert.deepEqual(
+    mickey.detected_terms.map((t) => t.term),
+    ['Disney'],
+    'Disney Mickey Mouse T-Shirt must not cross-hit Tokyo Revengers via mikey'
+  );
+  assert.ok(mickey.summary.includes('1 registered trademark/patent entity.'));
+
+  const tokyo = analyzeProductTitleForIP('Tokyo Revengers Mikey Anime Hoodie');
+  assert.equal(tokyo.risk_level, 'DANGER');
+  assert.ok(
+    tokyo.detected_terms.some((t) => t.term === 'Tokyo Revengers'),
+    'Tokyo Revengers Mikey Anime Hoodie must still match Tokyo Revengers'
+  );
+
+  const multi = analyzeProductTitleForIP('Nike Gucci Leather Sneaker');
+  assert.equal(multi.risk_level, 'DANGER');
+  assert.ok(multi.detected_terms.length >= 2);
+  assert.ok(
+    multi.summary.includes('entities'),
+    `Multi-hit summary must use plural "entities", got: ${multi.summary}`
+  );
+});

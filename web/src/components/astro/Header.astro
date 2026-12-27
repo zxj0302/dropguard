@@ -45,7 +45,7 @@ const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
     <!-- Desktop Navigation -->
     <nav
       aria-label={isZh ? '主导航' : 'Primary navigation'}
-      class="hidden lg:flex items-center gap-6"
+      class="hidden lg:flex items-center gap-1"
     >
       {navLinks.map((item) => {
         const isActive = activeNav === item.key;
@@ -53,10 +53,10 @@ const cwsUrl = buildCwsUrl('header_cta', 'free_extension');
           <a
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
-            class={`text-sm font-medium transition-colors whitespace-nowrap ${
+            class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
               isActive
-                ? 'text-[#111827]'
-                : 'text-[#52525B] hover:text-[#111827]'
+                ? 'bg-[#F5F5F7] text-[#111827]'
+                : 'text-[#52525B] hover:text-[#111827] hover:bg-[#F5F5F7]/60'
             }`}
           >
             {item.label}

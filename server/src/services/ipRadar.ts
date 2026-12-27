@@ -565,10 +565,11 @@ export function analyzeProductTitleForIP(productTitle: string): IpCheckResponse 
   }
 
   let summary = '';
+  const hitCount = detectedTerms.length;
   if (riskLevel === 'DANGER') {
-    summary = `Critical IP infringement risk detected! Matched ${detectedTerms.length} registered trademark/patent entity. Listing this item carries immediate risk of PayPal/Stripe account freezing or federal court TRO lawsuit.`;
+    summary = `Critical IP infringement risk detected! Matched ${hitCount} registered trademark/patent ${hitCount === 1 ? 'entity' : 'entities'}. Listing this item carries immediate risk of PayPal/Stripe account freezing or federal court TRO lawsuit.`;
   } else if (riskLevel === 'WARNING') {
-    summary = `Potential trademark similarity detected (${detectedTerms.length} near-match variant). Check whether your supplier has authorized rights before scaling ads.`;
+    summary = `Potential trademark similarity detected (${hitCount} near-match ${hitCount === 1 ? 'variant' : 'variants'}). Check whether your supplier has authorized rights before scaling ads.`;
   } else {
     summary = 'No registered trademark or patent blacklist matches found. Listing appears clean under current database.';
   }

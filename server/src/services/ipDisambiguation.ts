@@ -82,6 +82,8 @@ const FITBIT_BRAND_RE = /\bfitbit\b/i;
 
 const KEN_BARBIE_RE = /\b(barbie|mattel|doll|dolls|dreamhouse|cosplay)\b/i;
 const ACE_ONEPIECE_RE = /\b(one[\s-]?piece|portgas|luffy|zoro|anime|manga|figure|figurine|cosplay)\b/i;
+const MIKEY_REVENGERS_RE =
+  /\b(tokyo[\s-]?revengers|manjiro|sano|toman|draken|manji|anime|manga|figure|figurine|cosplay|jacket|costume)\b/i;
 const NEXT_LIFEPROOF_RE = /\b(lifeproof|otterbox|waterproof[\s-]?case|rugged[\s-]?case)\b/i;
 
 const YOGA_LENOVO_RE =
@@ -220,6 +222,10 @@ export function isTrademarkContextValid(params: {
 
   if (normalizedTarget === 'ace') {
     if (!ACE_ONEPIECE_RE.test(title)) return false;
+  }
+
+  if (normalizedTarget === 'mikey') {
+    if (!MIKEY_REVENGERS_RE.test(title)) return false;
   }
 
   if (normalizedTarget === 'next') {
