@@ -381,18 +381,34 @@ export default function MarginCalculator({
         </div>
       </div>
 
-      {/* Bottom extension prompt */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB] text-xs text-[#52525B]">
-        <span>{t.footerPrompt}</span>
-        <a
-          href={buildCwsUrl('margin_workbench_footer', 'free_extension')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline"
+      {/* Contextual Chrome Extension conversion hook */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <div className="text-xs sm:text-sm font-semibold text-[#111827]">
+            {t.extensionHookTitle}
+          </div>
+          <p className="text-xs text-[#52525B] leading-relaxed">
+            {t.extensionHookBody}
+          </p>
+        </div>
+        <Button
+          asChild
+          size="sm"
+          className="h-9 px-4 bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium shrink-0 no-underline hover:no-underline"
         >
-          {t.footerLink}
-          <ExternalLink className="size-3" />
-        </a>
+          <a
+            href={buildCwsUrl(
+              isRoasFocus ? 'roas_result_cta' : 'margin_result_cta',
+              'free_extension'
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="no-underline! hover:no-underline! text-white! hover:text-white!"
+          >
+            {t.extensionHookButton}
+            <ExternalLink className="size-3.5" />
+          </a>
+        </Button>
       </div>
     </div>
   );

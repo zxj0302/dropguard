@@ -97,6 +97,9 @@ export interface ThemeDetectorLocaleCopy {
   fallbackHeading: string;
   fallbackBody: string;
   fallbackButton: string;
+  detectedCtaTitle: string;
+  detectedCtaBody: string;
+  detectedCtaButton: string;
   footerPrompt: string;
   footerLink: string;
   resultCrossLinks: {
@@ -181,6 +184,10 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     fallbackBody:
       'Storefronts protected by bot walls or custom headless builds may hide Shopify.theme from server fetches. Install the free DropGuard Chrome Extension (v1.0.7) for live client-side detection, auto-filled 1688 margin math, and 30+ batch trademark screening.',
     fallbackButton: 'Install Free Chrome Extension (v1.0.7)',
+    detectedCtaTitle: 'Inspecting more competitor stores? Detect themes live in Chrome',
+    detectedCtaBody:
+      'Install the free DropGuard Chrome Extension (v1.0.7) to automatically surface active Shopify themes, 30+ newest drops, 1688 factory margins, and trademark risks as you browse—even on Cloudflare-protected stores.',
+    detectedCtaButton: 'Add to Chrome (Free)',
     footerPrompt: 'Want live client-side theme detection plus 30+ batch IP scanning?',
     footerLink: 'Add DropGuard Chrome Extension (Free)',
     resultCrossLinks: {
@@ -324,6 +331,10 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     fallbackBody:
       '开启了人机防火墙或采用无头架构的独立站会屏蔽服务器抓取，或隐藏 Shopify.theme 变量。安装免费 DropGuard Chrome 扩展（v1.0.7），可在真实浏览器中实时识别主题、自动抓取售价算 1688 利润，并一键批量排查 30+ 商品商标风险。',
     fallbackButton: '免费安装 Chrome 扩展 (v1.0.7)',
+    detectedCtaTitle: '经常拆解竞品独立站？逛店时自动显示主题与选品数据',
+    detectedCtaBody:
+      '安装免费 DropGuard Chrome 扩展（v1.0.7），打开任意 Shopify 店铺自动读取主题模板、30+ 最新上架款、1688 利润空间与全店商标排雷，遇到 Cloudflare 防护也能直接识别。',
+    detectedCtaButton: '免费安装 Chrome 扩展',
     footerPrompt: '需要浏览器内实时主题识别与 30+ 商品一键商标排雷？',
     footerLink: '安装免费 DropGuard Chrome 扩展',
     resultCrossLinks: {

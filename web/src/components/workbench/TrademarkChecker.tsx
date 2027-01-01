@@ -740,22 +740,28 @@ export default function TrademarkChecker({
                 </AlertDescription>
               </Alert>
             ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F5F5F7] px-3.5 py-2.5 text-xs">
-                <span className="text-[#52525B]">{t.resultBarPrompt}</span>
-                <a
-                  href={buildCwsUrl(
-                    uiState.data.risk_level === 'WARNING'
-                      ? 'trademark_result_warning'
-                      : 'trademark_result_safe',
-                    'trademark_result'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline shrink-0"
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] px-4 py-3 text-xs sm:text-sm">
+                <span className="text-[#52525B] leading-relaxed">{t.resultBarPrompt}</span>
+                <Button
+                  asChild
+                  size="sm"
+                  className="h-9 px-3.5 bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium shrink-0 no-underline hover:no-underline"
                 >
-                  {t.resultBarLink}
-                  <ExternalLink className="size-3" />
-                </a>
+                  <a
+                    href={buildCwsUrl(
+                      uiState.data.risk_level === 'WARNING'
+                        ? 'trademark_result_warning'
+                        : 'trademark_result_safe',
+                      'trademark_result'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="no-underline! hover:no-underline! text-white! hover:text-white!"
+                  >
+                    {t.resultBarLink}
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </Button>
               </div>
             )}
           </div>

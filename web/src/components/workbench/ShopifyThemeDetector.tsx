@@ -736,7 +736,35 @@ export default function ShopifyThemeDetector({
                   </Button>
                 </div>
 
-                {uiState.data.fallback_recommended && renderFallbackCta()}
+                {uiState.data.fallback_recommended ? (
+                  renderFallbackCta()
+                ) : (
+                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F7] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        {t.detectedCtaTitle}
+                      </div>
+                      <p className="text-xs text-[#52525B] leading-relaxed">
+                        {t.detectedCtaBody}
+                      </p>
+                    </div>
+                    <Button
+                      asChild
+                      size="sm"
+                      className="h-9 px-4 bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium shrink-0 no-underline hover:no-underline"
+                    >
+                      <a
+                        href={buildCwsUrl('theme_detector_result_cta', 'free_extension')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="no-underline! hover:no-underline! text-white! hover:text-white!"
+                      >
+                        {t.detectedCtaButton}
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
