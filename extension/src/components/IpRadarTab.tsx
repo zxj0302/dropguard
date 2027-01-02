@@ -35,19 +35,15 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const t = translations[lang];
-  // Monotonic request id: results from superseded requests (e.g. user switched product) are discarded
   const requestSeq = useRef(0);
   const loadingRef = useRef(false);
 
-  // Auto-dismiss paywall when user upgrades to Pro, free mode is enabled, or quota replenishes
   useEffect(() => {
     if (quota && (quota.isPro || quota.freeMode || quota.remaining > 0)) {
       setIsQuotaExceeded(false);
     }
   }, [quota]);
 
-  // Synchronize title and preloaded batch-scan result in a single effect so preloaded
-  // results are never wiped to null and trigger 0 extra /api/v1/ip-check calls.
   useEffect(() => {
     if (initialTitle && initialTitle.trim()) {
       setProductTitle(initialTitle);
@@ -66,13 +62,11 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
       onDetectedCountChange?.(0);
     }
 
-    // Invalidate any in-flight scan tied to the previous product
     requestSeq.current++;
     loadingRef.current = false;
     setLoading(false);
   }, [initialTitle, initialResult]);
 
-  // Auto run scan trigger
   useEffect(() => {
     if (autoRunTrigger && autoRunTrigger > 0 && initialTitle && initialTitle.trim()) {
       handleRunScan(initialTitle);
@@ -84,7 +78,6 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
     const targetTitle = (titleToScan || productTitle).trim();
     if (!targetTitle) return;
 
-    // Monotonic request id: results of superseded requests (product switched meanwhile) are discarded
     const seq = ++requestSeq.current;
     loadingRef.current = true;
     setLoading(true);
@@ -117,7 +110,6 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
     }
   };
 
-  // Render Paywall overlay if daily quota is consumed
   if (isQuotaExceeded) {
     return (
       <PaywallView
@@ -151,10 +143,10 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
   };
 
   return (
-    <div className="space-y-4 font-sans text-slate-100">
+    <div className="space-y-4 font-sans text-[#111827]">
       {/* Title Input & Action */}
-      <div className="space-y-2">
-        <label className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+      <div className="space-y-1.5">
+        <label className="text-xs font-medium text-[#52525B]">
           {t.ipRadar.inputLabel}
         </label>
         <div className="relative">
@@ -166,16 +158,16 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
               if (e.key === 'Enter' && !loading) handleRunScan();
             }}
             placeholder={t.ipRadar.inputPlaceholder}
-            className="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2.5 pl-3.5 pr-24 text-xs text-white placeholder-slate-400 transition-colors focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-3.5 pr-24 text-xs text-[#111827] placeholder-[#9CA3AF] transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
           />
           <button
             onClick={() => handleRunScan()}
             disabled={loading || !productTitle.trim()}
-            className="absolute right-1.5 top-1.5 flex h-7 items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-3 text-[11px] font-semibold text-white shadow transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="absolute right-1.5 top-1.5 flex h-7 items-center gap-1.5 rounded-lg bg-[#111827] px-3 text-[11px] font-medium text-white transition-colors hover:bg-[#1F2937] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading ? (
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 animate-ping rounded-full bg-white" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                 {t.ipRadar.scanning}
               </span>
             ) : (
@@ -190,93 +182,91 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
           <button
             onClick={() => handleRunScan()}
-            className="mt-2 text-[10px] underline hover:text-white"
+            className="mt-2 text-[11px] font-medium underline hover:text-[#991B1B]"
           >
             {t.ipRadar.retry}
           </button>
         </div>
       )}
 
-      {/* Shimmer Skeleton Loading View */}
+      {/* Light Skeleton Loading View */}
       {loading && (
-        <div className="space-y-3.5 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+        <div className="space-y-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFB] p-4">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 animate-pulse rounded-full bg-slate-800" />
+            <div className="h-11 w-11 animate-pulse rounded-xl bg-[#E5E7EB]" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-1/3 animate-pulse rounded bg-slate-800" />
-              <div className="h-3 w-2/3 animate-pulse rounded bg-slate-800/60" />
+              <div className="h-3.5 w-1/3 animate-pulse rounded bg-[#E5E7EB]" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-[#F5F5F7]" />
             </div>
           </div>
-          <div className="h-16 animate-pulse rounded-xl bg-slate-800/50" />
-          <div className="h-20 animate-pulse rounded-xl bg-slate-800/40" />
+          <div className="h-14 animate-pulse rounded-xl bg-[#F5F5F7]" />
+          <div className="h-20 animate-pulse rounded-xl bg-[#F5F5F7]" />
         </div>
       )}
 
       {/* Results View */}
       {result && !loading && (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {/* Risk Level & Gauge Meter Card */}
           <div
-            className={`relative overflow-hidden rounded-2xl border p-4 shadow-xl transition-all ${
+            className={`rounded-2xl border p-4 transition-all ${
               result.risk_level === 'DANGER'
-                ? 'border-rose-500/40 bg-gradient-to-br from-rose-950/40 via-slate-900/90 to-slate-900'
+                ? 'border-[#FECACA] bg-[#FEF2F2]/80'
                 : result.risk_level === 'WARNING'
-                ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/40 via-slate-900/90 to-slate-900'
-                : 'border-emerald-500/40 bg-gradient-to-br from-emerald-950/30 via-slate-900/90 to-slate-900'
+                ? 'border-[#FDE68A] bg-[#FFFBEB]/85'
+                : 'border-[#A7F3D0] bg-[#ECFDF5]/80'
             }`}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg ${
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${
                     result.risk_level === 'DANGER'
-                      ? 'bg-rose-500 shadow-rose-500/30 ring-4 ring-rose-500/20'
+                      ? 'bg-[#DC2626]'
                       : result.risk_level === 'WARNING'
-                      ? 'bg-amber-500 shadow-amber-500/30 ring-4 ring-amber-500/20'
-                      : 'bg-emerald-500 shadow-emerald-500/30 ring-4 ring-emerald-500/20'
+                      ? 'bg-[#D97706]'
+                      : 'bg-[#047857]'
                   }`}
                 >
                   {result.risk_level === 'DANGER' ? (
-                    <ShieldAlert className="h-6 w-6" />
+                    <ShieldAlert className="h-5 w-5" />
                   ) : result.risk_level === 'WARNING' ? (
-                    <AlertTriangle className="h-6 w-6" />
+                    <AlertTriangle className="h-5 w-5" />
                   ) : (
-                    <ShieldCheck className="h-6 w-6" />
+                    <ShieldCheck className="h-5 w-5" />
                   )}
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-sm font-black tracking-wide ${
-                        result.risk_level === 'DANGER'
-                          ? 'text-rose-400'
-                          : result.risk_level === 'WARNING'
-                          ? 'text-amber-400'
-                          : 'text-emerald-400'
-                      }`}
-                    >
-                      {getRiskLabel()}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <span
+                    className={`text-sm font-bold tracking-tight ${
+                      result.risk_level === 'DANGER'
+                        ? 'text-[#B91C1C]'
+                        : result.risk_level === 'WARNING'
+                        ? 'text-[#B45309]'
+                        : 'text-[#047857]'
+                    }`}
+                  >
+                    {getRiskLabel()}
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-[#52525B] tabular-nums">
                     {t.ipRadar.riskScore}: {result.risk_score} / 100
                   </p>
                 </div>
               </div>
 
-              {/* Gauge Circle */}
-              <div className="relative flex h-14 w-14 items-center justify-center">
-                <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 36 36">
+              {/* Clean Score Ring */}
+              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                <svg className="h-14 w-14 -rotate-90 transform" viewBox="0 0 36 36">
                   <path
-                    className="text-slate-800"
+                    className="text-[#E5E7EB]"
                     strokeWidth="3.5"
                     stroke="currentColor"
                     fill="none"
@@ -285,10 +275,10 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
                   <path
                     className={
                       result.risk_level === 'DANGER'
-                        ? 'text-rose-500'
+                        ? 'text-[#DC2626]'
                         : result.risk_level === 'WARNING'
-                        ? 'text-amber-400'
-                        : 'text-emerald-400'
+                        ? 'text-[#D97706]'
+                        : 'text-[#047857]'
                     }
                     strokeDasharray={`${result.risk_score}, 100`}
                     strokeWidth="3.5"
@@ -298,14 +288,13 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
                     d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   />
                 </svg>
-                <span className="absolute text-xs font-bold text-white">
+                <span className="absolute text-xs font-bold text-[#111827] tabular-nums">
                   {result.risk_score}
                 </span>
               </div>
             </div>
 
-            {/* Assessment Narrative */}
-            <p className="mt-3 text-xs leading-relaxed text-slate-300">
+            <p className="mt-3 text-xs leading-relaxed text-[#374151]">
               {getSummaryText()}
             </p>
           </div>
@@ -313,27 +302,27 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
           {/* Detected Matches List */}
           {result.detected_terms && result.detected_terms.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <span>{t.ipRadar.detectedMatches} ({result.detected_terms.length})</span>
+              <div className="text-xs font-semibold text-[#52525B]">
+                {t.ipRadar.detectedMatches} ({result.detected_terms.length})
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {result.detected_terms.map((item, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-3 transition-colors hover:border-slate-700 hover:bg-slate-900/90"
+                    className="rounded-xl border border-[#E5E7EB] bg-white p-3 transition-colors hover:border-[#D1D5DB]"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-100 text-xs">{item.term}</span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-[#111827] text-xs">{item.term}</span>
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                               item.lawsuit_risk === 'EXTREME'
-                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                ? 'border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
                                 : item.lawsuit_risk === 'HIGH'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                : 'bg-slate-700/50 text-slate-300'
+                                ? 'border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                                : 'border border-[#E5E7EB] bg-[#F5F5F7] text-[#52525B]'
                             }`}
                           >
                             {item.lawsuit_risk === 'EXTREME'
@@ -344,23 +333,23 @@ export const IpRadarTab: React.FC<IpRadarTabProps> = ({
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                          <Building2 className="h-2.5 w-2.5" />
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#52525B]">
+                          <Building2 className="h-3 w-3 text-[#71717A]" />
                           <span>{item.owner}</span>
-                          <span>•</span>
+                          <span className="text-[#D1D5DB]">·</span>
                           <span>{item.category}</span>
                         </div>
                       </div>
 
-                      <div className="text-right">
-                        <span className="font-mono text-xs font-bold text-cyan-400">
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-bold text-[#2563EB] tabular-nums">
                           {Math.round(item.similarity * 100)}%
                         </span>
-                        <div className="text-[9px] text-slate-400">{t.ipRadar.similarity}</div>
+                        <div className="text-[10px] text-[#71717A]">{t.ipRadar.similarity}</div>
                       </div>
                     </div>
 
-                    <p className="mt-2 text-[11px] leading-relaxed text-slate-300">
+                    <p className="mt-2 text-[11px] leading-relaxed text-[#52525B]">
                       {item.description}
                     </p>
                   </div>

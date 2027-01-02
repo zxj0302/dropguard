@@ -27,7 +27,7 @@ DropGuard screens product titles against 100,000+ USPTO and TRO trademark record
 - [Shopify 利润计算器 (ZH)](${SITE_URL}/zh/margin-calculator/): Chinese 1688 margin and break-even CPA calculator.
 - [Break-Even ROAS Calculator (EN)](${SITE_URL}/breakeven-roas-calculator/): Pure BE ROAS (1 / Gross Margin %) and 65% gross-profit CPA floor across 19 currencies.
 - [保本 ROAS 计算器 (ZH)](${SITE_URL}/zh/breakeven-roas-calculator/): Chinese break-even ROAS and conservative CPA floor calculator.
-- [Shopify Theme Detector (EN)](${SITE_URL}/shopify-theme-detector/): Free Shopify storefront theme, currency, and platform detector with Extension v1.0.7 batch scan fallback.
+- [Shopify Theme Detector (EN)](${SITE_URL}/shopify-theme-detector/): Free Shopify storefront theme, currency, and platform detector with Extension v${VERSION} batch scan fallback.
 - [Shopify 主题检测器 (ZH)](${SITE_URL}/zh/shopify-theme-detector/): Chinese Shopify theme and store currency detector.
 
 ## Verified pSEO Reference Guides

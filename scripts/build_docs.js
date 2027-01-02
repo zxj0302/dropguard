@@ -1058,7 +1058,7 @@ function buildHomePage(lang = 'en') {
         description: 'Free trademark & TRO infringement checker for cross-border sellers, plus 1-click Shopify store spy, batch scan & 1688 margin tools.',
         operatingSystem: 'Chrome, Web',
         applicationCategory: 'BusinessApplication',
-        softwareVersion: '1.0.7',
+        softwareVersion: '1.0.8',
         url: CWS_BASE_URL,
         offers: {
           '@type': 'Offer',
@@ -1173,7 +1173,7 @@ function buildHomePage(lang = 'en') {
             <tr class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/70">
               <th class="py-3.5 px-4 font-semibold">核心能力</th>
               <th class="py-3.5 px-4 font-semibold">免费网页端</th>
-              <th class="py-3.5 px-4 font-semibold text-brand-400">免费 Chrome 扩展 (v1.0.7)</th>
+              <th class="py-3.5 px-4 font-semibold text-brand-400">免费 Chrome 扩展 (v1.0.8)</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/80 text-slate-300">
@@ -1310,7 +1310,7 @@ function buildHomePage(lang = 'en') {
             <tr class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/70">
               <th class="py-3.5 px-4 font-semibold">Capability</th>
               <th class="py-3.5 px-4 font-semibold">Free Web Workbench</th>
-              <th class="py-3.5 px-4 font-semibold text-brand-400">Free Chrome Extension (v1.0.7)</th>
+              <th class="py-3.5 px-4 font-semibold text-brand-400">Free Chrome Extension (v1.0.8)</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/80 text-slate-300">
@@ -1344,7 +1344,7 @@ function buildHomePage(lang = 'en') {
         <div class="max-w-2xl mb-8">
           <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Inside the DropGuard Chrome Extension</h2>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Real extension views captured from v1.0.7 showing Pre-Listing Legal IP Radar, Shopify Store Insights, and 1688 Supply Sourcing.
+            Real extension views captured from v1.0.8 showing Pre-Listing Legal IP Radar, Shopify Store Insights, and 1688 Supply Sourcing.
           </p>
         </div>
 
@@ -3197,7 +3197,7 @@ function buildLlmsTxt(extremeEntries) {
   const featured = extremeEntries.slice(0, 12);
   return `# DropGuard
 
-> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.7, bilingual EN / zh-Hans).
+> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.8, bilingual EN / zh-Hans).
 
 DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation, and models 1688 ex-works manufacturing costs (18%-28% of retail) and break-even Meta/TikTok CPA caps (65% of gross profit) across 19 currencies. The free Chrome Extension also includes 1-click Shopify Store Spy and 30+ catalog batch scanning as free bonuses.
 

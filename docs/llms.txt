@@ -1,8 +1,8 @@
 # DropGuard
 
-> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.7, bilingual EN / zh-Hans).
+> Free Trademark & Illinois TRO Infringement Checker and 1688 Margin & Break-even CPA Workbench for cross-border sellers on Amazon, Etsy, TikTok Shop, Shopify, and 1688 (Web + Chrome Extension v1.0.8, bilingual EN / zh-Hans).
 
-DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation, and models 1688 ex-works manufacturing costs (18%-28% of retail) and break-even Meta/TikTok CPA caps (65% of gross profit) across 19 currencies. The free Chrome Extension (v1.0.7) also includes Shopify Store Insights and 30+ catalog batch scanning as free bonuses.
+DropGuard screens product titles against 100,000+ USPTO and TRO trademark records using anti-evasion decoding, Damerau-Levenshtein fuzzy matching, and contextual disambiguation, and models 1688 ex-works manufacturing costs (18%-28% of retail) and break-even Meta/TikTok CPA caps (65% of gross profit) across 19 currencies. The free Chrome Extension (v1.0.8) also includes Shopify Store Insights and 30+ catalog batch scanning as free bonuses.
 
 ## Core Tools (English & Simplified Chinese)
 - [DropGuard Workbench (EN)](https://dropguard.pages.dev/): Free Trademark & TRO Checker and 1688 Margin & Break-even CPA Calculator.
@@ -13,7 +13,7 @@ DropGuard screens product titles against 100,000+ USPTO and TRO trademark record
 - [Shopify 利润计算器 (ZH)](https://dropguard.pages.dev/zh/margin-calculator/): Chinese 1688 margin and break-even CPA calculator.
 - [Break-Even ROAS Calculator (EN)](https://dropguard.pages.dev/breakeven-roas-calculator/): Pure BE ROAS (1 / Gross Margin %) and 65% gross-profit CPA floor across 19 currencies.
 - [保本 ROAS 计算器 (ZH)](https://dropguard.pages.dev/zh/breakeven-roas-calculator/): Chinese break-even ROAS and conservative CPA floor calculator.
-- [Shopify Theme Detector (EN)](https://dropguard.pages.dev/shopify-theme-detector/): Free Shopify storefront theme, currency, and platform detector with Extension v1.0.7 batch scan fallback.
+- [Shopify Theme Detector (EN)](https://dropguard.pages.dev/shopify-theme-detector/): Free Shopify storefront theme, currency, and platform detector with Extension v1.0.8 batch scan fallback.
 - [Shopify 主题检测器 (ZH)](https://dropguard.pages.dev/zh/shopify-theme-detector/): Chinese Shopify theme and store currency detector.
 
 ## Verified pSEO Reference Guides

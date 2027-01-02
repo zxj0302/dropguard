@@ -798,7 +798,7 @@ test('Gate1 Static: 448 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
   }
 
   const llmsTxt = fs.readFileSync(path.join(DOCS_DIR, 'llms.txt'), 'utf8');
-  assert.ok(llmsTxt.includes('v1.0.7') || llmsTxt.includes('1.0.7'), 'llms.txt must cite v1.0.7');
+  assert.ok(llmsTxt.includes('v1.0.8') || llmsTxt.includes('1.0.8'), 'llms.txt must cite v1.0.8');
   assert.ok(llmsTxt.includes('/zh/'));
   assert.ok(llmsTxt.includes('/guides/'));
   assert.ok(llmsTxt.includes('/tro-law-firms/'));
@@ -976,7 +976,7 @@ test('Gate1 Static: 448 canonical pages, 404, GEO/SEO files, PNG assets, 14 shad
       }
       const software = ld['@graph'].find((n: any) => n['@type'] === 'SoftwareApplication');
       assert.equal(software.offers.price, '0');
-      assert.equal(software.softwareVersion, '1.0.7');
+      assert.equal(software.softwareVersion, '1.0.8');
       assert.equal(software.aggregateRating, undefined);
       const video = ld['@graph'].find((n: any) => n['@type'] === 'VideoObject');
       assert.ok(String(video.embedUrl).includes('youtube-nocookie.com/embed/tjzyUp2-X0E'));

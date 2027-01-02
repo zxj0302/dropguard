@@ -74,7 +74,7 @@ export const SITE_COPY = {
       ],
       showcaseHeading: 'Built for fast pre-listing decisions.',
       showcaseSubtitle:
-        'Check individual titles in the web workbench, or install the free Chrome extension (v1.0.7) to scan live Shopify storefronts as you browse.',
+        'Check individual titles in the web workbench, or install the free Chrome extension (v1.0.8) to scan live Shopify storefronts as you browse.',
       showcaseItems: [
         {
           title: 'Legal IP Radar',
@@ -88,7 +88,7 @@ export const SITE_COPY = {
           actionHref: '/trademark-checker/',
           isExternal: false,
           img: '/assets/ext-radar-en.png',
-          alt: 'DropGuard v1.0.7 Legal IP Radar extension preview showing threat score and matched trademark owner',
+          alt: 'DropGuard v1.0.8 Legal IP Radar extension preview showing threat score and matched trademark owner',
         },
         {
           title: '1688 Supply Sourcing & Margin',
@@ -102,7 +102,7 @@ export const SITE_COPY = {
           actionHref: '/margin-calculator/',
           isExternal: false,
           img: '/assets/ext-sourcing-en.png',
-          alt: 'DropGuard v1.0.7 1688 Supply Sourcing preview showing factory cost and break-even CPA',
+          alt: 'DropGuard v1.0.8 1688 Supply Sourcing preview showing factory cost and break-even CPA',
         },
         {
           title: 'Shopify Store Insights',
@@ -116,7 +116,7 @@ export const SITE_COPY = {
           actionHref: '',
           isExternal: true,
           img: '/assets/ext-insights-en.png',
-          alt: 'DropGuard v1.0.7 Shopify Store Insights preview showing theme detection and catalog batch scan',
+          alt: 'DropGuard v1.0.8 Shopify Store Insights preview showing theme detection and catalog batch scan',
         },
       ],
       videoTitle: '30-Second Walkthrough',
@@ -128,8 +128,8 @@ export const SITE_COPY = {
       videoExternalLabel: 'Open on YouTube',
       comparisonHeading: 'Web Workbench vs. Chrome Extension',
       comparisonSubtitle:
-        'Both the web workbench and Chrome extension (v1.0.7) run in Free Mode with zero paywalls.',
-      comparisonHeaders: ['Capability', 'Free Web Workbench', 'Free Chrome Extension (v1.0.7)'],
+        'Both the web workbench and Chrome extension (v1.0.8) run in Free Mode with zero paywalls.',
+      comparisonHeaders: ['Capability', 'Free Web Workbench', 'Free Chrome Extension (v1.0.8)'],
       comparisonRows: [
         [
           'Best for',
@@ -186,7 +186,7 @@ export const SITE_COPY = {
         'Quick answers on Free Mode access, fuzzy trademark matching, and 1688 margin formulas.',
       closingHeading: 'Screen every product as you browse.',
       closingSubtitle:
-        'Install the free DropGuard Chrome extension (v1.0.7) to flag trademark risks, estimate 1688 margins, and batch-scan 30+ Shopify listings in one click.',
+        'Install the free DropGuard Chrome extension (v1.0.8) to flag trademark risks, estimate 1688 margins, and batch-scan 30+ Shopify listings in one click.',
       closingCta: 'Add to Chrome (Free)',
       faqs: [
         {
@@ -260,8 +260,8 @@ export const SITE_COPY = {
         'Unable to reach the DropGuard API right now. Check your network connection or try the free Chrome Extension.',
       dangerCtaTitle: 'Checking 30+ SKUs one by one? Flag risks automatically as you browse',
       dangerCtaBody:
-        'Stop copying product titles back and forth. Install the free DropGuard Chrome Extension (v1.0.7) to auto-badge high-risk trademarks and spelling variants directly on Shopify collection pages.',
-      dangerCtaButton: 'Add Free Chrome Extension (v1.0.7)',
+        'Stop copying product titles back and forth. Install the free DropGuard Chrome Extension (v1.0.8) to auto-badge high-risk trademarks and spelling variants directly on Shopify collection pages.',
+      dangerCtaButton: 'Add Free Chrome Extension (v1.0.8)',
       footerPrompt: 'Scanning a full Shopify competitor store?',
       footerLink: 'Batch-scan 30+ items with free Chrome Extension',
       resultBarPrompt: 'Clean here — want automatic risk badges on 30+ Shopify listings without pasting titles?',
@@ -330,7 +330,7 @@ export const SITE_COPY = {
       footerLink: 'Open on Shopify via free Extension',
       extensionHookTitle: 'Skip typing prices by hand on every product page',
       extensionHookBody:
-        'Install the free DropGuard Chrome Extension (v1.0.7) to auto-read live Shopify prices in 19 currencies, compute 1688 margins & break-even ROAS on the spot, and launch Google Lens visual sourcing in one click.',
+        'Install the free DropGuard Chrome Extension (v1.0.8) to auto-read live Shopify prices in 19 currencies, compute 1688 margins & break-even ROAS on the spot, and launch Google Lens visual sourcing in one click.',
       extensionHookButton: 'Add to Chrome (Free)',
       roasCrossLinkPrompt: 'Want to model target ROAS and pure ad-spend break-even?',
       roasCrossLinkCta: 'Open Break-even ROAS Calculator',
@@ -551,7 +551,7 @@ export const SITE_COPY = {
       ],
       showcaseHeading: '把侵权核验与选品算账压缩到几秒内',
       showcaseSubtitle:
-        '在网页工作台单次排查标题，或在逛独立站时用免费 Chrome 扩展（v1.0.7）自动抓价并一键批量扫店。',
+        '在网页工作台单次排查标题，或在逛独立站时用免费 Chrome 扩展（v1.0.8）自动抓价并一键批量扫店。',
       showcaseItems: [
         {
           title: 'IP 侵权雷达',
@@ -565,7 +565,7 @@ export const SITE_COPY = {
           actionHref: '/zh/trademark-checker/',
           isExternal: false,
           img: '/assets/ext-radar-zh.png',
-          alt: 'DropGuard v1.0.7 IP 侵权雷达扩展预览图，展示风险评分与命中商标权利人',
+          alt: 'DropGuard v1.0.8 IP 侵权雷达扩展预览图，展示风险评分与命中商标权利人',
         },
         {
           title: '1688 货源与单位利润',
@@ -579,7 +579,7 @@ export const SITE_COPY = {
           actionHref: '/zh/margin-calculator/',
           isExternal: false,
           img: '/assets/ext-sourcing-zh.png',
-          alt: 'DropGuard v1.0.7 1688 货源与利润计算预览图',
+          alt: 'DropGuard v1.0.8 1688 货源与利润计算预览图',
         },
         {
           title: 'Shopify 独立站透视',
@@ -593,7 +593,7 @@ export const SITE_COPY = {
           actionHref: '',
           isExternal: true,
           img: '/assets/ext-insights-zh.png',
-          alt: 'DropGuard v1.0.7 独立站洞察预览图，展示主题识别与批量扫描',
+          alt: 'DropGuard v1.0.8 独立站洞察预览图，展示主题识别与批量扫描',
         },
       ],
       videoTitle: '30 秒功能演示',
@@ -604,8 +604,8 @@ export const SITE_COPY = {
       videoExternalLabel: '前往 YouTube 观看',
       comparisonHeading: '网页工作台 vs. 免费 Chrome 扩展',
       comparisonSubtitle:
-        '网页端与 Chrome 扩展（v1.0.7）当前均处于开放免费模式，零门槛使用。',
-      comparisonHeaders: ['核心能力', '免费网页端', '免费 Chrome 扩展 (v1.0.7)'],
+        '网页端与 Chrome 扩展（v1.0.8）当前均处于开放免费模式，零门槛使用。',
+      comparisonHeaders: ['核心能力', '免费网页端', '免费 Chrome 扩展 (v1.0.8)'],
       comparisonRows: [
         [
           '适用场景',
@@ -662,7 +662,7 @@ export const SITE_COPY = {
         '关于免费模式、商标模糊比对机制与 1688 利润折算规则的常见说明。',
       closingHeading: '边逛竞品店，边排清侵权与利润账',
       closingSubtitle:
-        '免费安装 DropGuard Chrome 扩展（v1.0.7），逛 Shopify 独立站时自动抓价、一键批量扫 30+ 商品并直达 1688 同款。',
+        '免费安装 DropGuard Chrome 扩展（v1.0.8），逛 Shopify 独立站时自动抓价、一键批量扫 30+ 商品并直达 1688 同款。',
       closingCta: '免费安装扩展',
       faqs: [
         {
@@ -735,8 +735,8 @@ export const SITE_COPY = {
       errNetwork: '当前无法连接 DropGuard 实时 API，请检查网络或使用 Chrome 扩展。',
       dangerCtaTitle: '30+ 款商品一条条复制粘贴太慢？逛店时自动整页标红',
       dangerCtaBody:
-        '不用来回切网页手动查标题。安装免费 DropGuard Chrome 扩展（v1.0.7），打开 Shopify 集合页一键自动标出全部高危商标与近似变体。',
-      dangerCtaButton: '免费安装 Chrome 扩展 (v1.0.7)',
+        '不用来回切网页手动查标题。安装免费 DropGuard Chrome 扩展（v1.0.8），打开 Shopify 集合页一键自动标出全部高危商标与近似变体。',
+      dangerCtaButton: '免费安装 Chrome 扩展 (v1.0.8)',
       footerPrompt: '想直接扫描竞品独立站整店目录？',
       footerLink: '免费安装 Chrome 扩展一键批量扫 30+ 商品',
       resultBarPrompt: '当前标题未命中高危词 — 逛独立站时想免粘贴自动批量排雷 30+ 款商品？',
@@ -805,7 +805,7 @@ export const SITE_COPY = {
       footerLink: '安装免费 Chrome 扩展一键提取',
       extensionHookTitle: '不用每款商品手动填售价算账',
       extensionHookBody:
-        '安装免费 DropGuard Chrome 扩展（v1.0.7），逛 Shopify 独立站时自动读取 19 种币种标价、实时测算 1688 利润与保本 ROAS，并一键打开 Google Lens / 1688 找同款。',
+        '安装免费 DropGuard Chrome 扩展（v1.0.8），逛 Shopify 独立站时自动读取 19 种币种标价、实时测算 1688 利润与保本 ROAS，并一键打开 Google Lens / 1688 找同款。',
       extensionHookButton: '免费安装 Chrome 扩展',
       roasCrossLinkPrompt: '想单独测算纯保本 ROAS 与各毛利率投产比门槛？',
       roasCrossLinkCta: '打开保本 ROAS 计算器',

@@ -1,6 +1,6 @@
 {
   "name": "dropguard-server",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "DropGuard IP Radar & Quota Backend API",
   "private": true,
   "type": "module",

@@ -509,7 +509,7 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
   const srvPkg = JSON.parse(fsModule.readFileSync('./server/package.json', 'utf-8'));
   const manifest = JSON.parse(fsModule.readFileSync('./extension/manifest.json', 'utf-8'));
   
-  if (rootPkg.version !== '1.0.7' || extPkg.version !== '1.0.7' || srvPkg.version !== '1.0.7' || manifest.version !== '1.0.7') {
+  if (rootPkg.version !== '1.0.8' || extPkg.version !== '1.0.8' || srvPkg.version !== '1.0.8' || manifest.version !== '1.0.8') {
     console.error('❌ Version drift detected across package files!', {
       root: rootPkg.version,
       extension: extPkg.version,
@@ -518,17 +518,17 @@ console.log('✅ Stripe placeholder successfully restored to raw {CHECKOUT_SESSI
     });
     process.exit(1);
   }
-  console.log('✅ All package versions unified to 1.0.7');
+  console.log('✅ All package versions unified to 1.0.8');
 
   // Check /health endpoint version
   const { app } = await import('./server/src/index.js');
   const healthRes = await app.request('/health');
   const healthData = await healthRes.json();
-  if (healthData.version !== '1.0.7') {
+  if (healthData.version !== '1.0.8') {
     console.error(`❌ /health returned unexpected version: ${healthData.version}`);
     process.exit(1);
   }
-  console.log('✅ /health endpoint returns version 1.0.7');
+  console.log('✅ /health endpoint returns version 1.0.8');
 
   // 2. /privacy permissions alignment check (no activeTab)
   const privacyRes = await app.request('/privacy');

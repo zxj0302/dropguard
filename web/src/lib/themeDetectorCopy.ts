@@ -150,7 +150,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     errInvalidUrlHeading: 'Invalid or restricted URL',
     errRateLimitHeading: 'Daily web limit reached',
     errRateLimitMsg:
-      'The public web detector is temporarily rate-limited (HTTP 429). Install the free DropGuard Chrome Extension (v1.0.7) to detect themes directly inside your browser.',
+      'The public web detector is temporarily rate-limited (HTTP 429). Install the free DropGuard Chrome Extension (v1.0.8) to detect themes directly inside your browser.',
     errNetworkHeading: 'Unable to reach detector API',
     errNetworkMsg:
       'Network connection failed or timed out while reaching the DropGuard API. You can still inspect live storefronts directly in the free Chrome Extension.',
@@ -182,11 +182,11 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     notAvailable: 'Not exposed',
     fallbackHeading: 'Inspect live inside Chrome + batch-scan 30+ listings',
     fallbackBody:
-      'Storefronts protected by bot walls or custom headless builds may hide Shopify.theme from server fetches. Install the free DropGuard Chrome Extension (v1.0.7) for live client-side detection, auto-filled 1688 margin math, and 30+ batch trademark screening.',
-    fallbackButton: 'Install Free Chrome Extension (v1.0.7)',
+      'Storefronts protected by bot walls or custom headless builds may hide Shopify.theme from server fetches. Install the free DropGuard Chrome Extension (v1.0.8) for live client-side detection, auto-filled 1688 margin math, and 30+ batch trademark screening.',
+    fallbackButton: 'Install Free Chrome Extension (v1.0.8)',
     detectedCtaTitle: 'Inspecting more competitor stores? Detect themes live in Chrome',
     detectedCtaBody:
-      'Install the free DropGuard Chrome Extension (v1.0.7) to automatically surface active Shopify themes, 30+ newest drops, 1688 factory margins, and trademark risks as you browse—even on Cloudflare-protected stores.',
+      'Install the free DropGuard Chrome Extension (v1.0.8) to automatically surface active Shopify themes, 30+ newest drops, 1688 factory margins, and trademark risks as you browse—even on Cloudflare-protected stores.',
     detectedCtaButton: 'Add to Chrome (Free)',
     footerPrompt: 'Want live client-side theme detection plus 30+ batch IP scanning?',
     footerLink: 'Add DropGuard Chrome Extension (Free)',
@@ -211,7 +211,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
           'Server-side URL checks work well for quick lookups from any device, while client-side Chrome extension detection reads the live browser DOM after Cloudflare or JavaScript challenges settle. Using the extension avoids false blocks on strict storefronts and unlocks product-level trademark and margin checks.',
         bullets: [
           'Use this web store detector to check single domains on desktop or mobile with zero setup.',
-          'Switch to the free DropGuard Chrome Extension (v1.0.7) when a storefront returns HTTP 403/429, uses headless rendering, or hides theme markers.',
+          'Switch to the free DropGuard Chrome Extension (v1.0.8) when a storefront returns HTTP 403/429, uses headless rendering, or hides theme markers.',
           'Inside the Chrome Extension, you can also batch-screen 30+ collection listings against 100,000+ USPTO and TRO records and open 1688 sourcing links.',
         ],
       },
@@ -256,7 +256,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
       },
       {
         q: 'Why did the detector say a storefront blocked server-side fetch?',
-        a: 'Some stores use Cloudflare Bot Fight Mode, geo-rules, or strict WAF policies that block datacenter HTTP requests with HTTP 403 or 429. Install the free DropGuard Chrome Extension (v1.0.7) to read Shopify.theme directly from your active browser tab.',
+        a: 'Some stores use Cloudflare Bot Fight Mode, geo-rules, or strict WAF policies that block datacenter HTTP requests with HTTP 403 or 429. Install the free DropGuard Chrome Extension (v1.0.8) to read Shopify.theme directly from your active browser tab.',
       },
       {
         q: 'Can this store detector check trademark risk or ad profitability too?',
@@ -297,7 +297,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     errInvalidUrlHeading: '网址格式无效或受限',
     errRateLimitHeading: '已达今日网页端限流上限',
     errRateLimitMsg:
-      '当前网页端检测触发限流（HTTP 429）。可安装免费 DropGuard Chrome 扩展（v1.0.7），直接在本地浏览器实时识别独立站模板。',
+      '当前网页端检测触发限流（HTTP 429）。可安装免费 DropGuard Chrome 扩展（v1.0.8），直接在本地浏览器实时识别独立站模板。',
     errNetworkHeading: '暂时无法连接检测 API',
     errNetworkMsg:
       '请求 DropGuard API 时网络中断或超时。您可以安装免费 Chrome 扩展，在当前浏览标签页直接查看店铺主题与商标风险。',
@@ -329,11 +329,11 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
     notAvailable: '未公开暴露',
     fallbackHeading: '改用 Chrome 扩展实时读取，并免费批量扫 30+ 商品',
     fallbackBody:
-      '开启了人机防火墙或采用无头架构的独立站会屏蔽服务器抓取，或隐藏 Shopify.theme 变量。安装免费 DropGuard Chrome 扩展（v1.0.7），可在真实浏览器中实时识别主题、自动抓取售价算 1688 利润，并一键批量排查 30+ 商品商标风险。',
-    fallbackButton: '免费安装 Chrome 扩展 (v1.0.7)',
+      '开启了人机防火墙或采用无头架构的独立站会屏蔽服务器抓取，或隐藏 Shopify.theme 变量。安装免费 DropGuard Chrome 扩展（v1.0.8），可在真实浏览器中实时识别主题、自动抓取售价算 1688 利润，并一键批量排查 30+ 商品商标风险。',
+    fallbackButton: '免费安装 Chrome 扩展 (v1.0.8)',
     detectedCtaTitle: '经常拆解竞品独立站？逛店时自动显示主题与选品数据',
     detectedCtaBody:
-      '安装免费 DropGuard Chrome 扩展（v1.0.7），打开任意 Shopify 店铺自动读取主题模板、30+ 最新上架款、1688 利润空间与全店商标排雷，遇到 Cloudflare 防护也能直接识别。',
+      '安装免费 DropGuard Chrome 扩展（v1.0.8），打开任意 Shopify 店铺自动读取主题模板、30+ 最新上架款、1688 利润空间与全店商标排雷，遇到 Cloudflare 防护也能直接识别。',
     detectedCtaButton: '免费安装 Chrome 扩展',
     footerPrompt: '需要浏览器内实时主题识别与 30+ 商品一键商标排雷？',
     footerLink: '安装免费 DropGuard Chrome 扩展',
@@ -358,7 +358,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
           '网页端检测适合在任意设备快速输入域名查模板；而 Chrome 扩展在用户自己的浏览器上下文中运行，能跳过多数机房 IP 拦截，并在逛店时同步完成价格提取、1688 搜款与整店商标排雷。',
         bullets: [
           '网页版适合单域名快查，免安装即可查看模板 ID、币种与公开技术信号。',
-          '遇到 Cloudflare 拦截（HTTP 403/429）或无头独立站时，建议切换到免费 DropGuard Chrome 扩展（v1.0.7）直接读取当前页面 DOM。',
+          '遇到 Cloudflare 拦截（HTTP 403/429）或无头独立站时，建议切换到免费 DropGuard Chrome 扩展（v1.0.8）直接读取当前页面 DOM。',
           '在扩展端还支持一键批量排查 30+ 商品标题是否命中 10 万+ USPTO 与美国 TRO 商标库。',
         ],
       },
@@ -403,7 +403,7 @@ export const THEME_DETECTOR_COPY: Record<Lang, ThemeDetectorLocaleCopy> = {
       },
       {
         q: '提示“目标站点拦截了服务端抓取”怎么办？',
-        a: '部分独立站启用了 Cloudflare 人机防护或地区防火墙，会直接向云端服务器返回 HTTP 403 或 429。此时可安装免费 DropGuard Chrome 扩展（v1.0.7），直接在您的本地浏览器标签页完成实时检测。',
+        a: '部分独立站启用了 Cloudflare 人机防护或地区防火墙，会直接向云端服务器返回 HTTP 403 或 429。此时可安装免费 DropGuard Chrome 扩展（v1.0.8），直接在您的本地浏览器标签页完成实时检测。',
       },
       {
         q: '查完竞品店铺主题后，如何顺便检查商品是否侵权或算利润？',

@@ -230,69 +230,69 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-[2147483646] flex items-end justify-end p-4 sm:p-6 font-sans antialiased transition-all duration-300 ${
+      className={`fixed inset-0 z-[2147483646] flex items-end justify-end p-4 sm:p-6 font-sans antialiased transition-all duration-200 ${
         isOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
-      {/* Click-outside backdrop overlay to seamlessly dismiss drawer */}
+      {/* Subtle light scrim backdrop */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 bg-slate-950/40 backdrop-blur-[2px] transition-opacity duration-300 ${
+        className={`fixed inset-0 bg-[#111827]/15 backdrop-blur-[1px] transition-opacity duration-200 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-label={t.global.closeDrawer}
       />
 
-      {/* Raycast-style Drawer Container */}
+      {/* Light-Mode Studio Drawer Container */}
       <div
-        className={`relative z-10 flex h-[min(620px,calc(100vh-2rem))] max-h-[calc(100vh-2rem)] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/95 shadow-2xl backdrop-blur-2xl ring-1 ring-cyan-500/20 transition-all duration-300 ease-out transform ${
-          isOpen ? 'translate-x-0 opacity-100 pointer-events-auto' : 'translate-x-full opacity-0 pointer-events-none'
+        className={`relative z-10 flex h-[min(640px,calc(100vh-2rem))] max-h-[calc(100vh-2rem)] w-full max-w-[468px] flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white text-[#111827] transition-all duration-200 ease-out transform ${
+          isOpen ? 'translate-x-0 opacity-100 pointer-events-auto' : 'translate-x-8 opacity-0 pointer-events-none'
         }`}
         style={{
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px -5px rgba(6, 182, 212, 0.15)',
+          boxShadow: '0 24px 60px -16px rgba(15, 23, 42, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.08)',
         }}
       >
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-900/80 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111827] text-white">
               <ShieldAlert className="h-4 w-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black tracking-wider text-white">
+                <span className="truncate text-[13px] font-semibold tracking-tight text-[#111827]">
                   {t.global.appName}
                 </span>
                 {(!isFreeMode || quota.isPro) && (
-                  <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-cyan-300 border border-cyan-500/30">
+                  <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#1D4ED8] border border-[#BFDBFE]">
                     {t.global.proBadge}
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-slate-400">
+              <p className="truncate text-[11px] text-[#52525B]">
                 {t.global.subtitle}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Free or Pro Quota Indicator Pill */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Free or Pro Status Pill */}
             {quota.isPro ? (
-              <div className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 shadow-sm shadow-cyan-500/20">
-                <Sparkles className="h-2.5 w-2.5 text-cyan-300" />
+              <div className="flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#1D4ED8]">
+                <Sparkles className="h-2.5 w-2.5" />
                 <span>{t.global.proUnlimited}</span>
               </div>
             ) : isFreeMode ? (
-              <div className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+              <div className="flex items-center gap-1 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#047857]">
                 <Zap className="h-2.5 w-2.5" />
                 <span>{t.global.freeOpen}</span>
               </div>
             ) : (
               <div
-                className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
                   quota.remaining > 0
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                    : 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
                 }`}
               >
                 <Zap className="h-2.5 w-2.5" />
@@ -304,63 +304,66 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
             <button
               onClick={handleToggleLang}
               title={lang === 'zh' ? 'Switch to English' : '切换为简体中文'}
-              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-sm"
+              className="flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#111827] transition-colors hover:bg-[#F5F5F7]"
             >
-              <Globe className="h-3 w-3 text-cyan-400" />
+              <Globe className="h-3 w-3 text-[#52525B]" />
               <span>{t.global.langToggle}</span>
             </button>
 
             {/* Close button */}
             <button
               onClick={onClose}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              aria-label={t.global.closeDrawer}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#71717A] transition-colors hover:bg-[#E5E7EB]/60 hover:text-[#111827]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800/80 bg-slate-900/40 p-1">
-          <button
-            onClick={() => setActiveTab('insights')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
-              activeTab === 'insights'
-                ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-700'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Store className="h-3.5 w-3.5 text-cyan-400" />
-            <span>{t.global.tabs.insights}</span>
-          </button>
+        {/* Segmented Tab Bar */}
+        <div className="border-b border-[#E5E7EB] bg-[#F5F5F7] p-1.5">
+          <div className="grid grid-cols-3 gap-1">
+            <button
+              onClick={() => setActiveTab('insights')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
+                activeTab === 'insights'
+                  ? 'bg-white text-[#111827] font-semibold shadow-sm ring-1 ring-[#E5E7EB]'
+                  : 'text-[#52525B] hover:text-[#111827]'
+              }`}
+            >
+              <Store className={`h-3.5 w-3.5 ${activeTab === 'insights' ? 'text-[#2563EB]' : 'text-[#71717A]'}`} />
+              <span>{t.global.tabs.insights}</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('radar')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
-              activeTab === 'radar'
-                ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-700'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Radar className="h-3.5 w-3.5 text-rose-400" />
-            <span>{t.global.tabs.radar}</span>
-          </button>
+            <button
+              onClick={() => setActiveTab('radar')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
+                activeTab === 'radar'
+                  ? 'bg-white text-[#111827] font-semibold shadow-sm ring-1 ring-[#E5E7EB]'
+                  : 'text-[#52525B] hover:text-[#111827]'
+              }`}
+            >
+              <Radar className={`h-3.5 w-3.5 ${activeTab === 'radar' ? 'text-[#DC2626]' : 'text-[#71717A]'}`} />
+              <span>{t.global.tabs.radar}</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('sourcing')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
-              activeTab === 'sourcing'
-                ? 'bg-slate-800 text-white shadow-sm ring-1 ring-slate-700'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
-            <span>{t.global.tabs.sourcing}</span>
-          </button>
+            <button
+              onClick={() => setActiveTab('sourcing')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
+                activeTab === 'sourcing'
+                  ? 'bg-white text-[#111827] font-semibold shadow-sm ring-1 ring-[#E5E7EB]'
+                  : 'text-[#52525B] hover:text-[#111827]'
+              }`}
+            >
+              <DollarSign className={`h-3.5 w-3.5 ${activeTab === 'sourcing' ? 'text-[#047857]' : 'text-[#71717A]'}`} />
+              <span>{t.global.tabs.sourcing}</span>
+            </button>
+          </div>
         </div>
 
         {/* Tab Content Container */}
-        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto bg-white p-4">
           <div className={activeTab === 'insights' ? 'block' : 'hidden'}>
             <StoreInsightsTab
               isOpen={isOpen}
@@ -406,33 +409,33 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
           </div>
         </div>
 
-        {/* Bottom Utility Bar with click-to-copy Device ID */}
-        <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-900/60 px-4 py-2 text-[10px] text-slate-400">
+        {/* Bottom Utility Bar */}
+        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#FAFAFB] px-4 py-2 text-[10.5px] text-[#52525B]">
           <button
             onClick={handleCopyDeviceId}
             type="button"
-            className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-left transition-colors hover:bg-slate-800/80 hover:text-slate-200 group max-w-[210px]"
+            className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-left transition-colors hover:bg-[#E5E7EB]/60 hover:text-[#111827] group max-w-[220px]"
             title={`${t.global.copyTooltip}: ${deviceId}`}
           >
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-            <span className="truncate font-mono">{t.global.deviceId} {deviceId.slice(0, 12)}...</span>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
+            <span className="truncate font-mono text-[#52525B]">{t.global.deviceId} {deviceId.slice(0, 12)}...</span>
             {copiedDeviceId ? (
-              <span className="flex items-center gap-0.5 text-emerald-400 font-semibold text-[9px] animate-pulse">
+              <span className="flex items-center gap-0.5 text-[#047857] font-semibold text-[10px]">
                 <Check className="h-2.5 w-2.5" />
                 <span>{t.global.copiedDeviceId}</span>
               </span>
             ) : (
-              <Copy className="h-2.5 w-2.5 opacity-60 group-hover:opacity-100 transition-opacity" />
+              <Copy className="h-2.5 w-2.5 text-[#71717A] opacity-70 group-hover:opacity-100 transition-opacity" />
             )}
           </button>
 
           {quota.isPro ? (
-            <div className="flex items-center gap-1 font-semibold text-emerald-400">
+            <div className="flex items-center gap-1 font-semibold text-[#1D4ED8]">
               <Sparkles className="h-3 w-3" />
               <span>{t.global.proUnlimited}</span>
             </div>
           ) : isFreeMode ? (
-            <div className="flex items-center gap-1 font-semibold text-emerald-400">
+            <div className="flex items-center gap-1 font-semibold text-[#047857]">
               <Sparkles className="h-3 w-3" />
               <span>{t.global.freeEdition}</span>
             </div>
@@ -441,7 +444,7 @@ export const DrawerModal: React.FC<DrawerModalProps> = ({
               href={bottomUpgradeUrl || `${BUILD_API_BASE_URL}/pricing?deviceId=${encodeURIComponent(deviceId)}&ref=bottom_bar&lang=${lang}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 font-semibold text-cyan-400 transition-colors hover:text-cyan-300 hover:underline"
+              className="flex items-center gap-1 font-semibold text-[#2563EB] transition-colors hover:underline"
             >
               <Sparkles className="h-3 w-3" />
               <span>{t.global.upgradePro}</span>

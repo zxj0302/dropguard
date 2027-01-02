@@ -235,12 +235,12 @@ export const PLATFORM_GUIDES: PlatformGuide[] = [
     checklistEn: [
       "Review Shopify's Intellectual Property Policy across titles, product tags, collections, and store domain names before running paid ads.",
       'Screen supplier-imported 1688 or AliExpress titles for fuzzy typos (such as transposed letters) before publishing products.',
-      'Install the free DropGuard Chrome Extension (v1.0.7) to batch-scan 30+ live Shopify listings in one click and check active themes.',
+      'Install the free DropGuard Chrome Extension (v1.0.8) to batch-scan 30+ live Shopify listings in one click and check active themes.',
     ],
     checklistZh: [
       '投放广告前核对店铺域名、集合页标题、商品标签与产品文案，确保符合 Shopify 知识产权政策。',
       '导入 1688 或速卖通货源标题前，先筛查隐藏其中的商标拼写变体与形近错拼词。',
-      '安装免费 DropGuard Chrome 扩展（v1.0.7），浏览 Shopify 独立站时一键批量扫描 30+ 商品并识别店铺模板。',
+      '安装免费 DropGuard Chrome 扩展（v1.0.8），浏览 Shopify 独立站时一键批量扫描 30+ 商品并识别店铺模板。',
     ],
     sectionsEn: [
       {
@@ -256,10 +256,10 @@ export const PLATFORM_GUIDES: PlatformGuide[] = [
       {
         heading: 'Screening fuzzy titles and scanning 30+ Shopify listings in one batch',
         directAnswer:
-          'Supplier feeds often disguise protected brands through single-letter swaps or spacing tricks. DropGuard pairs fuzzy Damerau-Levenshtein screening in the web Trademark Checker with the free Chrome Extension v1.0.7, letting you batch-scan 30+ Shopify catalog titles on any collection page and inspect storefront tech stacks via the Shopify Theme Detector.',
+          'Supplier feeds often disguise protected brands through single-letter swaps or spacing tricks. DropGuard pairs fuzzy Damerau-Levenshtein screening in the web Trademark Checker with the free Chrome Extension v1.0.8, letting you batch-scan 30+ Shopify catalog titles on any collection page and inspect storefront tech stacks via the Shopify Theme Detector.',
         bullets: [
           'Run individual titles through the Trademark & TRO Checker before importing CSV product feeds.',
-          'Use DropGuard Chrome Extension v1.0.7 in Free Mode to scan 30+ Shopify listings per batch.',
+          'Use DropGuard Chrome Extension v1.0.8 in Free Mode to scan 30+ Shopify listings per batch.',
           'Inspect competitor storefronts with the free Shopify Theme Detector before modeling your catalog.',
         ],
       },
@@ -278,10 +278,10 @@ export const PLATFORM_GUIDES: PlatformGuide[] = [
       {
         heading: '模糊标题筛查与 30+ 独立站商品批量扫描方案',
         directAnswer:
-          '跨境货源标题中经常出现通过换位拼写或增减字母规避检测的品牌变体。DropGuard 网页排查器采用 Damerau-Levenshtein 模糊比对识别这类隐蔽词，搭配免费 Chrome 扩展（v1.0.7）还可在浏览独立站时一键批量扫描 30+ 商品，并结合 Shopify 主题检测工具辅助调研店铺。',
+          '跨境货源标题中经常出现通过换位拼写或增减字母规避检测的品牌变体。DropGuard 网页排查器采用 Damerau-Levenshtein 模糊比对识别这类隐蔽词，搭配免费 Chrome 扩展（v1.0.8）还可在浏览独立站时一键批量扫描 30+ 商品，并结合 Shopify 主题检测工具辅助调研店铺。',
         bullets: [
           '上传 CSV 或同步选品前，先将商品标题放入商标排查器完成基础词条核验。',
-          '使用免费 DropGuard Chrome 扩展 v1.0.7，在集合页一键批量扫描 30+ 在售商品。',
+          '使用免费 DropGuard Chrome 扩展 v1.0.8，在集合页一键批量扫描 30+ 在售商品。',
           '配合免费 Shopify 主题检测工具查看目标店铺所使用的主题模板与币种信息。',
         ],
       },
@@ -303,7 +303,7 @@ export const PLATFORM_GUIDES: PlatformGuide[] = [
       },
       {
         q: 'How can I scan 30+ Shopify store products for trademark risk at once?',
-        a: 'Install the free DropGuard Chrome Extension (v1.0.7), visit any Shopify collection or storefront, and run a batch scan from Store Insights to check 30+ product titles together.',
+        a: 'Install the free DropGuard Chrome Extension (v1.0.8), visit any Shopify collection or storefront, and run a batch scan from Store Insights to check 30+ product titles together.',
       },
       {
         q: 'Can a trademark complaint on Shopify affect my payment gateway?',
@@ -317,7 +317,7 @@ export const PLATFORM_GUIDES: PlatformGuide[] = [
       },
       {
         q: '如何一次性批量扫描 Shopify 店铺的 30+ 商品侵权风险？',
-        a: '安装免费的 DropGuard Chrome 扩展（v1.0.7），打开任意 Shopify 独立站后在侧边面板点击批量扫描，即可一次性检测 30+ 商品标题。',
+        a: '安装免费的 DropGuard Chrome 扩展（v1.0.8），打开任意 Shopify 独立站后在侧边面板点击批量扫描，即可一次性检测 30+ 商品标题。',
       },
       {
         q: 'Shopify 收到商标投诉会影响收款账户吗？',

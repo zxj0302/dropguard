@@ -8,8 +8,8 @@ export const YOUTUBE_WATCH_URL = 'https://www.youtube.com/watch?v=tjzyUp2-X0E';
 export const DEFAULT_GA4_MEASUREMENT_ID = 'G-MZ74LXKWBL';
 export const DEFAULT_CLARITY_PROJECT_ID = 'zz7ofqlgsc';
 export const GOOGLE_SITE_VERIFICATION = 'DBeiZP2caZrY8fiPJCcz-fADkyd1svSVGYWgXpVcf1M';
-export const VERSION = '1.0.7';
-export const LAST_MOD = '2026-12-26';
+export const VERSION = '1.0.8';
+export const LAST_MOD = '2027-01-02';
 export const DEVICE_STORAGE_KEY = 'dropguard_web_device_id';
 export const DEFAULT_INDEXNOW_KEY = '119aaec9718a28fff72416bde18c9071';
 

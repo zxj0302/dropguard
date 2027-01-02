@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  <strong>Free USPTO &amp; Illinois TRO trademark screening, Shopify profit margin &amp; break-even ROAS math, and Shopify theme detection for cross-border sellers (Web + Chrome Extension v1.0.7).</strong>
+  <strong>Free USPTO &amp; Illinois TRO trademark screening, Shopify profit margin &amp; break-even ROAS math, and Shopify theme detection for cross-border sellers (Web + Chrome Extension v1.0.8).</strong>
 </p>
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm">
-    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.7-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store v1.0.7" />
+    <img src="https://img.shields.io/badge/Chrome_Web_Store-v1.0.8-brightgreen?logo=googlechrome&logoColor=white" alt="Chrome Web Store v1.0.8" />
   </a>
   <a href="https://dropguard.pages.dev/">
     <img src="https://img.shields.io/badge/Live_Web_Tools-dropguard.pages.dev-2563EB?logo=cloudflare&logoColor=white" alt="DropGuard Live Web Tools" />
@@ -44,7 +44,7 @@ All core DropGuard utilities run directly in your browser in English and Simplif
 
 ---
 
-## Free Chrome Extension (v1.0.7)
+## Free Chrome Extension (v1.0.8)
 
 Install the [DropGuard Chrome Extension](https://chromewebstore.google.com/detail/beonhmmcnpplhahoicndfabcimbbmjkm) for live client-side workflows while browsing Shopify stores:
 
